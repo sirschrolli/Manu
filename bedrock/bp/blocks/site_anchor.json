@@ -1,0 +1,22 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "kingdomsatwar:site_anchor",
+      "menu_category": { "category": "none" },
+      "traits": { "minecraft:placement_direction": { "enabled_states": ["minecraft:cardinal_direction"] } },
+      "states": { "kaw:a": { "values": { "min": 0, "max": 15 } }, "kaw:b": { "values": { "min": 0, "max": 15 } }, "kaw:c": { "values": { "min": 0, "max": 3 } } }
+    },
+    "components": {
+      "kingdomsatwar:site_anchor": {},
+      "minecraft:tick": { "interval_range": [10, 20], "looping": true },
+      "minecraft:geometry": "geometry.kaw.block.leer",
+      "minecraft:material_instances": { "*": { "texture": "kaw.mc_moss_block", "render_method": "alpha_test" } },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false
+    }
+  }
+}

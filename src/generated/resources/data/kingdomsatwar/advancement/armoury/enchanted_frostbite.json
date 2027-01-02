@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/enchantments",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.enchanted.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.towers"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:ice_chunk"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.enchanted.title",
+      "with": [
+        {
+          "translate": "enchantment.kingdomsatwar.frostbite"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

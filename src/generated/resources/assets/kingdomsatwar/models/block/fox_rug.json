@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#rug"
+        },
+        "up": {
+          "texture": "#rug"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.5,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "particle": "kingdomsatwar:block/fox_rug",
+    "rug": "kingdomsatwar:block/fox_rug"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "components": {
+    "minecraft:behavior.panic": {
+      "priority": 1,
+      "speed_multiplier": 1.5,
+      "damage_sources": [
+        "fire",
+        "fire_tick",
+        "lava",
+        "campfire"
+      ]
+    }
+  }
+}

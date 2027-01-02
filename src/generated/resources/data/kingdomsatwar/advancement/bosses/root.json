@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "kingdomsatwar:gui/advancements/backgrounds/crimson",
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.root.description"
+    },
+    "icon": {
+      "id": "minecraft:wither_skeleton_skull"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "start"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

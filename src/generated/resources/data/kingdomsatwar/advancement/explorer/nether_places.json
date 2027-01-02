@@ -1,0 +1,87 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "place_aschenesse": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_flammenheiligtum": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_glutkerker": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_goldmine": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_hortfeste": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_riesengebeine": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_schreiterhof": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_seelenkapelle": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_verlorene_pforte": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_warzenbrauerei": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_zerbrochene_bruecke": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.nether_places.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:nether_bricks"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.nether_places.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_aschenesse"
+    ],
+    [
+      "place_hortfeste"
+    ],
+    [
+      "place_riesengebeine"
+    ],
+    [
+      "place_verlorene_pforte"
+    ],
+    [
+      "place_flammenheiligtum"
+    ],
+    [
+      "place_glutkerker"
+    ],
+    [
+      "place_schreiterhof"
+    ],
+    [
+      "place_warzenbrauerei"
+    ],
+    [
+      "place_seelenkapelle"
+    ],
+    [
+      "place_goldmine"
+    ],
+    [
+      "place_zerbrochene_bruecke"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

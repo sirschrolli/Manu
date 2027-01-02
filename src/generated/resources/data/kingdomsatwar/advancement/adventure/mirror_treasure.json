@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/mirror_realm",
+  "criteria": {
+    "treasure": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.mirror_treasure.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:mirror_shard"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.mirror_treasure.title"
+    }
+  },
+  "requirements": [
+    [
+      "treasure"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:dragons/root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.wild_slain.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:coin_pile"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.wild_slain.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,105 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_backpack": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_bandage": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_command_baton": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_depth_compass": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_dragon_compass": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_dragon_horn": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_glass_pipe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_large_backpack": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_quintain": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_shackles": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_star_chart": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_surveyors_rod": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_tide_horn": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_waystone_compass": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.instruments.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:dragon_horn"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.instruments.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_dragon_compass"
+    ],
+    [
+      "item_waystone_compass"
+    ],
+    [
+      "item_dragon_horn"
+    ],
+    [
+      "item_star_chart"
+    ],
+    [
+      "item_backpack"
+    ],
+    [
+      "item_large_backpack"
+    ],
+    [
+      "item_bandage"
+    ],
+    [
+      "item_shackles"
+    ],
+    [
+      "item_quintain"
+    ],
+    [
+      "item_surveyors_rod"
+    ],
+    [
+      "item_command_baton"
+    ],
+    [
+      "item_glass_pipe"
+    ],
+    [
+      "item_tide_horn"
+    ],
+    [
+      "item_depth_compass"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

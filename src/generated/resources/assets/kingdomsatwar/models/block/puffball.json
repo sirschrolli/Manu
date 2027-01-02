@@ -1,0 +1,138 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#skin"
+        },
+        "east": {
+          "texture": "#skin"
+        },
+        "north": {
+          "texture": "#skin"
+        },
+        "south": {
+          "texture": "#skin"
+        },
+        "up": {
+          "texture": "#crown"
+        },
+        "west": {
+          "texture": "#skin"
+        }
+      },
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        10,
+        13
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#skin"
+        },
+        "east": {
+          "texture": "#skin"
+        },
+        "north": {
+          "texture": "#skin"
+        },
+        "south": {
+          "texture": "#skin"
+        },
+        "up": {
+          "texture": "#crown"
+        },
+        "west": {
+          "texture": "#skin"
+        }
+      },
+      "from": [
+        2,
+        1.5,
+        4
+      ],
+      "to": [
+        14,
+        8.5,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#skin"
+        },
+        "east": {
+          "texture": "#skin"
+        },
+        "north": {
+          "texture": "#skin"
+        },
+        "south": {
+          "texture": "#skin"
+        },
+        "up": {
+          "texture": "#crown"
+        },
+        "west": {
+          "texture": "#skin"
+        }
+      },
+      "from": [
+        4,
+        1.5,
+        2
+      ],
+      "to": [
+        12,
+        8.5,
+        14
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#skin"
+        },
+        "east": {
+          "texture": "#skin"
+        },
+        "north": {
+          "texture": "#skin"
+        },
+        "south": {
+          "texture": "#skin"
+        },
+        "up": {
+          "texture": "#crown"
+        },
+        "west": {
+          "texture": "#skin"
+        }
+      },
+      "from": [
+        4.5,
+        10,
+        4.5
+      ],
+      "to": [
+        11.5,
+        11,
+        11.5
+      ]
+    }
+  ],
+  "textures": {
+    "crown": "kingdomsatwar:block/fungal/puffball_top",
+    "particle": "kingdomsatwar:block/fungal/puffball_side",
+    "skin": "kingdomsatwar:block/fungal/puffball_side"
+  }
+}

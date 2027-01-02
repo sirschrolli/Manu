@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "D": "#kingdomsatwar:dragon_scales",
+    "I": "kingdomsatwar:steel_ingot",
+    "L": "minecraft:leather",
+    "R": "minecraft:lead",
+    "S": "minecraft:saddle"
+  },
+  "pattern": [
+    "LDL",
+    "RSR",
+    "I I"
+  ],
+  "result": {
+    "id": "kingdomsatwar:dragon_saddle"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:lightning_dragon_bone",
+    "D": "kingdomsatwar:draconium",
+    "S": "kingdomsatwar:lightning_dragon_scale"
+  },
+  "pattern": [
+    " B ",
+    " B ",
+    "SDS"
+  ],
+  "result": {
+    "id": "kingdomsatwar:lightning_dragonbone_sword"
+  }
+}

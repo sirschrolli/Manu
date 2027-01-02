@@ -1,0 +1,201 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "hunter1_creeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_drowned": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_husk": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_phantom": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_slime": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_stray": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_witch": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter1_zombie": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_creeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_drowned": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_husk": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_phantom": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_slime": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_stray": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_witch": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter2_zombie": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_creeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_drowned": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_husk": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_phantom": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_slime": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_stray": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_witch": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunter3_zombie": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.night_hunter.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.night_hunter.title"
+    }
+  },
+  "requirements": [
+    [
+      "hunter1_zombie"
+    ],
+    [
+      "hunter2_zombie"
+    ],
+    [
+      "hunter3_zombie"
+    ],
+    [
+      "hunter1_skeleton"
+    ],
+    [
+      "hunter2_skeleton"
+    ],
+    [
+      "hunter3_skeleton"
+    ],
+    [
+      "hunter1_creeper"
+    ],
+    [
+      "hunter2_creeper"
+    ],
+    [
+      "hunter3_creeper"
+    ],
+    [
+      "hunter1_spider"
+    ],
+    [
+      "hunter2_spider"
+    ],
+    [
+      "hunter3_spider"
+    ],
+    [
+      "hunter1_drowned"
+    ],
+    [
+      "hunter2_drowned"
+    ],
+    [
+      "hunter3_drowned"
+    ],
+    [
+      "hunter1_husk"
+    ],
+    [
+      "hunter2_husk"
+    ],
+    [
+      "hunter3_husk"
+    ],
+    [
+      "hunter1_stray"
+    ],
+    [
+      "hunter2_stray"
+    ],
+    [
+      "hunter3_stray"
+    ],
+    [
+      "hunter1_slime"
+    ],
+    [
+      "hunter2_slime"
+    ],
+    [
+      "hunter3_slime"
+    ],
+    [
+      "hunter1_witch"
+    ],
+    [
+      "hunter2_witch"
+    ],
+    [
+      "hunter3_witch"
+    ],
+    [
+      "hunter1_phantom"
+    ],
+    [
+      "hunter2_phantom"
+    ],
+    [
+      "hunter3_phantom"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

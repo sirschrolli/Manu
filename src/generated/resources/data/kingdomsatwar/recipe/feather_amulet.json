@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:feather",
+    "K": "minecraft:iron_chain",
+    "S": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    "K K",
+    " S ",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:feather_amulet"
+  }
+}

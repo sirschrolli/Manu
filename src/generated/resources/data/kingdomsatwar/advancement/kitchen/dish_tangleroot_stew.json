@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:kitchen/dishes_abyss",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.dish.description",
+      "with": [
+        {
+          "translate": "kitchen.kingdomsatwar.station.stove"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:tangleroot_stew"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.eat.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.tangleroot_stew"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

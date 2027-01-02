@@ -1,0 +1,57 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "place_magierturm_blitz": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_magierturm_eis": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_magierturm_erde": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_magierturm_feuer": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_magierturm_natur": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_magierturm_wasser": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.towers.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:aetherit_staff"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.towers.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_magierturm_feuer"
+    ],
+    [
+      "place_magierturm_eis"
+    ],
+    [
+      "place_magierturm_blitz"
+    ],
+    [
+      "place_magierturm_natur"
+    ],
+    [
+      "place_magierturm_erde"
+    ],
+    [
+      "place_magierturm_wasser"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "kingdomsatwar:pearl_grove",
+    "minecraft:end_highlands",
+    "minecraft:end_midlands"
+  ],
+  "features": "kingdomsatwar:wild_pearl_onions",
+  "step": "vegetal_decoration"
+}

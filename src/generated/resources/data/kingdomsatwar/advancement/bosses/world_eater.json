@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:bosses/shattered_king",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:world_eater"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.world_eater.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:grass_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.world_eater.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

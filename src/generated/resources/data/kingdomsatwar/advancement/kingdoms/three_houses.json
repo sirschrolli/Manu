@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/noble_oath",
+  "criteria": {
+    "three": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.three_houses.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.three_houses.title"
+    }
+  },
+  "requirements": [
+    [
+      "three"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

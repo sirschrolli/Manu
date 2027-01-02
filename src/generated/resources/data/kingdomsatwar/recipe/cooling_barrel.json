@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:barrel",
+    "E": [
+      "minecraft:snowball",
+      "minecraft:ice",
+      "minecraft:packed_ice",
+      "minecraft:blue_ice"
+    ]
+  },
+  "pattern": [
+    "EEE",
+    " B "
+  ],
+  "result": {
+    "id": "kingdomsatwar:cooling_barrel"
+  }
+}

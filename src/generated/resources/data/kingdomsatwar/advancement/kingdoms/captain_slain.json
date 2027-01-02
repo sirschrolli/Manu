@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_warrior",
+  "criteria": {
+    "captain": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.captain_slain.description"
+    },
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.captain_slain.title"
+    }
+  },
+  "requirements": [
+    [
+      "captain"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

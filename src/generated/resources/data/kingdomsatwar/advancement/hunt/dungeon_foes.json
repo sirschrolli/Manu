@@ -1,0 +1,165 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "kill_bone_caller": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_clockwork_soldier": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_coral_golem": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_crypt_crawler": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_deep_eel": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_frost_spirit": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_frost_tortoise": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_gear_roller": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_grave_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_hammer_thrall": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_ice_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_rime_wolf": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_sand_wraith": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_scarab": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_shell_warrior": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_shroom_walker": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_silt_kraken": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_slag_golem": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_soot_wing": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_spark_imp": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_spiderling": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_spore_puffer": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_wailing_spirit": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_web_weaver": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.dungeon_foes.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:iron_door"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.dungeon_foes.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_grave_warden"
+    ],
+    [
+      "kill_crypt_crawler"
+    ],
+    [
+      "kill_bone_caller"
+    ],
+    [
+      "kill_wailing_spirit"
+    ],
+    [
+      "kill_slag_golem"
+    ],
+    [
+      "kill_spark_imp"
+    ],
+    [
+      "kill_hammer_thrall"
+    ],
+    [
+      "kill_soot_wing"
+    ],
+    [
+      "kill_frost_spirit"
+    ],
+    [
+      "kill_ice_spider"
+    ],
+    [
+      "kill_rime_wolf"
+    ],
+    [
+      "kill_frost_tortoise"
+    ],
+    [
+      "kill_shell_warrior"
+    ],
+    [
+      "kill_deep_eel"
+    ],
+    [
+      "kill_coral_golem"
+    ],
+    [
+      "kill_silt_kraken"
+    ],
+    [
+      "kill_scarab"
+    ],
+    [
+      "kill_sand_wraith"
+    ],
+    [
+      "kill_spiderling"
+    ],
+    [
+      "kill_web_weaver"
+    ],
+    [
+      "kill_spore_puffer"
+    ],
+    [
+      "kill_shroom_walker"
+    ],
+    [
+      "kill_clockwork_soldier"
+    ],
+    [
+      "kill_gear_roller"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

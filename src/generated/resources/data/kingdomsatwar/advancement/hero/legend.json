@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/grand",
+  "criteria": {
+    "legend": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.legend.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.legend.title"
+    }
+  },
+  "requirements": [
+    [
+      "legend"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

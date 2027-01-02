@@ -1,0 +1,65 @@
+{
+  "parent": "kingdomsatwar:adventure/companion",
+  "criteria": {
+    "ember_salamander": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:ember_salamander"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "mushroomling": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:mushroomling"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "snow_leopard": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:snow_leopard"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.companions_all.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:red_mushroom"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.companions_all.title"
+    }
+  },
+  "requirements": [
+    [
+      "snow_leopard"
+    ],
+    [
+      "ember_salamander"
+    ],
+    [
+      "mushroomling"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

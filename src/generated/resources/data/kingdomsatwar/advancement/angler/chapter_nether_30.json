@@ -1,0 +1,38 @@
+{
+  "parent": "kingdomsatwar:angler/fish_book",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.fish.chapter.description",
+      "with": [
+        30,
+        {
+          "translate": "fishing.kingdomsatwar.chapter.nether"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:magma_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.fish.chapter2.title",
+      "with": [
+        {
+          "translate": "fishing.kingdomsatwar.chapter.nether"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

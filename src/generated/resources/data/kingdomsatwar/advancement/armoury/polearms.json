@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_barbed_arrow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_bola": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fire_arrow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_javelin": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_knight_lance": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_meteor_crossbow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_silver_arrow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_soul_scythe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_arrow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_halberd": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_throwing_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_throwing_knife": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.polearms.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:steel_halberd"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.polearms.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_steel_halberd"
+    ],
+    [
+      "item_knight_lance"
+    ],
+    [
+      "item_soul_scythe"
+    ],
+    [
+      "item_javelin"
+    ],
+    [
+      "item_throwing_axe"
+    ],
+    [
+      "item_throwing_knife"
+    ],
+    [
+      "item_bola"
+    ],
+    [
+      "item_meteor_crossbow"
+    ],
+    [
+      "item_steel_arrow"
+    ],
+    [
+      "item_silver_arrow"
+    ],
+    [
+      "item_fire_arrow"
+    ],
+    [
+      "item_barbed_arrow"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

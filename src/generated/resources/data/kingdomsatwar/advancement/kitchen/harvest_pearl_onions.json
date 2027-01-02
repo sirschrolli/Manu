@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:kitchen/strange_fruit",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.harvest.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.end"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:pearl_onions"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.harvest.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.pearl_onions"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

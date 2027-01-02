@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/taxes",
+  "criteria": {
+    "decree": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.decree.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.decree.title"
+    }
+  },
+  "requirements": [
+    [
+      "decree"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

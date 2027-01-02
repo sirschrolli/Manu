@@ -1,0 +1,51 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:sub",
+    "left": {
+      "type": "minecraft:noise",
+      "noise": "kingdomsatwar:urmeer/abyss",
+      "xz_scale": 1.0,
+      "y_scale": 0.0
+    },
+    "right": {
+      "type": "minecraft:mul",
+      "left": {
+        "type": "minecraft:max",
+        "left": {
+          "type": "minecraft:add",
+          "left": {
+            "type": "minecraft:mul",
+            "left": {
+              "type": "minecraft:clamp",
+              "input": "kingdomsatwar:urmeer/islands",
+              "max": 0.59,
+              "min": 0.39
+            },
+            "right": 5.0000005
+          },
+          "right": -1.9500002
+        },
+        "right": {
+          "type": "minecraft:mul",
+          "left": {
+            "type": "minecraft:add",
+            "left": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:clamp",
+                "input": "kingdomsatwar:urmeer/reef",
+                "max": 0.35999998,
+                "min": 0.16
+              },
+              "right": 5.0000005
+            },
+            "right": -0.8000001
+          },
+          "right": 0.8
+        }
+      },
+      "right": 0.3
+    }
+  }
+}

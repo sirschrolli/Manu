@@ -1,0 +1,14 @@
+# Künste der Ausrüstung (bp/scripts/gear): Texte der Java-Mod
+item.kingdomsatwar.grave_sickle.souls
+item.kingdomsatwar.minute_hand.ready
+item.kingdomsatwar.mystic_deck.ace
+item.kingdomsatwar.bannhammer.ban
+item.kingdomsatwar.mystic_top_hat.vanish
+item.kingdomsatwar.fae_dust.no_frame
+item.kingdomsatwar.tide_horn.*
+direction.kingdomsatwar.*
+message.kingdomsatwar.architect.*
+message.kingdomsatwar.master_die.*
+message.kingdomsatwar.timewarden_ready
+message.kingdomsatwar.timewarden_rewind
+message.kingdomsatwar.starwalker_anchor

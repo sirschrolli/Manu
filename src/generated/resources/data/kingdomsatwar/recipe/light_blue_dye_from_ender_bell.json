@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:ender_bell"
+  ],
+  "result": {
+    "id": "minecraft:light_blue_dye"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "kingdomsatwar:gui/advancements/backgrounds/gold",
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.root.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:heart_crystal"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "start"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

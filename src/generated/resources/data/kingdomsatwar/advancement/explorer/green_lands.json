@@ -1,0 +1,129 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "land_bamboo_jungle": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_birch_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_cherry_grove": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dappled_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dark_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_flower_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_jungle": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_mangrove_swamp": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_meadow": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_mushroom_fields": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_old_growth_birch_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_pale_garden": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_plains": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_savanna": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_sparse_jungle": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_sunflower_plains": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_swamp": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.green_lands.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:grass_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.green_lands.title"
+    }
+  },
+  "requirements": [
+    [
+      "land_plains"
+    ],
+    [
+      "land_sunflower_plains"
+    ],
+    [
+      "land_meadow"
+    ],
+    [
+      "land_cherry_grove"
+    ],
+    [
+      "land_flower_forest"
+    ],
+    [
+      "land_forest"
+    ],
+    [
+      "land_birch_forest"
+    ],
+    [
+      "land_old_growth_birch_forest"
+    ],
+    [
+      "land_dappled_forest"
+    ],
+    [
+      "land_dark_forest"
+    ],
+    [
+      "land_pale_garden"
+    ],
+    [
+      "land_jungle"
+    ],
+    [
+      "land_sparse_jungle"
+    ],
+    [
+      "land_bamboo_jungle"
+    ],
+    [
+      "land_savanna"
+    ],
+    [
+      "land_swamp"
+    ],
+    [
+      "land_mangrove_swamp"
+    ],
+    [
+      "land_mushroom_fields"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

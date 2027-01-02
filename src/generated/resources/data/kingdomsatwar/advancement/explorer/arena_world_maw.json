@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:explorer/arenas",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.arena_world_maw.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:world_spear"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.land.title",
+      "with": [
+        {
+          "translate": "dimension.kingdomsatwar.world_maw"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

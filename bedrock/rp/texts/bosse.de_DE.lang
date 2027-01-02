@@ -1,0 +1,26 @@
+# Der Name eines Bosses als große Schrift: Dort ist nur für etwa zwanzig Zeichen Platz, der Beiname steht darunter (boss/core/boss.js)
+kaw.boss.big.earth=Terragon
+kaw.boss.big.fire=Pyrrhon
+kaw.boss.big.ice=Glaciara
+kaw.boss.big.lightning=Voltarion
+kaw.boss.big.nature=Verdantis
+kaw.boss.big.water=Thalassa
+kaw.boss.big.shadow=Nyxar
+kaw.boss.big.forge=Malleus
+kaw.boss.big.ignara=Ignara
+kaw.boss.big.moth=Noctua
+kaw.boss.big.phasmor=Phasmor
+kaw.boss.big.quetzara=Quetzara
+kaw.boss.big.reef=Karkinos
+kaw.boss.big.robber_knight=Kuno von Rabenfels
+kaw.boss.big.sordin=Sordin
+kaw.boss.big.star=Asteria
+kaw.boss.big.ventor=Ventor
+kaw.boss.big.crypt_king=Morvan
+kaw.boss.big.cyclops=Polyphem
+kaw.boss.big.gorrak=Gorrak
+kaw.boss.big.minotaur=Asterion
+kaw.boss.big.necromancer=Malachor
+kaw.boss.big.troll_father=Grumbold
+kaw.fury.covered=In Deckung – bleib, wo du bist!
+kaw.fury.open=Keine Deckung – hinter Blöcke!

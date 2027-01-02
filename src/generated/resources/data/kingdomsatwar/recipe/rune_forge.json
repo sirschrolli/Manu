@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:amethyst_block",
+    "G": "minecraft:gold_ingot",
+    "P": "minecraft:polished_deepslate",
+    "T": "minecraft:deepslate_tiles"
+  },
+  "pattern": [
+    "TTT",
+    "GAG",
+    "PPP"
+  ],
+  "result": {
+    "id": "kingdomsatwar:rune_forge"
+  }
+}

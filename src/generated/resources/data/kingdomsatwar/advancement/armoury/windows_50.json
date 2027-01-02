@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:armoury/masterhand",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.windows_50.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:glass_pane"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.windows_50.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

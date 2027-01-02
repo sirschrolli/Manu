@@ -1,0 +1,117 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_aetherit_staff": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ansuz_rune_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_berkano_rune_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_blank_rune_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_earth_spell_tablet": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ehwaz_rune_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fire_spell_tablet": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ice_spell_tablet": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_isa_rune_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_kenaz_rune_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_laguz_rune_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_lightning_spell_tablet": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nature_spell_tablet": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_thurisaz_rune_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_uruz_rune_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_water_spell_tablet": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.runes.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:ansuz_rune_stone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.runes.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_aetherit_staff"
+    ],
+    [
+      "item_blank_rune_stone"
+    ],
+    [
+      "item_thurisaz_rune_stone"
+    ],
+    [
+      "item_kenaz_rune_stone"
+    ],
+    [
+      "item_isa_rune_stone"
+    ],
+    [
+      "item_ansuz_rune_stone"
+    ],
+    [
+      "item_berkano_rune_stone"
+    ],
+    [
+      "item_uruz_rune_stone"
+    ],
+    [
+      "item_ehwaz_rune_stone"
+    ],
+    [
+      "item_laguz_rune_stone"
+    ],
+    [
+      "item_fire_spell_tablet"
+    ],
+    [
+      "item_ice_spell_tablet"
+    ],
+    [
+      "item_lightning_spell_tablet"
+    ],
+    [
+      "item_nature_spell_tablet"
+    ],
+    [
+      "item_earth_spell_tablet"
+    ],
+    [
+      "item_water_spell_tablet"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

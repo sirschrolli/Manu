@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:gold_nugget",
+    "I": "minecraft:iron_nugget",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "SSS",
+    "IGC"
+  ],
+  "result": {
+    "count": 3,
+    "id": "kingdomsatwar:bell_string"
+  }
+}

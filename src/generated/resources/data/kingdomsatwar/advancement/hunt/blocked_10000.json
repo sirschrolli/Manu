@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:hunt/feats",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.blocked_10000.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.blocked_10000.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

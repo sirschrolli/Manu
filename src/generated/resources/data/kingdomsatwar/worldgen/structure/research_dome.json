@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/research_dome",
+  "kind": "research_dome",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

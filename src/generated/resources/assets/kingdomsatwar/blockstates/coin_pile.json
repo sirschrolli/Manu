@@ -1,0 +1,1340 @@
+{
+  "variants": {
+    "layers=1": [
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2d"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2d",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2d",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_2d",
+        "y": 270
+      }
+    ],
+    "layers=2": [
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4d"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4d",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4d",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_4d",
+        "y": 270
+      }
+    ],
+    "layers=3": [
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6d"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6d",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6d",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_6d",
+        "y": 270
+      }
+    ],
+    "layers=4": [
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8d"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8d",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8d",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_8d",
+        "y": 270
+      }
+    ],
+    "layers=5": [
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10d"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10d",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10d",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_10d",
+        "y": 270
+      }
+    ],
+    "layers=6": [
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12d"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12d",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12d",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_12d",
+        "y": 270
+      }
+    ],
+    "layers=7": [
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14d"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14d",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14d",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_14d",
+        "y": 270
+      }
+    ],
+    "layers=8": [
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16b"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16d"
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16d",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16d",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/coin_pile_16d",
+        "y": 270
+      }
+    ]
+  }
+}

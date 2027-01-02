@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/supply_train",
+  "criteria": {
+    "beaten": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.sortie.description"
+    },
+    "icon": {
+      "id": "minecraft:torch"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.sortie.title"
+    }
+  },
+  "requirements": [
+    [
+      "beaten"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

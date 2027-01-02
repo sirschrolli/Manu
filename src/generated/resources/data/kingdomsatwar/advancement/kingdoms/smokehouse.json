@@ -1,0 +1,76 @@
+{
+  "parent": "kingdomsatwar:kingdoms/root",
+  "criteria": {
+    "fish": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:smoked_fish"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "ham": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:smoked_ham"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "meat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:smoked_meat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "salmon": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:smoked_salmon"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "sausage": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:smoked_sausage"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.smokehouse.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:smokehouse"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.smokehouse.title"
+    }
+  },
+  "requirements": [
+    [
+      "meat",
+      "ham",
+      "fish",
+      "salmon",
+      "sausage"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

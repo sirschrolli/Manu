@@ -1,0 +1,105 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "cellar": {
+      "trigger": "minecraft:impossible"
+    },
+    "chef": {
+      "trigger": "minecraft:impossible"
+    },
+    "dishes_abyss": {
+      "trigger": "minecraft:impossible"
+    },
+    "dishes_end": {
+      "trigger": "minecraft:impossible"
+    },
+    "dishes_fae": {
+      "trigger": "minecraft:impossible"
+    },
+    "dishes_nether": {
+      "trigger": "minecraft:impossible"
+    },
+    "dishes_overworld": {
+      "trigger": "minecraft:impossible"
+    },
+    "dishes_sea": {
+      "trigger": "minecraft:impossible"
+    },
+    "dishes_shadow": {
+      "trigger": "minecraft:impossible"
+    },
+    "garden": {
+      "trigger": "minecraft:impossible"
+    },
+    "pantry": {
+      "trigger": "minecraft:impossible"
+    },
+    "plain_fare": {
+      "trigger": "minecraft:impossible"
+    },
+    "strange_fruit": {
+      "trigger": "minecraft:impossible"
+    },
+    "tavern_table": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.complete.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:smoker"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.complete.title"
+    }
+  },
+  "requirements": [
+    [
+      "dishes_overworld"
+    ],
+    [
+      "dishes_nether"
+    ],
+    [
+      "dishes_end"
+    ],
+    [
+      "dishes_shadow"
+    ],
+    [
+      "dishes_fae"
+    ],
+    [
+      "dishes_sea"
+    ],
+    [
+      "dishes_abyss"
+    ],
+    [
+      "plain_fare"
+    ],
+    [
+      "tavern_table"
+    ],
+    [
+      "pantry"
+    ],
+    [
+      "cellar"
+    ],
+    [
+      "garden"
+    ],
+    [
+      "strange_fruit"
+    ],
+    [
+      "chef"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

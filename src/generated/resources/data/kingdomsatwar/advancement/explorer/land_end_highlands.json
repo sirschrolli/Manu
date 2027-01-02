@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:explorer/far_lands",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.land.lies",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.end"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:chorus_flower"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.land.title",
+      "with": [
+        {
+          "translate": "biome.minecraft.end_highlands"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

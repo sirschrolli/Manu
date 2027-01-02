@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/expedition",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.last_diary.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:written_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.last_diary.title"
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

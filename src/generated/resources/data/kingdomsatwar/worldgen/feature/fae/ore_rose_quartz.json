@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 4,
+  "targets": [
+    {
+      "state": "kingdomsatwar:rose_quartz_ore",
+      "target": {
+        "block": "kingdomsatwar:faestone",
+        "predicate_type": "minecraft:block_match"
+      }
+    }
+  ]
+}

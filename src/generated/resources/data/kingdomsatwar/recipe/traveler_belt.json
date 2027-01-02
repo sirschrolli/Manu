@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:iron_ingot",
+    "G": "minecraft:map",
+    "L": "kingdomsatwar:reinforced_leather"
+  },
+  "pattern": [
+    "LBL",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:traveler_belt"
+  }
+}

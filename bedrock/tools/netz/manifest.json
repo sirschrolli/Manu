@@ -1,0 +1,6 @@
+{
+  "format_version": 2,
+  "header": { "name": "KaW Netz", "description": "Nur zum Messen: zählt die Textzeilen, die der Server verschickt", "uuid": "7b1f7a52-3c5e-4d0b-8a5e-0f6a5a1c9e01", "version": [1, 0, 0], "min_engine_version": [1, 26, 50] },
+  "modules": [{ "type": "script", "language": "javascript", "uuid": "7b1f7a52-3c5e-4d0b-8a5e-0f6a5a1c9e02", "version": [1, 0, 0], "entry": "scripts/main.js" }],
+  "dependencies": [{ "module_name": "@minecraft/server", "version": "2.13.0-beta" }, { "module_name": "@minecraft/server-net", "version": "1.0.0-beta" }]
+}

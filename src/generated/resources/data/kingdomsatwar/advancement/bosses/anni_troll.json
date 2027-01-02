@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:bosses/wild",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:anni_troll"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.anni_troll.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:troll_club"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.anni_troll.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

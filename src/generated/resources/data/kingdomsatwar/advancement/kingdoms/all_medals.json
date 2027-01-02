@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/medal",
+  "criteria": {
+    "all": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.all_medals.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:medal_of_honour"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.all_medals.title"
+    }
+  },
+  "requirements": [
+    [
+      "all"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

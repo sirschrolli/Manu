@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=east,part=lower": {
+      "model": "kingdomsatwar:block/rose_arch_lower",
+      "y": 90
+    },
+    "facing=east,part=middle": {
+      "model": "kingdomsatwar:block/rose_arch_middle",
+      "y": 90
+    },
+    "facing=east,part=upper": {
+      "model": "kingdomsatwar:block/rose_arch_upper",
+      "y": 90
+    },
+    "facing=north,part=lower": {
+      "model": "kingdomsatwar:block/rose_arch_lower"
+    },
+    "facing=north,part=middle": {
+      "model": "kingdomsatwar:block/rose_arch_middle"
+    },
+    "facing=north,part=upper": {
+      "model": "kingdomsatwar:block/rose_arch_upper"
+    },
+    "facing=south,part=lower": {
+      "model": "kingdomsatwar:block/rose_arch_lower",
+      "y": 180
+    },
+    "facing=south,part=middle": {
+      "model": "kingdomsatwar:block/rose_arch_middle",
+      "y": 180
+    },
+    "facing=south,part=upper": {
+      "model": "kingdomsatwar:block/rose_arch_upper",
+      "y": 180
+    },
+    "facing=west,part=lower": {
+      "model": "kingdomsatwar:block/rose_arch_lower",
+      "y": 270
+    },
+    "facing=west,part=middle": {
+      "model": "kingdomsatwar:block/rose_arch_middle",
+      "y": 270
+    },
+    "facing=west,part=upper": {
+      "model": "kingdomsatwar:block/rose_arch_upper",
+      "y": 270
+    }
+  }
+}

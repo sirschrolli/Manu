@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_crystal_crawler": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_fae_wisp": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_fairy": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_glimmer_moth": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_moon_moth": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_moon_stag": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_mushroomling": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_night_ram": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_night_wing": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_shade_stalker": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_soul_heron": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_thorn_wight": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.dusk.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:night_crystal_shard"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.dusk.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_shade_stalker"
+    ],
+    [
+      "seen_crystal_crawler"
+    ],
+    [
+      "seen_night_wing"
+    ],
+    [
+      "seen_night_ram"
+    ],
+    [
+      "seen_soul_heron"
+    ],
+    [
+      "seen_moon_stag"
+    ],
+    [
+      "seen_glimmer_moth"
+    ],
+    [
+      "seen_fairy"
+    ],
+    [
+      "seen_fae_wisp"
+    ],
+    [
+      "seen_mushroomling"
+    ],
+    [
+      "seen_thorn_wight"
+    ],
+    [
+      "seen_moon_moth"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

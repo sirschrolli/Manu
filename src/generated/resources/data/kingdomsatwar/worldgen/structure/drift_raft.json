@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/drift_raft",
+  "kind": "drift_raft",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

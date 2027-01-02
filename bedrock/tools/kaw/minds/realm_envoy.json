@@ -1,0 +1,25 @@
+{
+  "properties": {
+    "kingdomsatwar:livery": {"type": "int", "range": [0, 32], "default": 0, "client_sync": true}
+  },
+  "components": {
+    "minecraft:variable_max_auto_step": {"base_value": 1.3, "controlled_value": 1.3, "jump_prevented_value": 1.3},
+    "minecraft:behavior.open_door": null,
+    "minecraft:annotation.open_door": null,
+    "minecraft:leashable": null,
+    "minecraft:interact": {
+      "interactions": [
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}]},
+            "event": "kaw:touch",
+            "target": "self"
+          },
+          "interact_text": "action.interact.kaw.envoy",
+          "swing": true
+        }
+      ]
+    }
+  },
+  "events": {"kaw:touch": {}}
+}

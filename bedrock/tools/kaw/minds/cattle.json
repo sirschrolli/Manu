@@ -1,0 +1,65 @@
+{
+  "components": {
+    "minecraft:interact": {
+      "interactions": [
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:bucket"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}
+          },
+          "interact_text": "action.interact.milk",
+          "swing": true,
+          "use_item": true,
+          "transform_to_item": "minecraft:milk_bucket",
+          "play_sounds": ["milk"]
+        },
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:bowl"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}, {"test": "int_property", "subject": "self", "domain": "kingdomsatwar:look", "operator": "==", "value": 4}]}
+          },
+          "interact_text": "action.interact.moostew",
+          "swing": true,
+          "use_item": true,
+          "transform_to_item": "minecraft:mushroom_stew",
+          "play_sounds": ["milk"]
+        }
+      ]
+    }
+  },
+  "events": {
+    "kaw:breed_here": {
+      "sequence": [
+        {"filters": {"test": "has_biome_tag", "subject": "self", "value": "mooshroom_island"}, "randomize": [{"weight": 1, "set_property": {"kingdomsatwar:look": 4}}]},
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"none_of": [{"test": "has_biome_tag", "subject": "self", "value": "mooshroom_island"}]}]
+          },
+          "randomize": [{"weight": 25, "set_property": {"kingdomsatwar:look": 1}}, {"weight": 75, "set_property": {"kingdomsatwar:look": 2}}]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}, {"none_of": [{"test": "has_biome_tag", "subject": "self", "value": "mooshroom_island"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}]
+          },
+          "randomize": [{"weight": 25, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 75, "set_property": {"kingdomsatwar:look": 3}}]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "mountains"}, {"test": "has_biome_tag", "subject": "self", "value": "extreme_hills"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"none_of": [{"test": "has_biome_tag", "subject": "self", "value": "mooshroom_island"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}]}]
+          },
+          "randomize": [{"weight": 35, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 65, "set_property": {"kingdomsatwar:look": 1}}]
+        },
+        {
+          "filters": {
+            "none_of": [{"test": "has_biome_tag", "subject": "self", "value": "mooshroom_island"}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "mountains"}, {"test": "has_biome_tag", "subject": "self", "value": "extreme_hills"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]
+          },
+          "randomize": [{"weight": 65, "set_property": {"kingdomsatwar:look": 0}}, {"weight": 35, "set_property": {"kingdomsatwar:look": 1}}]
+        }
+      ]
+    },
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [{"trigger": "kaw:breed_here"}, {"randomize": [{"weight": 95, "add": {"component_groups": ["kaw:adult"]}}, {"weight": 5, "add": {"component_groups": ["kaw:baby"]}}]}]
+    },
+    "minecraft:entity_born": {"add": null, "sequence": [{"randomize": [{"weight": 9}, {"weight": 1, "trigger": "kaw:breed_here"}]}, {"add": {"component_groups": ["kaw:baby"]}}]}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kaw.monster_shot.flug": {
+      "loop": true,
+      "bones": {
+        "kamera": {
+          "rotation": ["query.camera_rotation(0)", "query.camera_rotation(1) - query.body_y_rotation", 0]
+        },
+        "wirbel": {
+          "rotation": ["query.life_time * 420", "query.life_time * 260", 0]
+        },
+        "root": {
+          "rotation": [0, 0, "query.life_time * 180"]
+        },
+        "richtung": {
+          "rotation": ["-query.target_x_rotation", "-query.head_y_rotation(0) - query.body_y_rotation", 0]
+        }
+      }
+    }
+  }
+}

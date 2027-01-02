@@ -1,0 +1,147 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "jewel_bulwark_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_comet_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_force_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_glutsmith_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_hunter_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_jailer_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_magma_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_magnet_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_moth_queen_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_pearl_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_phasit_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_quick_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_rift_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_rose_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_rose_quartz_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_sea_witch_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_silver_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_soul_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_star_weaver_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_steadfast_bracelet": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewel_thorn_bracelet": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.bracelets.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:force_bracelet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.bracelets.title"
+    }
+  },
+  "requirements": [
+    [
+      "jewel_force_bracelet"
+    ],
+    [
+      "jewel_steadfast_bracelet"
+    ],
+    [
+      "jewel_bulwark_bracelet"
+    ],
+    [
+      "jewel_quick_bracelet"
+    ],
+    [
+      "jewel_magnet_bracelet"
+    ],
+    [
+      "jewel_thorn_bracelet"
+    ],
+    [
+      "jewel_jailer_bracelet"
+    ],
+    [
+      "jewel_rose_bracelet"
+    ],
+    [
+      "jewel_hunter_bracelet"
+    ],
+    [
+      "jewel_silver_bracelet"
+    ],
+    [
+      "jewel_magma_bracelet"
+    ],
+    [
+      "jewel_glutsmith_bracelet"
+    ],
+    [
+      "jewel_phasit_bracelet"
+    ],
+    [
+      "jewel_rose_quartz_bracelet"
+    ],
+    [
+      "jewel_moth_queen_bracelet"
+    ],
+    [
+      "jewel_soul_bracelet"
+    ],
+    [
+      "jewel_comet_bracelet"
+    ],
+    [
+      "jewel_star_weaver_bracelet"
+    ],
+    [
+      "jewel_rift_bracelet"
+    ],
+    [
+      "jewel_pearl_bracelet"
+    ],
+    [
+      "jewel_sea_witch_bracelet"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

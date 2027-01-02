@@ -1,0 +1,18 @@
+{
+  "type": "kingdomsatwar:mirror_realm",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "kingdomsatwar:mirror_realm",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

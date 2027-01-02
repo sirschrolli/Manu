@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "W": "minecraft:string"
+  },
+  "pattern": [
+    "N N",
+    " W ",
+    " N "
+  ],
+  "result": {
+    "count": 2,
+    "id": "kingdomsatwar:bola"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_knight_lance": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:knight_lance"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:knight_lance_dyed"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_knight_lance"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:knight_lance_dyed"
+    ]
+  }
+}

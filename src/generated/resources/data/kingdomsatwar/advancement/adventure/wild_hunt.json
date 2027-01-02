@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "seen": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.wild_hunt.description"
+    },
+    "icon": {
+      "id": "minecraft:goat_horn"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.wild_hunt.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "kingdomsatwar:plan_line",
+      "basic_render_parameters": { "material": "particles_blend", "texture": "textures/kaw/particle/plan" }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": { "num_particles": "variable.n * 1.6" },
+      "minecraft:emitter_lifetime_once": { "active_time": 0.05 },
+      "minecraft:emitter_shape_point": {},
+      "minecraft:particle_motion_parametric": {
+        "relative_position": [
+          "variable.dir.x * math.floor(variable.particle_random_1 * (variable.n + 0.99)) / variable.n",
+          "variable.dir.y * math.floor(variable.particle_random_1 * (variable.n + 0.99)) / variable.n",
+          "variable.dir.z * math.floor(variable.particle_random_1 * (variable.n + 0.99)) / variable.n"
+        ]
+      },
+      "minecraft:particle_lifetime_expression": { "max_lifetime": "0.6 + variable.particle_random_2 * 0.4" },
+      "minecraft:particle_appearance_billboard": {
+        "size": ["variable.size", "variable.size"],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": { "texture_width": 8, "texture_height": 8, "uv": [0, 0], "uv_size": [8, 8] }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": ["variable.color.r", "variable.color.g", "variable.color.b", "math.sin(180 * variable.particle_age / variable.particle_lifetime) * 0.6 + 0.4"]
+      }
+    }
+  }
+}

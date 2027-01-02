@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "kingdomsatwar:block/sacrifice_altar_spent"
+    },
+    "lit=true": {
+      "model": "kingdomsatwar:block/sacrifice_altar"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:hunt/law_hunter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunter.description",
+      "with": [
+        25
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:cave_troll_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunter2.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.cave_troll"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

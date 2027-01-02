@@ -1,0 +1,129 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "blasted_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "blasted_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "deflected_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "deflected_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_battle_staff": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_blow_dart": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_blowgun": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_blunderbuss": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_poison_dart": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_powder_charge": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_sleep_dart": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_steel_rapier": {
+      "trigger": "minecraft:impossible"
+    },
+    "ripostes_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "ripostes_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "ripostes_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "slumbers_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "slumbers_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "triple_shot": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.fighting_arts.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:steel_rapier"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.fighting_arts.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_steel_rapier"
+    ],
+    [
+      "item_battle_staff"
+    ],
+    [
+      "item_blowgun"
+    ],
+    [
+      "item_blunderbuss"
+    ],
+    [
+      "item_blow_dart"
+    ],
+    [
+      "item_poison_dart"
+    ],
+    [
+      "item_sleep_dart"
+    ],
+    [
+      "item_powder_charge"
+    ],
+    [
+      "ripostes_5"
+    ],
+    [
+      "ripostes_25"
+    ],
+    [
+      "ripostes_100"
+    ],
+    [
+      "deflected_5"
+    ],
+    [
+      "deflected_50"
+    ],
+    [
+      "slumbers_5"
+    ],
+    [
+      "slumbers_50"
+    ],
+    [
+      "blasted_10"
+    ],
+    [
+      "blasted_100"
+    ],
+    [
+      "triple_shot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

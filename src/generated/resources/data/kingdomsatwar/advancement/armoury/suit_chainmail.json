@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:armoury/suits",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.suit.description",
+      "with": [
+        {
+          "translate": "item.minecraft.chainmail_chestplate"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:chainmail_chestplate"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.suit_chainmail.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

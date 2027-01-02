@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/gift",
+  "criteria": {
+    "back": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.pledge.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.pledge.title"
+    }
+  },
+  "requirements": [
+    [
+      "back"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

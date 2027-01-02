@@ -1,0 +1,32 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/apple_strudel"
+        },
+        "when": "gui"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:range_dispatch",
+      "entries": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "kingdomsatwar:item/kitchen/apple_strudel_eaten_1"
+          },
+          "threshold": 1.0
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "kingdomsatwar:item/kitchen/apple_strudel"
+      },
+      "property": "kingdomsatwar:eaten"
+    },
+    "property": "minecraft:display_context"
+  }
+}

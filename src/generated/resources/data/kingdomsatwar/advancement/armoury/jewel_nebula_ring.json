@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/rings",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.jewel.found_in",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.void"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:nebula_ring"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.jewel.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.nebula_ring"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

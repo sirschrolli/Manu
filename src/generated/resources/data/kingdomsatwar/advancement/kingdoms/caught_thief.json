@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/court",
+  "criteria": {
+    "caught": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.caught_thief.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:magpie_feather"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.caught_thief.title"
+    }
+  },
+  "requirements": [
+    [
+      "caught"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

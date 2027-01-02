@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "#c:chests/wooden",
+    "G": "minecraft:gold_ingot",
+    "L": "minecraft:leather",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "LGL",
+    "CLC",
+    "LWL"
+  ],
+  "result": {
+    "id": "kingdomsatwar:dragon_saddlebags"
+  }
+}

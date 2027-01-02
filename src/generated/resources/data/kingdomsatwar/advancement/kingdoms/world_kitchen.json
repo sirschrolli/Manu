@@ -1,0 +1,62 @@
+{
+  "parent": "kingdomsatwar:kingdoms/first_dish",
+  "criteria": {
+    "abyss": {
+      "trigger": "minecraft:impossible"
+    },
+    "end": {
+      "trigger": "minecraft:impossible"
+    },
+    "fae": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether": {
+      "trigger": "minecraft:impossible"
+    },
+    "overworld": {
+      "trigger": "minecraft:impossible"
+    },
+    "sea": {
+      "trigger": "minecraft:impossible"
+    },
+    "shadow": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.world_kitchen.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:star_sushi"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.world_kitchen.title"
+    }
+  },
+  "requirements": [
+    [
+      "overworld"
+    ],
+    [
+      "nether"
+    ],
+    [
+      "end"
+    ],
+    [
+      "shadow"
+    ],
+    [
+      "fae"
+    ],
+    [
+      "sea"
+    ],
+    [
+      "abyss"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

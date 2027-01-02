@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_silver_fox_pelt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:silver_fox_pelt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:silver_fox_rug"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_silver_fox_pelt"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:silver_fox_rug"
+    ]
+  }
+}

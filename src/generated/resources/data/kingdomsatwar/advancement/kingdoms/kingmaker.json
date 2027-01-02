@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/field_battle",
+  "criteria": {
+    "war": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.kingmaker.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.kingmaker.title"
+    }
+  },
+  "requirements": [
+    [
+      "war"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

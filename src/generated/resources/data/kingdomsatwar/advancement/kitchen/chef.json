@@ -1,0 +1,111 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "cake": {
+      "trigger": "minecraft:impossible"
+    },
+    "cooked_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "cooked_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "cooked_250": {
+      "trigger": "minecraft:impossible"
+    },
+    "cooked_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "masterful_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "masterful_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "masterful_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "recipes_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "recipes_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "recipes_60": {
+      "trigger": "minecraft:impossible"
+    },
+    "smoker": {
+      "trigger": "minecraft:impossible"
+    },
+    "tasted_150": {
+      "trigger": "minecraft:impossible"
+    },
+    "tasted_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "tasted_75": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.chef.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:cheesecake"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.chef.title"
+    }
+  },
+  "requirements": [
+    [
+      "cooked_10"
+    ],
+    [
+      "cooked_50"
+    ],
+    [
+      "cooked_250"
+    ],
+    [
+      "cooked_1000"
+    ],
+    [
+      "masterful_5"
+    ],
+    [
+      "masterful_25"
+    ],
+    [
+      "masterful_100"
+    ],
+    [
+      "tasted_25"
+    ],
+    [
+      "tasted_75"
+    ],
+    [
+      "tasted_150"
+    ],
+    [
+      "recipes_25"
+    ],
+    [
+      "recipes_60"
+    ],
+    [
+      "recipes_100"
+    ],
+    [
+      "cake"
+    ],
+    [
+      "smoker"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,10 @@
+kaw.lock.ajar=Unlocked – now open the barrel
+kaw.lock.busy=Somebody is still looking into the barrel
+kaw.copy.title=Copy Mending
+kaw.copy.write=Copy
+kaw.copy.ready=All there. You keep the old book.
+kaw.copy.lacks=Whatever has a red frame is still missing.
+kaw.copy.mixed=Your book holds more than Mending. Only one with nothing but Mending can be copied.
+kaw.copy.keeps=The original – you keep it
+kaw.copy.flasks=You have %s of %s
+kaw.copy.done=Copied: Now you have two books with Mending

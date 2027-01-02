@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "cursed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.cursed_item.description"
+    },
+    "icon": {
+      "id": "minecraft:wither_rose"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.cursed_item.title"
+    }
+  },
+  "requirements": [
+    [
+      "cursed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

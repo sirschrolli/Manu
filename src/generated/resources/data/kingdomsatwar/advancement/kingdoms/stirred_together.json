@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/well_seasoned",
+  "criteria": {
+    "stirred": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.stirred_together.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:knights_stew"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.stirred_together.title"
+    }
+  },
+  "requirements": [
+    [
+      "stirred"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

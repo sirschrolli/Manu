@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:kitchen/dishes_overworld",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.dish.description",
+      "with": [
+        {
+          "translate": "kitchen.kingdomsatwar.station.spit"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:spit_lamb"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.eat.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.spit_lamb"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

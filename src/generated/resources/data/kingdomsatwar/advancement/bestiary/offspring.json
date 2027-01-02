@@ -1,0 +1,243 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "breed_armadillo": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_axolotl": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_bee": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_bloodhound": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_camel": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_cat": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_cattle": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_chicken": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_deer": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_donkey": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_ember_salamander": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_fox": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_frog": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_giant_crab": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_giant_turtle": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_goat": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_goose": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_griffin": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_hare": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_hoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_horse": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_llama": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_mammoth": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_moon_stag": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_nautilus": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_panda": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_pig": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_primeval_elk": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_sheep": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_sniffer": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_snow_leopard": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_strider": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_truffle_pig": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_turtle": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_wild_boar": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_wildcat": {
+      "trigger": "minecraft:impossible"
+    },
+    "breed_wolf": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.offspring.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.offspring.title"
+    }
+  },
+  "requirements": [
+    [
+      "breed_cattle"
+    ],
+    [
+      "breed_pig"
+    ],
+    [
+      "breed_sheep"
+    ],
+    [
+      "breed_chicken"
+    ],
+    [
+      "breed_goat"
+    ],
+    [
+      "breed_hare"
+    ],
+    [
+      "breed_horse"
+    ],
+    [
+      "breed_donkey"
+    ],
+    [
+      "breed_llama"
+    ],
+    [
+      "breed_camel"
+    ],
+    [
+      "breed_wolf"
+    ],
+    [
+      "breed_cat"
+    ],
+    [
+      "breed_wildcat"
+    ],
+    [
+      "breed_fox"
+    ],
+    [
+      "breed_bee"
+    ],
+    [
+      "breed_panda"
+    ],
+    [
+      "breed_turtle"
+    ],
+    [
+      "breed_frog"
+    ],
+    [
+      "breed_armadillo"
+    ],
+    [
+      "breed_axolotl"
+    ],
+    [
+      "breed_sniffer"
+    ],
+    [
+      "breed_strider"
+    ],
+    [
+      "breed_hoglin"
+    ],
+    [
+      "breed_deer"
+    ],
+    [
+      "breed_primeval_elk"
+    ],
+    [
+      "breed_mammoth"
+    ],
+    [
+      "breed_goose"
+    ],
+    [
+      "breed_wild_boar"
+    ],
+    [
+      "breed_truffle_pig"
+    ],
+    [
+      "breed_giant_crab"
+    ],
+    [
+      "breed_nautilus"
+    ],
+    [
+      "breed_giant_turtle"
+    ],
+    [
+      "breed_moon_stag"
+    ],
+    [
+      "breed_snow_leopard"
+    ],
+    [
+      "breed_ember_salamander"
+    ],
+    [
+      "breed_griffin"
+    ],
+    [
+      "breed_bloodhound"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

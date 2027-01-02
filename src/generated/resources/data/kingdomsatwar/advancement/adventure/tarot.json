@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/fortune_tent",
+  "criteria": {
+    "reading": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.tarot.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:tarot_star"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.tarot.title"
+    }
+  },
+  "requirements": [
+    [
+      "reading"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

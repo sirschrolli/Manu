@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "#minecraft:leaves",
+    "P": "minecraft:flower_pot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "L L",
+    " S ",
+    "LPL"
+  ],
+  "result": {
+    "id": "kingdomsatwar:topiary_tiers"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "parent": "kingdomsatwar:milestones/root",
+  "criteria": {
+    "alive_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "alive_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "alive_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "bred_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "bred_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "bred_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "chests_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "chests_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "deaths_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "deaths_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "deaths_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "hours_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "hours_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "hours_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "hours_250": {
+      "trigger": "minecraft:impossible"
+    },
+    "hours_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "nights_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "nights_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "nights_25": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.life.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.life.title"
+    }
+  },
+  "requirements": [
+    [
+      "hours_1"
+    ],
+    [
+      "hours_10"
+    ],
+    [
+      "hours_50"
+    ],
+    [
+      "hours_100"
+    ],
+    [
+      "hours_250"
+    ],
+    [
+      "alive_10"
+    ],
+    [
+      "alive_50"
+    ],
+    [
+      "alive_100"
+    ],
+    [
+      "nights_1"
+    ],
+    [
+      "nights_25"
+    ],
+    [
+      "nights_100"
+    ],
+    [
+      "deaths_1"
+    ],
+    [
+      "deaths_10"
+    ],
+    [
+      "deaths_50"
+    ],
+    [
+      "chests_100"
+    ],
+    [
+      "chests_1000"
+    ],
+    [
+      "bred_10"
+    ],
+    [
+      "bred_100"
+    ],
+    [
+      "bred_500"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

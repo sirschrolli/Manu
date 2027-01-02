@@ -1,0 +1,39 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_copper_golem": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_iron_golem": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_snow_golem": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.golems.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:iron_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.golems.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_iron_golem"
+    ],
+    [
+      "seen_snow_golem"
+    ],
+    [
+      "seen_copper_golem"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

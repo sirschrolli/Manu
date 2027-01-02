@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "land_deep_dark": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dripstone_caves": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dungeon_clockwork": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dungeon_crypt": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dungeon_forge": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dungeon_fungal": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dungeon_ice": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dungeon_nest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dungeon_sunken": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_dungeon_tomb": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_lush_caves": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_sulfur_caves": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.under_lands.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:pointed_dripstone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.under_lands.title"
+    }
+  },
+  "requirements": [
+    [
+      "land_lush_caves"
+    ],
+    [
+      "land_dripstone_caves"
+    ],
+    [
+      "land_sulfur_caves"
+    ],
+    [
+      "land_deep_dark"
+    ],
+    [
+      "land_dungeon_crypt"
+    ],
+    [
+      "land_dungeon_forge"
+    ],
+    [
+      "land_dungeon_ice"
+    ],
+    [
+      "land_dungeon_sunken"
+    ],
+    [
+      "land_dungeon_tomb"
+    ],
+    [
+      "land_dungeon_nest"
+    ],
+    [
+      "land_dungeon_fungal"
+    ],
+    [
+      "land_dungeon_clockwork"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

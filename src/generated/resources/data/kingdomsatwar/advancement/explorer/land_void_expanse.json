@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:explorer/far_lands",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.land.lies",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.void"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:black_concrete"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.land.title",
+      "with": [
+        {
+          "translate": "biome.kingdomsatwar.void_expanse"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

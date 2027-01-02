@@ -1,0 +1,115 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "kingdomsatwar:vampire_bat",
+      "is_spawnable": false,
+      "is_summonable": true
+    },
+    "component_groups": {
+      "kaw:schnell": {
+        "minecraft:flying_speed": {
+          "value": 0.13
+        },
+        "minecraft:movement": {
+          "value": 0.13
+        }
+      },
+      "kaw:langsam": {
+        "minecraft:flying_speed": {
+          "value": 0.1
+        },
+        "minecraft:movement": {
+          "value": 0.1
+        }
+      }
+    },
+    "events": {
+      "kaw:nacht": {
+        "remove": {
+          "component_groups": [
+            "kaw:langsam"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "kaw:schnell"
+          ]
+        }
+      },
+      "kaw:tag": {
+        "remove": {
+          "component_groups": [
+            "kaw:schnell"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "kaw:langsam"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "kaw",
+          "vampire_bat"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.5,
+        "height": 0.6
+      },
+      "minecraft:health": {
+        "value": 10,
+        "max": 10
+      },
+      "minecraft:flying_speed": {
+        "value": 0.1
+      },
+      "minecraft:movement": {
+        "value": 0.1
+      },
+      "minecraft:can_fly": {},
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": true
+      },
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true
+      },
+      "minecraft:movement.basic": {
+        "max_turn": 20
+      },
+      "minecraft:jump.static": {},
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "family_types": [
+          "player"
+        ],
+        "interact_text": "",
+        "seats": [
+          {
+            "position": [
+              0,
+              -1.15,
+              0
+            ],
+            "third_person_camera_radius": 4,
+            "camera_relax_distance_smoothing": 5
+          }
+        ]
+      },
+      "minecraft:free_camera_controlled": {
+        "strafe_speed_modifier": 0.7,
+        "backwards_movement_modifier": 0.5
+      },
+      "minecraft:vertical_movement_action": {
+        "vertical_velocity": 0.32
+      },
+      "minecraft:body_rotation_always_follows_head": {},
+      "minecraft:conditional_bandwidth_optimization": {}
+    }
+  }
+}

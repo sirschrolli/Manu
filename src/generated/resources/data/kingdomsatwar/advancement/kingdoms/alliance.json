@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/envoy",
+  "criteria": {
+    "alliance": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.alliance.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.alliance.title"
+    }
+  },
+  "requirements": [
+    [
+      "alliance"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

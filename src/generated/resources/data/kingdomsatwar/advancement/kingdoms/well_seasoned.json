@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/first_dish",
+  "criteria": {
+    "spiced": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.well_seasoned.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:castle_spice"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.well_seasoned.title"
+    }
+  },
+  "requirements": [
+    [
+      "spiced"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

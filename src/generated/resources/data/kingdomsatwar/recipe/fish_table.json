@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "#minecraft:stone_crafting_materials",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "CCC",
+    "PIP",
+    "P P"
+  ],
+  "result": {
+    "id": "kingdomsatwar:fish_table"
+  }
+}

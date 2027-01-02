@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "place_duenenruine": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_frostgrotte": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_glutpforte": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_huenengrab": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_imkerei": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_karawanserei": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_koehlerei": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_raeuberlager": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_schmugglerhoehle": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_sennhuette": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_trollhoehle": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_wachturm": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_wasserstollen": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.roadside.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:oak_door"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.roadside.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_sennhuette"
+    ],
+    [
+      "place_imkerei"
+    ],
+    [
+      "place_koehlerei"
+    ],
+    [
+      "place_karawanserei"
+    ],
+    [
+      "place_raeuberlager"
+    ],
+    [
+      "place_wachturm"
+    ],
+    [
+      "place_schmugglerhoehle"
+    ],
+    [
+      "place_huenengrab"
+    ],
+    [
+      "place_duenenruine"
+    ],
+    [
+      "place_frostgrotte"
+    ],
+    [
+      "place_wasserstollen"
+    ],
+    [
+      "place_trollhoehle"
+    ],
+    [
+      "place_glutpforte"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

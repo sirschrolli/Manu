@@ -1,0 +1,81 @@
+{
+  "parent": "kingdomsatwar:angler/root",
+  "criteria": {
+    "water_abyss": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_end": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_fae": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_lava": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_lava_basalt": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_lava_crimson": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_lava_soul": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_lava_warped": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_shadow": {
+      "trigger": "minecraft:impossible"
+    },
+    "water_void": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.angler.strange_waters.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:lava_bucket"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.strange_waters.title"
+    }
+  },
+  "requirements": [
+    [
+      "water_lava"
+    ],
+    [
+      "water_lava_crimson"
+    ],
+    [
+      "water_lava_warped"
+    ],
+    [
+      "water_lava_soul"
+    ],
+    [
+      "water_lava_basalt"
+    ],
+    [
+      "water_end"
+    ],
+    [
+      "water_void"
+    ],
+    [
+      "water_fae"
+    ],
+    [
+      "water_shadow"
+    ],
+    [
+      "water_abyss"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

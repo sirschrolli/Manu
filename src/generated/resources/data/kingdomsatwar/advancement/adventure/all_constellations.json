@@ -1,0 +1,128 @@
+{
+  "parent": "kingdomsatwar:adventure/constellation",
+  "criteria": {
+    "anvil": {
+      "trigger": "minecraft:impossible"
+    },
+    "bear": {
+      "trigger": "minecraft:impossible"
+    },
+    "bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "crown": {
+      "trigger": "minecraft:impossible"
+    },
+    "dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "feather": {
+      "trigger": "minecraft:impossible"
+    },
+    "fox": {
+      "trigger": "minecraft:impossible"
+    },
+    "harp": {
+      "trigger": "minecraft:impossible"
+    },
+    "owl": {
+      "trigger": "minecraft:impossible"
+    },
+    "raven": {
+      "trigger": "minecraft:impossible"
+    },
+    "sheaf": {
+      "trigger": "minecraft:impossible"
+    },
+    "shield": {
+      "trigger": "minecraft:impossible"
+    },
+    "ship": {
+      "trigger": "minecraft:impossible"
+    },
+    "stag": {
+      "trigger": "minecraft:impossible"
+    },
+    "swan": {
+      "trigger": "minecraft:impossible"
+    },
+    "unicorn": {
+      "trigger": "minecraft:impossible"
+    },
+    "whale": {
+      "trigger": "minecraft:impossible"
+    },
+    "wolf": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.all_constellations.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:star_chart"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.all_constellations.title"
+    }
+  },
+  "requirements": [
+    [
+      "ship"
+    ],
+    [
+      "crown"
+    ],
+    [
+      "stag"
+    ],
+    [
+      "bear"
+    ],
+    [
+      "dragon"
+    ],
+    [
+      "owl"
+    ],
+    [
+      "bow"
+    ],
+    [
+      "wolf"
+    ],
+    [
+      "anvil"
+    ],
+    [
+      "fox"
+    ],
+    [
+      "unicorn"
+    ],
+    [
+      "raven"
+    ],
+    [
+      "shield"
+    ],
+    [
+      "sheaf"
+    ],
+    [
+      "feather"
+    ],
+    [
+      "whale"
+    ],
+    [
+      "swan"
+    ],
+    [
+      "harp"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

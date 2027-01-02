@@ -1,0 +1,45 @@
+{
+  "parent": "kingdomsatwar:bestiary/offspring",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "parent": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:llama"
+          }
+        }
+      },
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.breed.description",
+      "with": [
+        {
+          "translate": "block.minecraft.hay_block"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:llama_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.breed.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.llama"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

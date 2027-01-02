@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:settlement/trade",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.caravans_25.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:wagon"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.caravans_25.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

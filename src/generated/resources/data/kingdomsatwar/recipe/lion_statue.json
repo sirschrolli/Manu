@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:calcite",
+    "X": "minecraft:gold_nugget"
+  },
+  "pattern": [
+    " C ",
+    "CXC",
+    "C C"
+  ],
+  "result": {
+    "id": "kingdomsatwar:lion_statue"
+  }
+}

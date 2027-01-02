@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/market_day",
+  "criteria": {
+    "asked": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.oracle.description"
+    },
+    "icon": {
+      "id": "minecraft:amethyst_cluster"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.oracle.title"
+    }
+  },
+  "requirements": [
+    [
+      "asked"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

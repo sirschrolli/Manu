@@ -1,0 +1,8 @@
+{
+  "type": "kingdomsatwar:seabed_patch",
+  "plants": [
+    "kingdomsatwar:deep_crystal_cluster"
+  ],
+  "spread": 5,
+  "tries": 12
+}

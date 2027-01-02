@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:ice_dragon_bone",
+    "R": "minecraft:stick",
+    "S": "kingdomsatwar:ice_dragon_scale"
+  },
+  "pattern": [
+    "BB ",
+    "BR ",
+    "SR "
+  ],
+  "result": {
+    "id": "kingdomsatwar:ice_dragonbone_axe"
+  }
+}

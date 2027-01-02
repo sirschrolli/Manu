@@ -1,0 +1,10 @@
+# Arbeitsspeicher des Servers
+#
+# -Xms = so viel nimmt er sich gleich am Anfang, -Xmx = hoechstens so viel.
+# 4G reicht fuer etwa 2 bis 5 Spieler. Seid ihr mehr oder ruckelt es,
+# schreibe zum Beispiel -Xmx6G oder -Xmx8G. Gib aber nie mehr, als der
+# Rechner frei hat, sonst wird alles langsamer.
+# Danach den Server neu starten.
+
+-Xms2G
+-Xmx4G

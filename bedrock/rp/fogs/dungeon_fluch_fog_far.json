@@ -1,0 +1,10 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {"identifier": "kingdomsatwar:dungeon_fog_far"},
+    "distance": {
+      "air": {"fog_start": 2.4, "fog_end": 18, "fog_color": "#4C4F57", "render_distance_type": "fixed"},
+      "weather": {"fog_start": 2.4, "fog_end": 18, "fog_color": "#4C4F57", "render_distance_type": "fixed"}
+    }
+  }
+}

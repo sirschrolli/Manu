@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/nether",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.seen.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.nether"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:zombified_piglin_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.seen.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.zombified_piglin"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

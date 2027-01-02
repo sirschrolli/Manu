@@ -1,0 +1,110 @@
+{
+  "parent": "kingdomsatwar:kingdoms/first_dish",
+  "criteria": {
+    "board": {
+      "trigger": "minecraft:impossible"
+    },
+    "cauldron": {
+      "trigger": "minecraft:impossible"
+    },
+    "churn": {
+      "trigger": "minecraft:impossible"
+    },
+    "confectionery": {
+      "trigger": "minecraft:impossible"
+    },
+    "cooling_barrel": {
+      "trigger": "minecraft:impossible"
+    },
+    "dough_table": {
+      "trigger": "minecraft:impossible"
+    },
+    "fish_table": {
+      "trigger": "minecraft:impossible"
+    },
+    "grill": {
+      "trigger": "minecraft:impossible"
+    },
+    "herb_table": {
+      "trigger": "minecraft:impossible"
+    },
+    "juice_press": {
+      "trigger": "minecraft:impossible"
+    },
+    "mill": {
+      "trigger": "minecraft:impossible"
+    },
+    "oven": {
+      "trigger": "minecraft:impossible"
+    },
+    "spit": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_oven": {
+      "trigger": "minecraft:impossible"
+    },
+    "stove": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.every_station.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:great_cauldron"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.every_station.title"
+    }
+  },
+  "requirements": [
+    [
+      "stove"
+    ],
+    [
+      "oven"
+    ],
+    [
+      "board"
+    ],
+    [
+      "grill"
+    ],
+    [
+      "cauldron"
+    ],
+    [
+      "stone_oven"
+    ],
+    [
+      "spit"
+    ],
+    [
+      "dough_table"
+    ],
+    [
+      "mill"
+    ],
+    [
+      "churn"
+    ],
+    [
+      "fish_table"
+    ],
+    [
+      "confectionery"
+    ],
+    [
+      "cooling_barrel"
+    ],
+    [
+      "juice_press"
+    ],
+    [
+      "herb_table"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

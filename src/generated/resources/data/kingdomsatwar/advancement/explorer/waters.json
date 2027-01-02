@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "land_beach": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_cold_ocean": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_deep_cold_ocean": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_deep_frozen_ocean": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_deep_lukewarm_ocean": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_deep_ocean": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_frozen_ocean": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_frozen_river": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_lukewarm_ocean": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_ocean": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_river": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_snowy_beach": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_warm_ocean": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.waters.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.waters.title"
+    }
+  },
+  "requirements": [
+    [
+      "land_river"
+    ],
+    [
+      "land_frozen_river"
+    ],
+    [
+      "land_beach"
+    ],
+    [
+      "land_snowy_beach"
+    ],
+    [
+      "land_ocean"
+    ],
+    [
+      "land_deep_ocean"
+    ],
+    [
+      "land_warm_ocean"
+    ],
+    [
+      "land_lukewarm_ocean"
+    ],
+    [
+      "land_deep_lukewarm_ocean"
+    ],
+    [
+      "land_cold_ocean"
+    ],
+    [
+      "land_deep_cold_ocean"
+    ],
+    [
+      "land_frozen_ocean"
+    ],
+    [
+      "land_deep_frozen_ocean"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:chaos_iron_ingot",
+    "G": "kingdomsatwar:glitch_shard"
+  },
+  "pattern": [
+    "BGB",
+    "B B"
+  ],
+  "result": {
+    "id": "kingdomsatwar:rift_bracelet"
+  }
+}

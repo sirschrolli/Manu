@@ -1,0 +1,45 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kaw.mirror_image.hold": {
+      "loop": true,
+      "bones": { "leftArm": { "rotation": [-18, 0, 0] } }
+    },
+    "animation.kaw.mirror_image.swing": {
+      "loop": true,
+      "bones": {
+        "body": { "rotation": [0, "-11.46 * math.sin(math.sqrt(variable.attack_time) * 360)", 0] },
+        "leftArm": {
+          "rotation": [
+            "-68.76 * math.sin((1 - math.pow(1 - variable.attack_time, 4)) * 180) - 30.08 * math.sin(variable.attack_time * 180)",
+            "-34.38 * math.sin(math.sqrt(variable.attack_time) * 360)",
+            "22.92 * math.sin(variable.attack_time * 180)"
+          ],
+          "position": [0, 0, "0.99 * math.sin(math.sqrt(variable.attack_time) * 360)"]
+        },
+        "rightArm": {
+          "rotation": ["11.46 * math.sin(math.sqrt(variable.attack_time) * 360)", "-11.46 * math.sin(math.sqrt(variable.attack_time) * 360)", 0],
+          "position": [0, 0, "-0.99 * math.sin(math.sqrt(variable.attack_time) * 360)"]
+        }
+      }
+    },
+    "animation.kaw.mirror_image.bow": {
+      "loop": true,
+      "bones": {
+        "leftArm": { "rotation": ["query.target_x_rotation - 90 - this", "query.target_y_rotation + 5.7", "-this"] },
+        "rightArm": { "rotation": ["query.target_x_rotation - 90 - this", "query.target_y_rotation - 28.6", "-this"] }
+      }
+    },
+    "animation.kaw.mirror_image.crossbow": {
+      "loop": true,
+      "bones": {
+        "leftArm": { "rotation": ["query.target_x_rotation - 84.3 - this", "query.target_y_rotation + 17.2", "-this"] },
+        "rightArm": { "rotation": ["query.target_x_rotation - 85.9 - this", "query.target_y_rotation - 34.4", "-this"] }
+      }
+    },
+    "animation.kaw.mirror_image.trident": {
+      "loop": true,
+      "bones": { "leftArm": { "rotation": ["-180 - this", 0, "-this"] } }
+    }
+  }
+}

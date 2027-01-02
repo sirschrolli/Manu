@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:milestones/sorcery",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.spell.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:ice_spell_tablet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.spell.title",
+      "with": [
+        {
+          "translate": "spell.kingdomsatwar.ice"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

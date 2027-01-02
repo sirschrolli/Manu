@@ -1,0 +1,25 @@
+{
+  "hand_animation_on_swap": false,
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/creator_kilt"
+        },
+        "when": "gui"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "kingdomsatwar:item/creator_kilt_base",
+      "model": {
+        "type": "kingdomsatwar:creator_ware",
+        "piece": "legs",
+        "what": "ruestung"
+      }
+    },
+    "property": "minecraft:display_context"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:angler/catches",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.fish.rarity.description",
+      "with": [
+        3,
+        {
+          "translate": "fishing.kingdomsatwar.rarity.legendary"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.rarity_legendary_3.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

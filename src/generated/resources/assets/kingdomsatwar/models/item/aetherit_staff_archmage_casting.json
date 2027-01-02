@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:item/handheld",
+  "display": {
+    "thirdperson_lefthand": {
+      "rotation": [
+        -45,
+        90,
+        -91.51
+      ],
+      "scale": [
+        1.398,
+        1.398,
+        1.398
+      ],
+      "translation": [
+        0,
+        -2,
+        -1.38
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -45,
+        -90,
+        91.51
+      ],
+      "scale": [
+        1.398,
+        1.398,
+        1.398
+      ],
+      "translation": [
+        0,
+        -2,
+        -1.38
+      ]
+    }
+  },
+  "textures": {
+    "layer0": "kingdomsatwar:item/aetherit_staff_archmage",
+    "layer1": "kingdomsatwar:item/aetherit_staff_archmage_crystal"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/brewing",
+  "criteria": {
+    "distiller": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.distiller.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:still"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.distiller.title"
+    }
+  },
+  "requirements": [
+    [
+      "distiller"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

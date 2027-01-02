@@ -1,0 +1,39 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_warrior",
+  "criteria": {
+    "dragon": {
+      "trigger": "minecraft:impossible"
+    },
+    "rider": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_dragon_rider"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.dragon_rider.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:dragon_saddle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.dragon_rider.title"
+    }
+  },
+  "requirements": [
+    [
+      "rider",
+      "dragon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

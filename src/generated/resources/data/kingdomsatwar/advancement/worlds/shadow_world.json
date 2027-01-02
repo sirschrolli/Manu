@@ -1,0 +1,28 @@
+{
+  "parent": "kingdomsatwar:worlds/root",
+  "criteria": {
+    "entered": {
+      "conditions": {
+        "to": "kingdomsatwar:shadow_world"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.shadow_world.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:shadow_grass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.shadow_world.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

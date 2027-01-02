@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:settlement/buildings",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.build.description",
+      "with": [
+        {
+          "translate": "building.kingdomsatwar.throne_hall"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.build_throne_hall.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

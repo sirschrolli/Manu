@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/outlaws",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.seen.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.tourney"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:steel_barding"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.seen.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.warhorse"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

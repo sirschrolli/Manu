@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:settlement/buildings",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.build.description",
+      "with": [
+        {
+          "translate": "building.kingdomsatwar.dragon_roost"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:hay_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.build_dragon_roost.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:bone_block",
+    "E": "kingdomsatwar:earth_dragon_egg",
+    "S": "minecraft:soul_lantern"
+  },
+  "pattern": [
+    "BSB",
+    "SES",
+    "BSB"
+  ],
+  "result": {
+    "id": "kingdomsatwar:bone_dragon_egg"
+  }
+}

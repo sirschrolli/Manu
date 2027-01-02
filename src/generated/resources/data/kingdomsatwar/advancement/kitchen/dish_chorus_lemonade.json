@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:kitchen/dishes_end",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.dish.description",
+      "with": [
+        {
+          "translate": "kitchen.kingdomsatwar.station.board"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:chorus_lemonade"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.drink.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.chorus_lemonade"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

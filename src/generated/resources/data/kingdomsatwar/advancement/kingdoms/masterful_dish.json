@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/first_dish",
+  "criteria": {
+    "masterful": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.masterful_dish.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:cheesecake"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.masterful_dish.title"
+    }
+  },
+  "requirements": [
+    [
+      "masterful"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

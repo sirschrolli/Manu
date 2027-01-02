@@ -1,0 +1,111 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "place_gestrandetes_lager": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_glockenstuhl": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_himmelstreppe": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_leuchtfeuer": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_pilgerrast": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_schlund_der_welten": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_schwebegarten": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_sternbrunnen": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_sternenfloss": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_sternennetz": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_thron": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_uhrturm": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_verkehrtes_haus": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_weltenarchiv": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_zerrissene_bruecke": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.nowhere.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:star_shard"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.nowhere.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_thron"
+    ],
+    [
+      "place_sternennetz"
+    ],
+    [
+      "place_leuchtfeuer"
+    ],
+    [
+      "place_weltenarchiv"
+    ],
+    [
+      "place_sternenfloss"
+    ],
+    [
+      "place_himmelstreppe"
+    ],
+    [
+      "place_sternbrunnen"
+    ],
+    [
+      "place_gestrandetes_lager"
+    ],
+    [
+      "place_schlund_der_welten"
+    ],
+    [
+      "place_uhrturm"
+    ],
+    [
+      "place_verkehrtes_haus"
+    ],
+    [
+      "place_pilgerrast"
+    ],
+    [
+      "place_glockenstuhl"
+    ],
+    [
+      "place_zerrissene_bruecke"
+    ],
+    [
+      "place_schwebegarten"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

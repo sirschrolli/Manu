@@ -1,0 +1,81 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_crypt_blade": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ember_hammer": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_frost_spear": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_grave_sickle": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_khopesh": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_rime_bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_spore_club": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_tide_anchor": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_tide_dagger": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_venom_fang": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.dungeon_arms.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:crypt_blade"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.dungeon_arms.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_crypt_blade"
+    ],
+    [
+      "item_ember_hammer"
+    ],
+    [
+      "item_frost_spear"
+    ],
+    [
+      "item_tide_dagger"
+    ],
+    [
+      "item_tide_anchor"
+    ],
+    [
+      "item_khopesh"
+    ],
+    [
+      "item_venom_fang"
+    ],
+    [
+      "item_spore_club"
+    ],
+    [
+      "item_grave_sickle"
+    ],
+    [
+      "item_rime_bow"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,12 @@
+{
+  "placement": {
+    "type": "kingdomsatwar:realm_tower",
+    "salt": 30011
+  },
+  "structures": [
+    {
+      "structure": "kingdomsatwar:realm_tower",
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/crowns",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.find.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.dungeons"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:vault_key"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.find.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.vault_key"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

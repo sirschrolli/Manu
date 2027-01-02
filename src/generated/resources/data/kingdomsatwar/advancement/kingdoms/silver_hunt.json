@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/fletcher",
+  "criteria": {
+    "silver": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.silver_hunt.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:silver_arrow"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.silver_hunt.title"
+    }
+  },
+  "requirements": [
+    [
+      "silver"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

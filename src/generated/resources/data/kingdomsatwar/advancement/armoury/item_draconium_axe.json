@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:armoury/heavy",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.own.weapon"
+    },
+    "icon": {
+      "id": "kingdomsatwar:draconium_axe"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.own.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.draconium_axe"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

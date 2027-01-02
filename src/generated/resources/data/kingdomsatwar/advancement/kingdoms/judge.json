@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/court",
+  "criteria": {
+    "judged": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.judge.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.judge.title"
+    }
+  },
+  "requirements": [
+    [
+      "judged"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

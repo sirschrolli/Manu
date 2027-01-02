@@ -1,0 +1,57 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_armadillo": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_centaur": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ember_salamander": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_mammoth": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_sniffer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_snow_leopard": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.far.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.far.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_armadillo"
+    ],
+    [
+      "seen_sniffer"
+    ],
+    [
+      "seen_snow_leopard"
+    ],
+    [
+      "seen_mammoth"
+    ],
+    [
+      "seen_centaur"
+    ],
+    [
+      "seen_ember_salamander"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

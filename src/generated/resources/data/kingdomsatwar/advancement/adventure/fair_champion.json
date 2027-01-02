@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/fair_won",
+  "criteria": {
+    "all": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.fair_champion.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:pumpkin_pie"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.fair_champion.title"
+    }
+  },
+  "requirements": [
+    [
+      "all"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:soul_sand_valley",
+    "minecraft:basalt_deltas"
+  ],
+  "features": "kingdomsatwar:wild_ash_leek",
+  "step": "vegetal_decoration"
+}

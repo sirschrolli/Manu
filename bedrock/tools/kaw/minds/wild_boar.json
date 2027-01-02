@@ -1,0 +1,19 @@
+{
+  "remove": ["minecraft:behavior.hurt_by_target", "minecraft:behavior.melee_box_attack"],
+  "components": {"minecraft:on_target_acquired": {"event": "kaw:foe_seen", "target": "self"}, "minecraft:on_target_escape": {"event": "kaw:foe_lost", "target": "self"}},
+  "component_groups": {
+    "kaw:adult": {
+      "minecraft:behavior.hurt_by_target": {"priority": 1},
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": false,
+        "reselect_targets": true,
+        "within_radius": 20,
+        "entity_types": [{"filters": {"test": "has_tag", "subject": "other", "value": "kaw_raider"}, "max_dist": 20}]
+      },
+      "minecraft:behavior.melee_box_attack": {"priority": 1, "speed_multiplier": 1.45, "track_target": true, "cooldown_time": 1, "horizontal_reach": 0.7}
+    },
+    "kaw:baby": {"minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.45}}
+  },
+  "events": {"kaw:foe_seen": {"queue_command": {"target": "target", "command": "tag @s add kaw_seen"}}, "kaw:foe_lost": {}}
+}

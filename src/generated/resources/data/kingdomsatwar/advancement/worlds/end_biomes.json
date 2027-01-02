@@ -1,0 +1,105 @@
+{
+  "parent": "kingdomsatwar:worlds/end",
+  "criteria": {
+    "chorus_thicket": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "kingdomsatwar:chorus_thicket"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "ender_forest": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "kingdomsatwar:ender_forest"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "ender_mushroom_woods": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "kingdomsatwar:ender_mushroom_woods"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "pearl_grove": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "kingdomsatwar:pearl_grove"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    },
+    "star_quartz_rifts": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "kingdomsatwar:star_quartz_rifts"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.end_biomes.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:ender_moss"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.end_biomes.title"
+    }
+  },
+  "requirements": [
+    [
+      "ender_forest"
+    ],
+    [
+      "pearl_grove"
+    ],
+    [
+      "chorus_thicket"
+    ],
+    [
+      "star_quartz_rifts"
+    ],
+    [
+      "ender_mushroom_woods"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/court",
+  "criteria": {
+    "knighted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.cat_knight.description"
+    },
+    "icon": {
+      "id": "minecraft:cod"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.cat_knight.title"
+    }
+  },
+  "requirements": [
+    [
+      "knighted"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

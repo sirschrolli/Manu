@@ -1,0 +1,24 @@
+{
+  "rolling_boulder.entity": {
+    "minecraft:client_entity": {
+      "description": {
+        "animations": {
+          "roll": "animation.kaw.rolling_boulder.roll"
+        },
+        "scripts": {
+          "initialize": [
+            "variable.pace = 0;",
+            "variable.roll = 0;"
+          ],
+          "pre_animation": [
+            "variable.pace = math.lerp(variable.pace, query.property('kingdomsatwar:pace'), math.clamp(query.delta_time * 8, 0, 1));",
+            "variable.roll = math.mod(variable.roll + query.delta_time * variable.pace * 27.1, 360);"
+          ],
+          "animate": [
+            "roll"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:yeti"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.yeti.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:ice_chunk"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.yeti.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

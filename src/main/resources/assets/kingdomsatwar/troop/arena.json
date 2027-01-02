@@ -1,0 +1,448 @@
+{
+ "arena": {
+  "wp_schieber": [
+   "wp_schieber_weapon_r"
+  ],
+  "wp_kelle": [
+   "wp_kelle_weapon_r"
+  ],
+  "wp_deckel": [
+   "wp_deckel_weapon_l"
+  ],
+  "wp_dreizack": [
+   "wp_dreizack_weapon_r"
+  ],
+  "wp_wurfnetz": [
+   "wp_wurfnetz_weapon_l"
+  ],
+  "wp_baumhammer": [
+   "wp_baumhammer_weapon_r"
+  ],
+  "wp_lorbeerstab": [
+   "wp_lorbeerstab_weapon_r"
+  ],
+  "h_kappe": [
+   "h_kappe_head"
+  ],
+  "h_kessel": [
+   "h_kessel_head"
+  ],
+  "h_fischertuch": [
+   "h_fischertuch_head"
+  ],
+  "h_fuchs": [
+   "h_fuchs_head"
+  ],
+  "h_eber": [
+   "h_eber_head"
+  ],
+  "h_brille": [
+   "h_brille_head"
+  ],
+  "x_zoepfe": [
+   "x_zoepfe_chest"
+  ],
+  "h_turm": [
+   "h_turm_head"
+  ],
+  "h_loewe": [
+   "h_loewe_head"
+  ],
+  "v_schuerze": [
+   "v_schuerze_chest",
+   "v_schuerze_belly",
+   "v_schuerze_hips"
+  ],
+  "v_blech": [
+   "v_blech_chest",
+   "v_blech_belly",
+   "v_blech_hips"
+  ],
+  "t_fisch": [
+   "t_fisch_chest",
+   "t_fisch_belly"
+  ],
+  "p_netz": [
+   "p_netz_chest",
+   "p_netz_hips"
+  ],
+  "p_fuchs": [
+   "p_fuchs_chest",
+   "p_fuchs_hips"
+  ],
+  "p_hauer": [
+   "p_hauer_chest"
+  ],
+  "v_wanst": [
+   "v_wanst_belly",
+   "v_wanst_hips"
+  ],
+  "v_fecht": [
+   "v_fecht_chest",
+   "v_fecht_belly",
+   "v_fecht_forearm_r",
+   "v_fecht_forearm_l"
+  ],
+  "p_loewe": [
+   "p_loewe_chest"
+  ]
+ },
+ "fine": [
+  "wp_dreizack_weapon_r_f",
+  "h_fischertuch_head_f",
+  "v_blech_belly_f",
+  "p_netz_chest_f",
+  "v_fecht_chest_f"
+ ],
+ "shown": [
+  "wp_wurfnetz_weapon_l"
+ ],
+ "coversTop": [
+  "h_kappe",
+  "h_fischertuch",
+  "h_kessel"
+ ],
+ "coversHair": [
+  "h_fuchs",
+  "h_eber",
+  "h_brille",
+  "h_turm",
+  "h_loewe"
+ ],
+ "coversFace": [],
+ "palettes": {
+  "arena_baecker": {
+   "field": "brown",
+   "charge": "red",
+   "border": "moss",
+   "trim": "copper",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "grey",
+   "gem": "topaz"
+  },
+  "arena_kessel": {
+   "field": "moss",
+   "charge": "ochre",
+   "border": "brown",
+   "trim": "copper",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "wolf",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "arena_netz": {
+   "field": "blue",
+   "charge": "red",
+   "border": "green",
+   "trim": "bronze",
+   "steel": "bright",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "wolf",
+   "cloth": "grey",
+   "gem": "sapphire"
+  },
+  "arena_fuchs": {
+   "field": "orange",
+   "charge": "moss",
+   "border": "moss",
+   "trim": "bronze",
+   "steel": "bright",
+   "leather": "brown",
+   "hide": "black",
+   "fur": "black",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "arena_eber": {
+   "field": "brown",
+   "charge": "red",
+   "border": "moss",
+   "trim": "bronze",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "black",
+   "fur": "bear",
+   "cloth": "brown",
+   "gem": "ruby"
+  },
+  "arena_nord": {
+   "field": "blue",
+   "charge": "red",
+   "border": "grey",
+   "trim": "bronze",
+   "steel": "bright",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "wolf",
+   "cloth": "grey",
+   "gem": "sapphire"
+  },
+  "arena_turm": {
+   "field": "blue",
+   "charge": "yellow",
+   "border": "white",
+   "trim": "gold",
+   "steel": "bright",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "white",
+   "cloth": "night",
+   "gem": "sapphire"
+  },
+  "arena_fecht": {
+   "field": "black",
+   "charge": "red",
+   "border": "grey",
+   "trim": "gold",
+   "steel": "bright",
+   "leather": "black",
+   "hide": "brown",
+   "fur": "black",
+   "cloth": "night",
+   "gem": "ruby"
+  },
+  "arena_loewe": {
+   "field": "red",
+   "charge": "yellow",
+   "border": "black",
+   "trim": "gold",
+   "steel": "bright",
+   "leather": "brown",
+   "hide": "black",
+   "fur": "bear",
+   "cloth": "wine",
+   "gem": "ruby"
+  },
+  "arena_meister": {
+   "field": "wine",
+   "charge": "red",
+   "border": "purple",
+   "trim": "gold",
+   "steel": "bright",
+   "leather": "red",
+   "hide": "black",
+   "fur": "white",
+   "cloth": "wine",
+   "gem": "ruby"
+  }
+ },
+ "fighters": {
+  "baecker": {
+   "wear": [
+    "t_jerkin",
+    "b_belt",
+    "a_shirt",
+    "l_hose",
+    "n_hands",
+    "v_schuerze",
+    "h_kappe",
+    "wp_schieber"
+   ],
+   "face": "m8",
+   "hair": "short",
+   "beard": "stache",
+   "scars": [],
+   "people": 0,
+   "moves": "halberd"
+  },
+  "kessel": {
+   "wear": [
+    "t_gamb",
+    "b_wide",
+    "s_coat",
+    "a_quilt",
+    "l_hose",
+    "g_glove",
+    "v_blech",
+    "p_left",
+    "h_kessel",
+    "wp_kelle",
+    "wp_deckel"
+   ],
+   "face": "m2",
+   "hair": "short",
+   "beard": "full",
+   "scars": [
+    "scar_nose"
+   ],
+   "people": 0,
+   "moves": "sword"
+  },
+  "netz": {
+   "wear": [
+    "t_fisch",
+    "b_rope",
+    "s_strips",
+    "n_arms",
+    "a_wraps",
+    "l_hose",
+    "n_hands",
+    "p_netz",
+    "h_fischertuch",
+    "wp_dreizack",
+    "wp_wurfnetz"
+   ],
+   "face": "f1",
+   "hair": "tail",
+   "beard": "",
+   "scars": [
+    "scar_cheek"
+   ],
+   "people": 4,
+   "moves": "pike"
+  },
+  "fuchs": {
+   "wear": [
+    "t_dark",
+    "b_belt",
+    "s_dark",
+    "a_dark",
+    "l_dark",
+    "g_glove",
+    "k_knives",
+    "p_fuchs",
+    "h_fuchs",
+    "wp_daggers"
+   ],
+   "face": "m1",
+   "hair": "short",
+   "beard": "goat",
+   "scars": [],
+   "people": 4,
+   "moves": "knives"
+  },
+  "eber": {
+   "wear": [
+    "t_pelt",
+    "n_chest",
+    "n_arms",
+    "v_wanst",
+    "a_wraps",
+    "s_fur",
+    "l_fur",
+    "n_hands",
+    "p_hauer",
+    "h_eber",
+    "wp_baumhammer"
+   ],
+   "face": "m3",
+   "hair": "bald",
+   "beard": "full",
+   "scars": [
+    "scar_brow",
+    "scar_cheek"
+   ],
+   "people": 2,
+   "moves": "great"
+  },
+  "nord": {
+   "wear": [
+    "t_brig",
+    "b_wide",
+    "s_mail",
+    "a_mail",
+    "l_fur",
+    "g_glove",
+    "p_fur",
+    "h_brille",
+    "x_zoepfe",
+    "wp_axes"
+   ],
+   "face": "f2",
+   "hair": "long",
+   "beard": "",
+   "scars": [
+    "scar_cheek"
+   ],
+   "people": 1,
+   "moves": "axes"
+  },
+  "turm": {
+   "wear": [
+    "t_slash",
+    "b_sash",
+    "a_puff",
+    "l_puff",
+    "g_glove",
+    "p_left",
+    "h_turm",
+    "wp_halberd"
+   ],
+   "face": "m8",
+   "hair": "tail",
+   "beard": "stache",
+   "scars": [],
+   "people": 1,
+   "moves": "halberd"
+  },
+  "fecht": {
+   "wear": [
+    "t_dark",
+    "b_belt",
+    "a_puff",
+    "l_hose",
+    "v_fecht",
+    "h_beret",
+    "x_feather",
+    "k_sheath",
+    "c_half",
+    "wp_longsword"
+   ],
+   "face": "m6",
+   "hair": "long",
+   "beard": "goat",
+   "scars": [
+    "scar_cheek"
+   ],
+   "people": 6,
+   "moves": "long"
+  },
+  "loewe": {
+   "wear": [
+    "t_plate",
+    "b_belt",
+    "s_plate",
+    "a_plate",
+    "l_plate",
+    "g_steel",
+    "p_loewe",
+    "c_cape",
+    "h_loewe",
+    "wp_greatsword"
+   ],
+   "face": "m3",
+   "hair": "short",
+   "beard": "full",
+   "scars": [
+    "scar_brow"
+   ],
+   "people": 3,
+   "moves": "great"
+  },
+  "meister": {
+   "wear": [
+    "t_court",
+    "b_sash",
+    "s_court",
+    "a_court",
+    "l_hose",
+    "n_hands",
+    "h_chaperon",
+    "e_chain",
+    "wp_lorbeerstab"
+   ],
+   "face": "m6",
+   "hair": "short",
+   "beard": "full",
+   "scars": [],
+   "people": 6,
+   "moves": "court"
+  }
+ }
+}

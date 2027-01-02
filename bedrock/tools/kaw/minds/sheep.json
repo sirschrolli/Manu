@@ -1,0 +1,135 @@
+{
+  "properties": {"kingdomsatwar:wool": {"type": "int", "range": [0, 15], "default": 0, "client_sync": true}},
+  "components": {
+    "minecraft:color": {"value": 0},
+    "minecraft:behavior.eat_block": {
+      "priority": 5,
+      "success_chance": "query.is_baby ? 0.02 : 0.001",
+      "time_until_eat": 1.8,
+      "eat_and_replace_block_pairs": [{"eat_block": "minecraft:grass_block", "replace_block": "minecraft:dirt"}, {"eat_block": "minecraft:short_grass", "replace_block": "minecraft:air"}],
+      "on_eat": {"event": "kaw:grazed", "target": "self"}
+    },
+    "minecraft:offspring": {"property_inheritance": {"kingdomsatwar:look": {}, "kingdomsatwar:wool": {}}},
+    "minecraft:interact": {
+      "interactions": [
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:shears"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}, {"test": "has_component", "subject": "self", "value": "minecraft:is_sheared", "operator": "!="}]},
+            "event": "kaw:shorn",
+            "target": "self"
+          },
+          "interact_text": "action.interact.shear",
+          "swing": true,
+          "hurt_item": 1,
+          "spawn_items": {"table": "loot_tables/entities/sheep_shear.json"},
+          "play_sounds": ["shear"]
+        },
+        {
+          "on_interact": {
+            "filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"any_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:white_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:orange_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:magenta_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:light_blue_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:yellow_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:lime_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:pink_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:gray_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:light_gray_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:cyan_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:purple_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:blue_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:brown_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:green_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:red_dye"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:black_dye"}]}, {"test": "has_component", "subject": "self", "value": "minecraft:is_sheared", "operator": "!="}]},
+            "event": "kaw:touch_dye",
+            "target": "self"
+          },
+          "interact_text": "action.interact.dye",
+          "swing": true
+        }
+      ]
+    }
+  },
+  "component_groups": {
+    "kaw:woolly": {"minecraft:loot": {"table": "loot_tables/entities/sheep.json"}},
+    "kaw:sheared": {"minecraft:is_sheared": {}, "minecraft:loot": {"table": "loot_tables/entities/sheep_sheared.json"}}
+  },
+  "events": {
+    "kaw:breed_here": {
+      "sequence": [
+        {
+          "filters": {
+            "any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]
+          },
+          "randomize": [
+            {"weight": 50, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 8}},
+            {"weight": 41, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 7}},
+            {"weight": 23, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 12}},
+            {"weight": 536, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 15}},
+            {"weight": 18, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 8}},
+            {"weight": 18, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 7}},
+            {"weight": 18, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 0}},
+            {"weight": 10, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 12}},
+            {"weight": 287, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 15}},
+            {"weight": 2, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 6}}
+          ]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "mountains"}, {"test": "has_biome_tag", "subject": "self", "value": "extreme_hills"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}]
+          },
+          "randomize": [
+            {"weight": 75, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 15}},
+            {"weight": 166, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 7}},
+            {"weight": 326, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 8}},
+            {"weight": 83, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 12}},
+            {"weight": 18, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 15}},
+            {"weight": 18, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 7}},
+            {"weight": 18, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 8}},
+            {"weight": 10, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 12}},
+            {"weight": 287, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 0}},
+            {"weight": 2, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 6}}
+          ]
+        },
+        {
+          "filters": {
+            "all_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}, {"none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "mountains"}, {"test": "has_biome_tag", "subject": "self", "value": "extreme_hills"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}]}]
+          },
+          "randomize": [
+            {"weight": 35, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 7}},
+            {"weight": 35, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 8}},
+            {"weight": 35, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 0}},
+            {"weight": 21, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 15}},
+            {"weight": 574, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 12}},
+            {"weight": 15, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 7}},
+            {"weight": 15, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 8}},
+            {"weight": 15, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 0}},
+            {"weight": 9, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 15}},
+            {"weight": 246, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 12}},
+            {"weight": 2, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 6}}
+          ]
+        },
+        {
+          "filters": {
+            "none_of": [{"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_cold_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "spawns_white_rabbits"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "mountains"}, {"test": "has_biome_tag", "subject": "self", "value": "extreme_hills"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_frost_peaks"}]}, {"any_of": [{"test": "has_biome_tag", "subject": "self", "value": "spawns_warm_variant_farm_animals"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_rock_gorges"}, {"test": "has_biome_tag", "subject": "self", "value": "kaw_ash_fields"}]}]
+          },
+          "randomize": [
+            {"weight": 22, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 15}},
+            {"weight": 22, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 7}},
+            {"weight": 22, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 8}},
+            {"weight": 14, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 12}},
+            {"weight": 369, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 0}},
+            {"weight": 17, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 15}},
+            {"weight": 38, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 7}},
+            {"weight": 75, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 8}},
+            {"weight": 19, "set_property": {"kingdomsatwar:look": 1, "kingdomsatwar:wool": 12}},
+            {"weight": 20, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 15}},
+            {"weight": 20, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 7}},
+            {"weight": 20, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 8}},
+            {"weight": 12, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 12}},
+            {"weight": 328, "set_property": {"kingdomsatwar:look": 2, "kingdomsatwar:wool": 0}},
+            {"weight": 2, "set_property": {"kingdomsatwar:look": 0, "kingdomsatwar:wool": 6}}
+          ]
+        }
+      ]
+    },
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {"trigger": "kaw:breed_here"},
+        {"randomize": [{"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:woolly"]}}, {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:woolly"]}}]}
+      ]
+    },
+    "minecraft:entity_born": {"add": null, "sequence": [{"randomize": [{"weight": 9}, {"weight": 1, "trigger": "kaw:breed_here"}]}, {"add": {"component_groups": ["kaw:baby", "kaw:woolly"]}}]},
+    "kaw:shorn": {"remove": {"component_groups": ["kaw:woolly"]}, "add": {"component_groups": ["kaw:sheared"]}},
+    "kaw:grazed": {"remove": {"component_groups": ["kaw:sheared"]}, "add": {"component_groups": ["kaw:woolly"]}},
+    "kaw:touch_dye": {}
+  }
+}

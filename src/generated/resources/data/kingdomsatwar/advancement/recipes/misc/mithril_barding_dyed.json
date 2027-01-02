@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_mithril_barding": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:mithril_barding"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:mithril_barding_dyed"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mithril_barding"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:mithril_barding_dyed"
+    ]
+  }
+}

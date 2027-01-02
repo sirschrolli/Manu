@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sea_silver_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:sea_silver_ore"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:sea_silver_ingot_from_smelting_sea_silver_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sea_silver_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:sea_silver_ingot_from_smelting_sea_silver_ore"
+    ]
+  }
+}

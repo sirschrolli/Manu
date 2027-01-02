@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/captain_slain",
+  "criteria": {
+    "hired": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.captain_hired.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.captain_hired.title"
+    }
+  },
+  "requirements": [
+    [
+      "hired"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

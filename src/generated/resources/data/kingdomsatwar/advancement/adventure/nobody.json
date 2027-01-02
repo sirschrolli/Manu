@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/cyclops_isle",
+  "criteria": {
+    "blinded": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.nobody.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:arrow"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.nobody.title"
+    }
+  },
+  "requirements": [
+    [
+      "blinded"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

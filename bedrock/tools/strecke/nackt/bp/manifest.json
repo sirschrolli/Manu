@@ -1,0 +1,2 @@
+{ "format_version": 2, "header": { "name": "nackt", "description": "Vergleich ohne Addon", "uuid": "0f0e5f0a-6a1d-4a52-9a56-7d1f6a4c9d01", "version": [1, 0, 0], "min_engine_version": [1, 26, 70] },
+  "modules": [ { "type": "data", "uuid": "0f0e5f0a-6a1d-4a52-9a56-7d1f6a4c9d03", "version": [1, 0, 0] } ] }

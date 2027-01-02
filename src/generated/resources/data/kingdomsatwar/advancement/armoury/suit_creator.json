@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:armoury/suits",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.suit.description",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.creator_cuirass"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:creator_cuirass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.suit_creator.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

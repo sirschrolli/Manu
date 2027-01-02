@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:dark_forest",
+    "minecraft:pale_garden",
+    "minecraft:taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_forest",
+    "minecraft:windswept_gravelly_hills",
+    "kingdomsatwar:primeval_forest",
+    "kingdomsatwar:mist_moor"
+  ]
+}

@@ -1,0 +1,3 @@
+{
+  "star_web": {"minecraft:block": {"components": {"minecraft:destructible_by_mining": {"item_specific_speeds": [{"item": {"tags": "q.any_tag('minecraft:is_sword', 'kingdomsatwar:blades')"}, "destroy_speed": 0.25}]}}}}
+}

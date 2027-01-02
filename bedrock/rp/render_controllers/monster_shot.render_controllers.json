@@ -1,0 +1,23 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.kaw.monster_shot": {
+      "arrays": {
+        "geometries": {
+          "Array.gestalt": ["Geometry.g_mud", "Geometry.g_flat", "Geometry.g_none", "Geometry.g_flat", "Geometry.g_flat", "Geometry.g_cube", "Geometry.g_flat", "Geometry.g_skull", "Geometry.g_cube", "Geometry.g_flat", "Geometry.g_cube", "Geometry.g_flat", "Geometry.g_none", "Geometry.g_spear", "Geometry.g_flat", "Geometry.g_spear", "Geometry.g_flat", "Geometry.g_flat", "Geometry.g_cube", "Geometry.g_cube", "Geometry.g_none", "Geometry.g_none", "Geometry.g_none", "Geometry.g_none", "Geometry.g_flat", "Geometry.g_flat"]
+        },
+        "textures": {
+          "Array.bild": ["Texture.mud", "Texture.fireball", "Texture.mud", "Texture.chorus_fruit", "Texture.web", "Texture.cobblestone", "Texture.slimeball", "Texture.wither_skeleton", "Texture.end_stone", "Texture.bone", "Texture.ice_packed", "Texture.coral_plant_red", "Texture.mud", "Texture.spear", "Texture.gladiator_net", "Texture.cactus_side", "Texture.potion_bottle_splash", "Texture.fireball", "Texture.ice_packed", "Texture.cobblestone", "Texture.mud", "Texture.mud", "Texture.mud", "Texture.mud", "Texture.magma_cream", "Texture.knife"]
+        }
+      },
+      "geometry": "Array.gestalt[query.property('kingdomsatwar:look')]",
+      "materials": [
+        { "*": "Material.default" }
+      ],
+      "textures": [
+        "Array.bild[query.property('kingdomsatwar:look')]"
+      ],
+      "ignore_lighting": false
+    }
+  }
+}

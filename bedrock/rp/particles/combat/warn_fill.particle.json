@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "kingdomsatwar:combat_warn_fill",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/kaw/particle/combat/disc"
+      }
+    },
+    "components": {
+      "minecraft:emitter_initialization": {
+        "creation_expression": "variable.radius = variable.radius ?? 2; variable.life = variable.life ?? 1;"
+      },
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 1
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.1
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [0, 0.05, 0]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "variable.life"
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": ["variable.radius * (variable.particle_age / variable.particle_lifetime)", "variable.radius * (variable.particle_age / variable.particle_lifetime)"],
+        "facing_camera_mode": "emitter_transform_xz",
+        "uv": {
+          "texture_width": 64,
+          "texture_height": 64,
+          "uv": [0, 0],
+          "uv_size": [64, 64]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": ["variable.color.r", "variable.color.g", "variable.color.b", "0.75 * math.min(1, (variable.particle_lifetime - variable.particle_age) * 8)"]
+      }
+    }
+  }
+}

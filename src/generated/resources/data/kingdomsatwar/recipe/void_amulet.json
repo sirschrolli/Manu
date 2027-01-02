@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "kingdomsatwar:void_shard",
+    "K": "minecraft:iron_chain",
+    "S": "kingdomsatwar:sky_iron_ingot"
+  },
+  "pattern": [
+    "K K",
+    " S ",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:void_amulet"
+  }
+}

@@ -1,0 +1,834 @@
+{
+ "rogue": {
+  "wp_hatchet": [
+   "wp_hatchet_weapon_r"
+  ],
+  "wp_cutlass": [
+   "wp_cutlass_weapon_r"
+  ],
+  "wp_seax": [
+   "wp_seax_weapon_r"
+  ],
+  "h_rag": [
+   "h_rag_head"
+  ],
+  "f_scarf": [
+   "f_scarf_head"
+  ],
+  "h_slouch": [
+   "h_slouch_head"
+  ],
+  "x_quill": [
+   "x_quill_head"
+  ],
+  "h_fur": [
+   "h_fur_head"
+  ],
+  "f_ring": [
+   "f_ring_head"
+  ],
+  "t_rags": [
+   "t_rags_chest",
+   "t_rags_belly",
+   "t_rags_hips"
+  ],
+  "v_vest": [
+   "v_vest_chest",
+   "v_vest_belly"
+  ],
+  "t_stripes": [
+   "t_stripes_chest",
+   "t_stripes_belly",
+   "t_stripes_hips"
+  ],
+  "v_coat": [
+   "v_coat_chest",
+   "v_coat_belly"
+  ],
+  "s_tails": [
+   "s_tails_skirt_b",
+   "s_tails_skirt_b2",
+   "s_tails_tasset_r",
+   "s_tails_tasset_l"
+  ],
+  "a_torn": [
+   "a_torn_arm_r",
+   "a_torn_forearm_r",
+   "a_torn_arm_l",
+   "a_torn_forearm_l"
+  ],
+  "a_stripes": [
+   "a_stripes_arm_r",
+   "a_stripes_forearm_r",
+   "a_stripes_arm_l",
+   "a_stripes_forearm_l"
+  ],
+  "a_coat": [
+   "a_coat_arm_r",
+   "a_coat_forearm_r",
+   "a_coat_arm_l",
+   "a_coat_forearm_l"
+  ],
+  "l_wraps": [
+   "l_wraps_thigh_r",
+   "l_wraps_shin_r",
+   "l_wraps_foot_r",
+   "l_wraps_thigh_l",
+   "l_wraps_shin_l",
+   "l_wraps_foot_l"
+  ],
+  "l_slops": [
+   "l_slops_thigh_r",
+   "l_slops_shin_r",
+   "l_slops_foot_r",
+   "l_slops_thigh_l",
+   "l_slops_shin_l",
+   "l_slops_foot_l"
+  ],
+  "l_cuffs": [
+   "l_cuffs_thigh_r",
+   "l_cuffs_shin_r",
+   "l_cuffs_foot_r",
+   "l_cuffs_thigh_l",
+   "l_cuffs_shin_l",
+   "l_cuffs_foot_l"
+  ],
+  "p_mantle": [
+   "p_mantle_chest"
+  ],
+  "k_loot": [
+   "k_loot_chest"
+  ],
+  "k_keys": [
+   "k_keys_hips"
+  ],
+  "e_teeth": [
+   "e_teeth_chest"
+  ],
+  "i_irons": [
+   "i_irons_neck",
+   "i_irons_forearm_r",
+   "i_irons_forearm_l"
+  ],
+  "c_rag": [
+   "c_rag_chest",
+   "c_rag_c_cape1",
+   "c_rag_c_cape2",
+   "c_rag_c_cape3"
+  ],
+  "h_gugel": [
+   "h_gugel_head"
+  ],
+  "f_beak": [
+   "f_beak_head"
+  ],
+  "x_schmuck": [
+   "x_schmuck_head"
+  ],
+  "x_frisur": [
+   "x_frisur_head"
+  ],
+  "p_gugel": [
+   "p_gugel_chest"
+  ],
+  "t_elster": [
+   "t_elster_chest",
+   "t_elster_belly"
+  ],
+  "s_elster": [
+   "s_elster_skirt_b",
+   "s_elster_skirt_b2",
+   "s_elster_tasset_r",
+   "s_elster_tasset_l"
+  ],
+  "a_elster": [
+   "a_elster_arm_r",
+   "a_elster_forearm_r",
+   "a_elster_arm_l",
+   "a_elster_forearm_l"
+  ],
+  "l_leise": [
+   "l_leise_thigh_r",
+   "l_leise_shin_r",
+   "l_leise_foot_r",
+   "l_leise_thigh_l",
+   "l_leise_shin_l",
+   "l_leise_foot_l"
+  ],
+  "k_dietriche": [
+   "k_dietriche_hips",
+   "k_dietriche_hipsbeutel"
+  ],
+  "k_seil": [
+   "k_seil_chest"
+  ],
+  "p_federn": [
+   "p_federn_chest"
+  ],
+  "c_elster": [
+   "c_elster_chest",
+   "c_elster_c_cape1",
+   "c_elster_c_cape2",
+   "c_elster_c_cape3"
+  ],
+  "wp_krallen": [
+   "wp_krallen_weapon_r",
+   "wp_krallen_weapon_l"
+  ]
+ },
+ "fine": [
+  "wp_hatchet_weapon_r_f",
+  "h_rag_head_knot_f",
+  "h_slouch_head_f",
+  "t_rags_chest_f",
+  "v_vest_chest_f",
+  "v_coat_chest_f",
+  "s_tails_tasset_r_f",
+  "s_tails_tasset_l_f",
+  "a_coat_forearm_r_f",
+  "a_coat_forearm_l_f",
+  "l_wraps_shin_r_f",
+  "l_wraps_shin_l_f",
+  "l_wraps_thigh_l_f",
+  "l_slops_foot_r_f",
+  "l_slops_foot_l_f",
+  "l_cuffs_shin_r_f",
+  "l_cuffs_shin_l_f",
+  "k_loot_chest_f",
+  "k_keys_hips_f",
+  "e_teeth_chest_f",
+  "f_beak_head_f",
+  "t_elster_chest_f",
+  "t_elster_chest_gurt_t0",
+  "t_elster_chest_gurt_t1",
+  "t_elster_chest_gurt_t2",
+  "a_elster_forearm_r_f",
+  "a_elster_forearm_l_f",
+  "l_leise_foot_r_f",
+  "l_leise_foot_l_f",
+  "k_dietriche_hips_f"
+ ],
+ "coversTop": [
+  "h_rag",
+  "h_slouch"
+ ],
+ "coversHair": [
+  "h_fur",
+  "h_gugel"
+ ],
+ "coversFace": [
+  "f_scarf"
+ ],
+ "palettes": {
+  "bandit0": {
+   "field": "moss",
+   "charge": "ochre",
+   "border": "moss",
+   "trim": "copper",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "wolf",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "bandit1": {
+   "field": "wine",
+   "charge": "grey",
+   "border": "brown",
+   "trim": "iron",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "grey",
+   "gem": "topaz"
+  },
+  "bandit2": {
+   "field": "night",
+   "charge": "red",
+   "border": "grey",
+   "trim": "iron",
+   "steel": "dark",
+   "leather": "black",
+   "hide": "black",
+   "fur": "wolf",
+   "cloth": "moss",
+   "gem": "ruby"
+  },
+  "captain0": {
+   "field": "red",
+   "charge": "white",
+   "border": "black",
+   "trim": "gold",
+   "steel": "bright",
+   "leather": "brown",
+   "hide": "black",
+   "fur": "black",
+   "cloth": "night",
+   "gem": "ruby"
+  },
+  "captain1": {
+   "field": "green",
+   "charge": "orange",
+   "border": "brown",
+   "trim": "bronze",
+   "steel": "warm",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "wolf",
+   "cloth": "brown",
+   "gem": "topaz"
+  },
+  "captain2": {
+   "field": "black",
+   "charge": "yellow",
+   "border": "wine",
+   "trim": "gold",
+   "steel": "dark",
+   "leather": "red",
+   "hide": "black",
+   "fur": "bear",
+   "cloth": "wine",
+   "gem": "ruby"
+  },
+  "captain3": {
+   "field": "blue",
+   "charge": "red",
+   "border": "black",
+   "trim": "silver",
+   "steel": "bright",
+   "leather": "tan",
+   "hide": "black",
+   "fur": "white",
+   "cloth": "grey",
+   "gem": "sapphire"
+  },
+  "captain4": {
+   "field": "night",
+   "charge": "purple",
+   "border": "grey",
+   "trim": "iron",
+   "steel": "dark",
+   "leather": "black",
+   "hide": "black",
+   "fur": "wolf",
+   "cloth": "night",
+   "gem": "amethyst"
+  },
+  "pirate0": {
+   "field": "blue",
+   "charge": "red",
+   "border": "brown",
+   "trim": "gold",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "ochre",
+   "gem": "ruby"
+  },
+  "pirate1": {
+   "field": "red",
+   "charge": "blue",
+   "border": "grey",
+   "trim": "gold",
+   "steel": "dark",
+   "leather": "red",
+   "hide": "black",
+   "fur": "black",
+   "cloth": "grey",
+   "gem": "emerald"
+  },
+  "pirate2": {
+   "field": "black",
+   "charge": "orange",
+   "border": "moss",
+   "trim": "copper",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "wolf",
+   "cloth": "wine",
+   "gem": "topaz"
+  },
+  "corsair": {
+   "field": "red",
+   "charge": "white",
+   "border": "black",
+   "trim": "gold",
+   "steel": "bright",
+   "leather": "brown",
+   "hide": "black",
+   "fur": "black",
+   "cloth": "night",
+   "gem": "ruby"
+  },
+  "elster0": {
+   "field": "black",
+   "charge": "white",
+   "border": "blue",
+   "trim": "silver",
+   "steel": "bright",
+   "leather": "black",
+   "hide": "brown",
+   "fur": "black",
+   "cloth": "night",
+   "gem": "sapphire"
+  },
+  "elster1": {
+   "field": "night",
+   "charge": "white",
+   "border": "green",
+   "trim": "iron",
+   "steel": "dark",
+   "leather": "black",
+   "hide": "black",
+   "fur": "black",
+   "cloth": "grey",
+   "gem": "emerald"
+  },
+  "elster2": {
+   "field": "black",
+   "charge": "grey",
+   "border": "purple",
+   "trim": "copper",
+   "steel": "dark",
+   "leather": "brown",
+   "hide": "brown",
+   "fur": "wolf",
+   "cloth": "brown",
+   "gem": "amethyst"
+  },
+  "elster": {
+   "field": "black",
+   "charge": "white",
+   "border": "blue",
+   "trim": "silver",
+   "steel": "bright",
+   "leather": "black",
+   "hide": "black",
+   "fur": "black",
+   "cloth": "night",
+   "gem": "sapphire"
+  }
+ },
+ "captains": [
+  {
+   "wear": [
+    "t_slash",
+    "a_puff",
+    "b_sash",
+    "l_cuffs",
+    "g_glove",
+    "c_rag",
+    "p_left",
+    "h_slouch",
+    "x_quill",
+    "f_ring",
+    "wp_sword",
+    "k_sheath",
+    "k_keys"
+   ],
+   "face": "m2",
+   "hair": "tail",
+   "beard": "stache",
+   "scars": [
+    "scar_cheek"
+   ],
+   "people": 3,
+   "palette": "captain0"
+  },
+  {
+   "wear": [
+    "t_jerkin",
+    "a_shirt",
+    "b_belt",
+    "s_strips",
+    "l_cuffs",
+    "g_glove",
+    "p_fur",
+    "h_slouch",
+    "x_quill",
+    "e_teeth",
+    "wp_sword",
+    "k_sheath",
+    "k_pack"
+   ],
+   "face": "m1",
+   "hair": "long",
+   "beard": "full",
+   "scars": [
+    "scar_eye"
+   ],
+   "people": 4,
+   "palette": "captain1"
+  },
+  {
+   "wear": [
+    "t_brig",
+    "a_mail",
+    "b_wide",
+    "s_mail",
+    "l_cuffs",
+    "g_glove",
+    "p_left",
+    "c_rag",
+    "h_rag",
+    "f_ring",
+    "wp_sword",
+    "k_sheath",
+    "k_keys"
+   ],
+   "face": "m3",
+   "hair": "bald",
+   "beard": "goat",
+   "scars": [
+    "scar_brow",
+    "scar_nose"
+   ],
+   "people": 5,
+   "palette": "captain2"
+  },
+  {
+   "wear": [
+    "t_pelt",
+    "n_chest",
+    "n_arms",
+    "a_wraps",
+    "b_wide",
+    "s_fur",
+    "l_fur",
+    "n_hands",
+    "h_fur",
+    "e_teeth",
+    "wp_sword",
+    "k_sheath"
+   ],
+   "face": "m6",
+   "hair": "long",
+   "beard": "long",
+   "scars": [],
+   "people": 6,
+   "palette": "captain1"
+  },
+  {
+   "wear": [
+    "t_rags",
+    "v_coat",
+    "a_coat",
+    "b_sash",
+    "s_tails",
+    "l_cuffs",
+    "g_glove",
+    "h_slouch",
+    "x_quill",
+    "e_chain",
+    "wp_sword",
+    "k_sheath",
+    "k_keys"
+   ],
+   "face": "m8",
+   "hair": "curls",
+   "beard": "stache",
+   "scars": [],
+   "people": 1,
+   "palette": "captain3"
+  },
+  {
+   "wear": [
+    "t_dark",
+    "a_dark",
+    "b_belt",
+    "s_dark",
+    "l_dark",
+    "g_glove",
+    "c_rag",
+    "h_hood",
+    "k_knives",
+    "wp_sword",
+    "k_sheath"
+   ],
+   "face": "m2",
+   "hair": "short",
+   "beard": "goat",
+   "scars": [
+    "scar_burn"
+   ],
+   "people": 0,
+   "palette": "captain4"
+  },
+  {
+   "wear": [
+    "n_chest",
+    "n_arms",
+    "v_vest",
+    "a_wraps",
+    "b_wide",
+    "s_strips",
+    "l_cuffs",
+    "n_hands",
+    "p_left",
+    "f_ring",
+    "wp_sword",
+    "k_sheath",
+    "k_keys"
+   ],
+   "face": "m7",
+   "hair": "bald",
+   "beard": "full",
+   "scars": [
+    "scar_cheek",
+    "scar_eye"
+   ],
+   "people": 2,
+   "palette": "captain2"
+  },
+  {
+   "wear": [
+    "t_plate",
+    "a_plate",
+    "b_belt",
+    "s_coat",
+    "l_knee",
+    "g_steel",
+    "h_kettle",
+    "c_rag",
+    "wp_sword",
+    "k_sheath"
+   ],
+   "face": "m3",
+   "hair": "short",
+   "beard": "stache",
+   "scars": [
+    "scar_brow"
+   ],
+   "people": 7,
+   "palette": "captain0"
+  },
+  {
+   "wear": [
+    "t_gamb",
+    "a_quilt",
+    "b_belt",
+    "s_coat",
+    "l_cuffs",
+    "g_glove",
+    "p_mantle",
+    "h_beret",
+    "x_feathers",
+    "wp_sword",
+    "k_sheath",
+    "k_horn"
+   ],
+   "face": "m1",
+   "hair": "curls",
+   "beard": "goat",
+   "scars": [],
+   "people": 8,
+   "palette": "captain1"
+  }
+ ],
+ "roles": {
+  "bandit": {
+   "wear": [
+    "n_hands",
+    "wp_hatchet"
+   ],
+   "pick": [
+    [
+     "t_rags+v_vest+a_torn+n_arms",
+     "t_jerkin+a_shirt",
+     "t_rags+a_torn+n_arms+e_teeth",
+     "t_pelt+n_chest+n_arms+a_wraps",
+     "t_rags+v_vest+a_torn+n_arms",
+     "t_gamb+a_quilt"
+    ],
+    [
+     "b_belt",
+     "b_belt+s_strips",
+     "b_wide+s_fur",
+     "b_belt",
+     "b_wide"
+    ],
+    [
+     "l_wraps",
+     "l_wraps",
+     "l_hose",
+     "l_fur"
+    ],
+    [
+     "h_rag",
+     "h_hood+f_scarf",
+     "h_fur",
+     "h_rag+f_scarf",
+     "h_hood",
+     "",
+     "h_kettle"
+    ],
+    [
+     "p_mantle",
+     "",
+     "c_rag",
+     "",
+     "p_left",
+     ""
+    ],
+    [
+     "k_pack",
+     "k_knives",
+     "",
+     "k_knives+k_pack"
+    ],
+    [
+     "",
+     "",
+     "f_ring"
+    ]
+   ],
+   "moves": "raub"
+  },
+  "bandit_archer": {
+   "wear": [
+    "n_hands",
+    "wp_bow",
+    "k_quiver",
+    "b_belt"
+   ],
+   "pick": [
+    [
+     "t_jerkin+a_shirt",
+     "t_rags+v_vest+a_torn+n_arms",
+     "t_jerkin+a_torn+n_arms"
+    ],
+    [
+     "s_strips",
+     "",
+     "s_strips"
+    ],
+    [
+     "l_wraps",
+     "l_hose",
+     "l_wraps"
+    ],
+    [
+     "h_hood+f_scarf",
+     "h_hood",
+     "h_rag",
+     "h_fur",
+     "h_hood+f_scarf"
+    ],
+    [
+     "",
+     "p_mantle",
+     "x_feather",
+     ""
+    ]
+   ],
+   "moves": "raub"
+  },
+  "pirate": {
+   "wear": [
+    "b_sash",
+    "l_slops",
+    "n_hands",
+    "wp_cutlass"
+   ],
+   "pick": [
+    [
+     "t_stripes+a_stripes+n_arms",
+     "t_stripes+v_vest+a_stripes+n_arms",
+     "t_rags+v_vest+a_torn+n_arms+e_teeth",
+     "n_chest+n_arms+v_vest+a_wraps",
+     "t_stripes+a_stripes+n_arms"
+    ],
+    [
+     "h_rag",
+     "h_rag",
+     "h_rag+f_scarf",
+     "",
+     "h_rag"
+    ],
+    [
+     "f_ring",
+     "",
+     "f_ring"
+    ],
+    [
+     "",
+     "k_knives",
+     ""
+    ]
+   ],
+   "moves": "raub"
+  },
+  "pirate_captain": {
+   "wear": [
+    "t_rags",
+    "v_coat",
+    "a_coat",
+    "b_wide",
+    "s_tails",
+    "l_cuffs",
+    "n_hands",
+    "h_slouch",
+    "x_quill",
+    "f_ring",
+    "wp_cutlass"
+   ],
+   "pick": [
+    [
+     "e_teeth",
+     "e_chain"
+    ]
+   ],
+   "moves": "raub"
+  },
+  "thief": {
+   "wear": [
+    "t_elster",
+    "a_elster",
+    "b_belt",
+    "s_elster",
+    "l_leise",
+    "g_glove",
+    "p_gugel",
+    "h_gugel",
+    "wp_daggers"
+   ],
+   "pick": [
+    [
+     "f_beak",
+     "f_beak",
+     "f_scarf"
+    ],
+    [
+     "k_dietriche",
+     "k_seil",
+     "k_dietriche+k_seil",
+     "k_dietriche"
+    ]
+   ],
+   "moves": "dieb"
+  },
+  "magpie": {
+   "wear": [
+    "t_elster",
+    "a_elster",
+    "b_belt",
+    "s_elster",
+    "l_leise",
+    "g_glove",
+    "p_federn",
+    "c_elster",
+    "x_frisur",
+    "f_beak",
+    "x_schmuck",
+    "k_dietriche",
+    "wp_krallen"
+   ],
+   "pick": [],
+   "moves": "dieb"
+  }
+ }
+}

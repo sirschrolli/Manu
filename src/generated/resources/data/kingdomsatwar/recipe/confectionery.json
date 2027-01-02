@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": "#minecraft:planks",
+    "W": "#minecraft:wool_carpets",
+    "Z": "minecraft:sugar"
+  },
+  "pattern": [
+    "WWW",
+    "PZP",
+    "P P"
+  ],
+  "result": {
+    "id": "kingdomsatwar:confectionery"
+  }
+}

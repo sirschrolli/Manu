@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:kitchen/dishes_shadow",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.dish.description",
+      "with": [
+        {
+          "translate": "kitchen.kingdomsatwar.station.oven"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:duskgrain_flatbread"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.eat.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.duskgrain_flatbread"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

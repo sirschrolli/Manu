@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:glass_jar",
+    "minecraft:cod",
+    "minecraft:cod",
+    "kingdomsatwar:onion",
+    "kingdomsatwar:vinegar"
+  ],
+  "result": {
+    "id": "kingdomsatwar:rollmops"
+  }
+}

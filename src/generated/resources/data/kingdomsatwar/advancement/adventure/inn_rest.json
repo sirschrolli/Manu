@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "rested": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.inn_rest.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:inn_register"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.inn_rest.title"
+    }
+  },
+  "requirements": [
+    [
+      "rested"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

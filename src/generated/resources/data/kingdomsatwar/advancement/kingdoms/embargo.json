@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/gift",
+  "criteria": {
+    "imposed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.embargo.description"
+    },
+    "icon": {
+      "id": "minecraft:barrel"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.embargo.title"
+    }
+  },
+  "requirements": [
+    [
+      "imposed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

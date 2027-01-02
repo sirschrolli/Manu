@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:kitchen/root",
+  "criteria": {
+    "dish_crab_cakes": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_crab_salad": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_fish_in_sea_lettuce": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_kelp_soup": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_kelp_tea": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_kelp_wraps": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_pearl_pudding": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_primal_fish_pot": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_primal_paella": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_primal_sashimi": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_sea_salt_caramels": {
+      "trigger": "minecraft:impossible"
+    },
+    "dish_shellfish_sea_asparagus": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_sea.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:seafood_stew"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kitchen.dishes_sea.title"
+    }
+  },
+  "requirements": [
+    [
+      "dish_primal_fish_pot"
+    ],
+    [
+      "dish_crab_cakes"
+    ],
+    [
+      "dish_primal_sashimi"
+    ],
+    [
+      "dish_primal_paella"
+    ],
+    [
+      "dish_kelp_wraps"
+    ],
+    [
+      "dish_kelp_soup"
+    ],
+    [
+      "dish_shellfish_sea_asparagus"
+    ],
+    [
+      "dish_fish_in_sea_lettuce"
+    ],
+    [
+      "dish_crab_salad"
+    ],
+    [
+      "dish_pearl_pudding"
+    ],
+    [
+      "dish_sea_salt_caramels"
+    ],
+    [
+      "dish_kelp_tea"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,84 @@
+{
+  "parent": "kingdomsatwar:kingdoms/smokehouse",
+  "criteria": {
+    "apple_sauce": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:apple_sauce"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "pickled_beets": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:pickled_beets"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "pickled_garlic": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:pickled_garlic"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "pickled_onions": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:pickled_onions"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "preserved_berries": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:preserved_berries"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "rollmops": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:rollmops"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "sauerkraut": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:sauerkraut"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.preserves.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:sauerkraut"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.preserves.title"
+    }
+  },
+  "requirements": [
+    [
+      "sauerkraut",
+      "pickled_beets",
+      "pickled_onions",
+      "pickled_garlic",
+      "apple_sauce",
+      "preserved_berries",
+      "rollmops"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

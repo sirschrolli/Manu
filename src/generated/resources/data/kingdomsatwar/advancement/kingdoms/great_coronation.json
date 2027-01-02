@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/court",
+  "criteria": {
+    "crowned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.great_coronation.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:gemstone_crown"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.great_coronation.title"
+    }
+  },
+  "requirements": [
+    [
+      "crowned"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

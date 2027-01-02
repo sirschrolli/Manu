@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "kingdomsatwar:gui/advancements/backgrounds/iron",
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.root.description"
+    },
+    "icon": {
+      "id": "minecraft:smithing_table"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

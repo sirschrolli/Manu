@@ -1,0 +1,165 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_bone_caller": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_clockwork_soldier": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_coral_golem": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_crypt_crawler": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_deep_eel": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_frost_spirit": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_frost_tortoise": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_gear_roller": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_grave_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_hammer_thrall": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ice_spider": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_rime_wolf": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_sand_wraith": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_scarab": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_shell_warrior": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_shroom_walker": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_silt_kraken": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_slag_golem": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_soot_wing": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_spark_imp": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_spiderling": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_spore_puffer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_wailing_spirit": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_web_weaver": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.dungeon_dwellers.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:skeleton_skull"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.dungeon_dwellers.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_grave_warden"
+    ],
+    [
+      "seen_crypt_crawler"
+    ],
+    [
+      "seen_bone_caller"
+    ],
+    [
+      "seen_wailing_spirit"
+    ],
+    [
+      "seen_slag_golem"
+    ],
+    [
+      "seen_spark_imp"
+    ],
+    [
+      "seen_hammer_thrall"
+    ],
+    [
+      "seen_soot_wing"
+    ],
+    [
+      "seen_frost_spirit"
+    ],
+    [
+      "seen_ice_spider"
+    ],
+    [
+      "seen_rime_wolf"
+    ],
+    [
+      "seen_frost_tortoise"
+    ],
+    [
+      "seen_shell_warrior"
+    ],
+    [
+      "seen_deep_eel"
+    ],
+    [
+      "seen_coral_golem"
+    ],
+    [
+      "seen_silt_kraken"
+    ],
+    [
+      "seen_scarab"
+    ],
+    [
+      "seen_sand_wraith"
+    ],
+    [
+      "seen_spiderling"
+    ],
+    [
+      "seen_web_weaver"
+    ],
+    [
+      "seen_spore_puffer"
+    ],
+    [
+      "seen_shroom_walker"
+    ],
+    [
+      "seen_clockwork_soldier"
+    ],
+    [
+      "seen_gear_roller"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

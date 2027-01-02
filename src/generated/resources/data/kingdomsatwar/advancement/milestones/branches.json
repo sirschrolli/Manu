@@ -1,0 +1,141 @@
+{
+  "parent": "kingdomsatwar:milestones/root",
+  "criteria": {
+    "branch_alchemist": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_angler": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_cook": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_druid": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_enchanter": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_farmer": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_fortune": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_guardian": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_herdsman": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_hunter": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_miner": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_mystic": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_ranger": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_runeknight": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_smith": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_stargazer": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_stormcaller": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_tamer": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_warrior": {
+      "trigger": "minecraft:impossible"
+    },
+    "branch_woodcutter": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.branches.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:oak_sapling"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.branches.title"
+    }
+  },
+  "requirements": [
+    [
+      "branch_warrior"
+    ],
+    [
+      "branch_guardian"
+    ],
+    [
+      "branch_ranger"
+    ],
+    [
+      "branch_runeknight"
+    ],
+    [
+      "branch_stormcaller"
+    ],
+    [
+      "branch_mystic"
+    ],
+    [
+      "branch_stargazer"
+    ],
+    [
+      "branch_fortune"
+    ],
+    [
+      "branch_alchemist"
+    ],
+    [
+      "branch_enchanter"
+    ],
+    [
+      "branch_smith"
+    ],
+    [
+      "branch_miner"
+    ],
+    [
+      "branch_woodcutter"
+    ],
+    [
+      "branch_cook"
+    ],
+    [
+      "branch_herdsman"
+    ],
+    [
+      "branch_farmer"
+    ],
+    [
+      "branch_druid"
+    ],
+    [
+      "branch_angler"
+    ],
+    [
+      "branch_tamer"
+    ],
+    [
+      "branch_hunter"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

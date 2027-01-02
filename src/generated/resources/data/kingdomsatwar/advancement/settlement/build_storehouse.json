@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:settlement/buildings",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.build.description",
+      "with": [
+        {
+          "translate": "building.kingdomsatwar.storehouse"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.build_storehouse.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

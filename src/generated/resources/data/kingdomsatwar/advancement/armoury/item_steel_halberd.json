@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:armoury/polearms",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.own.weapon"
+    },
+    "icon": {
+      "id": "kingdomsatwar:steel_halberd"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.own.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.steel_halberd"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

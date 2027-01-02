@@ -1,0 +1,81 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "place_inselkloster": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_kraeuterhuette": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_kristallmine": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_mondbrunnen": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_nachtkarawane": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_ruine_der_alten_welt": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_schattenbibliothek": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_schwebende_einsiedelei": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_seelenpferch": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_zitadelle": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.shadow_places.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:soul_torch"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.shadow_places.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_zitadelle"
+    ],
+    [
+      "place_kristallmine"
+    ],
+    [
+      "place_ruine_der_alten_welt"
+    ],
+    [
+      "place_inselkloster"
+    ],
+    [
+      "place_nachtkarawane"
+    ],
+    [
+      "place_mondbrunnen"
+    ],
+    [
+      "place_kraeuterhuette"
+    ],
+    [
+      "place_schattenbibliothek"
+    ],
+    [
+      "place_schwebende_einsiedelei"
+    ],
+    [
+      "place_seelenpferch"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

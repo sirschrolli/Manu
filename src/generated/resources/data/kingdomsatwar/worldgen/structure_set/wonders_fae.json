@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 20267819,
+    "separation": 9,
+    "spacing": 19
+  },
+  "structures": [
+    {
+      "structure": "kingdomsatwar:mushroom_tea_house",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:lake_pavilion",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:gingerbread_house",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:fae_market",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:pumpkin_carriage",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:thorn_castle",
+      "weight": 3
+    }
+  ]
+}

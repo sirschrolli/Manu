@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:explorer/secrets",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.place.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.compass"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:water_dragon_scale"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.place.title",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.versunkene_grotte"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

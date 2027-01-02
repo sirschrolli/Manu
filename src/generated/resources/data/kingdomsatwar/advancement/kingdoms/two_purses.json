@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/field_battle",
+  "criteria": {
+    "both": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.two_purses.description"
+    },
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.two_purses.title"
+    }
+  },
+  "requirements": [
+    [
+      "both"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

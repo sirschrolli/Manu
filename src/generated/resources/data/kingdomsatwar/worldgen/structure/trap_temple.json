@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/trap_temple",
+  "kind": "trap_temple",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

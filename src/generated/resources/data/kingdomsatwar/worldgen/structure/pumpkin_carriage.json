@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/pumpkin_carriage",
+  "kind": "pumpkin_carriage",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

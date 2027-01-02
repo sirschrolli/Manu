@@ -1,0 +1,33 @@
+{
+  "parent": "kingdomsatwar:dragons/armor",
+  "criteria": {
+    "armor": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:draconium_dragon_armor"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.draconium_armor.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:draconium_dragon_armor"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.draconium_armor.title"
+    }
+  },
+  "requirements": [
+    [
+      "armor"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

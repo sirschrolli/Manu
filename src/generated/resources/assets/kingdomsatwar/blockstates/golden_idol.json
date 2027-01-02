@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "kingdomsatwar:block/golden_idol",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "kingdomsatwar:block/golden_idol"
+    },
+    "facing=south": {
+      "model": "kingdomsatwar:block/golden_idol",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kingdomsatwar:block/golden_idol",
+      "y": 270
+    }
+  }
+}

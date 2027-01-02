@@ -1,0 +1,282 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        }
+      },
+      "from": [
+        6.5,
+        2,
+        15
+      ],
+      "to": [
+        9.5,
+        8,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        }
+      },
+      "from": [
+        7.5,
+        4,
+        12.5
+      ],
+      "to": [
+        8.5,
+        5,
+        15
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        }
+      },
+      "from": [
+        6.5,
+        4,
+        9.5
+      ],
+      "to": [
+        9.5,
+        5,
+        10
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        }
+      },
+      "from": [
+        6.5,
+        4,
+        12
+      ],
+      "to": [
+        9.5,
+        5,
+        12.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        }
+      },
+      "from": [
+        6.5,
+        4,
+        10
+      ],
+      "to": [
+        7,
+        5,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        }
+      },
+      "from": [
+        9,
+        4,
+        10
+      ],
+      "to": [
+        9.5,
+        5,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#light",
+          "uv": [
+            7.0,
+            13.0,
+            9.0,
+            15.0
+          ]
+        },
+        "east": {
+          "texture": "#light",
+          "uv": [
+            7.0,
+            6.0,
+            9.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#light",
+          "uv": [
+            7.0,
+            6.0,
+            9.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#light",
+          "uv": [
+            7.0,
+            6.0,
+            9.0,
+            16.0
+          ]
+        },
+        "up": {
+          "texture": "#light",
+          "uv": [
+            7.0,
+            6.0,
+            9.0,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#light",
+          "uv": [
+            7.0,
+            6.0,
+            9.0,
+            16.0
+          ]
+        }
+      },
+      "from": [
+        7,
+        1,
+        10
+      ],
+      "neoforge_data": {
+        "ambient_occlusion": false
+      },
+      "rotation": {
+        "angle": -45.0,
+        "axis": "x",
+        "origin": [
+          8,
+          4.5,
+          11
+        ]
+      },
+      "to": [
+        9,
+        11,
+        12
+      ]
+    }
+  ],
+  "textures": {
+    "iron": "kingdomsatwar:block/secret_iron",
+    "light": "minecraft:block/torch",
+    "particle": "kingdomsatwar:block/secret_iron"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "bosses_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "bosses_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "bosses_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "dungeon_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "kills_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "kills_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "kills_15000": {
+      "trigger": "minecraft:impossible"
+    },
+    "kills_250": {
+      "trigger": "minecraft:impossible"
+    },
+    "kills_2500": {
+      "trigger": "minecraft:impossible"
+    },
+    "kills_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "kills_5000": {
+      "trigger": "minecraft:impossible"
+    },
+    "nether_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "realm_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "spiders_250": {
+      "trigger": "minecraft:impossible"
+    },
+    "undead_1000": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.tally.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.tally.title"
+    }
+  },
+  "requirements": [
+    [
+      "kills_50"
+    ],
+    [
+      "kills_250"
+    ],
+    [
+      "kills_1000"
+    ],
+    [
+      "kills_2500"
+    ],
+    [
+      "kills_5000"
+    ],
+    [
+      "kills_10000"
+    ],
+    [
+      "kills_15000"
+    ],
+    [
+      "bosses_5"
+    ],
+    [
+      "bosses_25"
+    ],
+    [
+      "bosses_100"
+    ],
+    [
+      "undead_1000"
+    ],
+    [
+      "spiders_250"
+    ],
+    [
+      "nether_500"
+    ],
+    [
+      "dungeon_500"
+    ],
+    [
+      "realm_500"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

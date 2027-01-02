@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/camp_rest",
+  "criteria": {
+    "hot_meal": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.hot_meal.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:field_kitchen"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.hot_meal.title"
+    }
+  },
+  "requirements": [
+    [
+      "hot_meal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

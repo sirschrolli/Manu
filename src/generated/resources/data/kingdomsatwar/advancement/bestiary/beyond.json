@@ -1,0 +1,87 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_chorus_maw": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_distortling": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_enderman": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_endermite": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_rift_hound": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_seraphling": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_shard_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_shulker": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_star_ray": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_star_spiderling": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_void_maw": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.beyond.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.beyond.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_enderman"
+    ],
+    [
+      "seen_endermite"
+    ],
+    [
+      "seen_shulker"
+    ],
+    [
+      "seen_chorus_maw"
+    ],
+    [
+      "seen_rift_hound"
+    ],
+    [
+      "seen_void_maw"
+    ],
+    [
+      "seen_star_ray"
+    ],
+    [
+      "seen_star_spiderling"
+    ],
+    [
+      "seen_shard_warden"
+    ],
+    [
+      "seen_distortling"
+    ],
+    [
+      "seen_seraphling"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/false_colors",
+  "criteria": {
+    "throne": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.throne_spy.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:gemstone_crown"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.throne_spy.title"
+    }
+  },
+  "requirements": [
+    [
+      "throne"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

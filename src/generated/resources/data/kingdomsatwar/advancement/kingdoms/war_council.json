@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/war_letter",
+  "criteria": {
+    "council": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.war_council.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.war_council.title"
+    }
+  },
+  "requirements": [
+    [
+      "council"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

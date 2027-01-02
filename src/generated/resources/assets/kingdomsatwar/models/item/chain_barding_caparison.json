@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kingdomsatwar:item/chain_barding",
+    "layer1": "kingdomsatwar:item/barding_caparison"
+  }
+}

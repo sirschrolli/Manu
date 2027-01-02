@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:flint",
+    "K": "minecraft:iron_chain",
+    "S": "kingdomsatwar:steel_ingot"
+  },
+  "pattern": [
+    "K K",
+    " S ",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:fencer_amulet"
+  }
+}

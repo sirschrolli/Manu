@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_warrior",
+  "criteria": {
+    "parole": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.parole.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:parole"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.parole.title"
+    }
+  },
+  "requirements": [
+    [
+      "parole"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

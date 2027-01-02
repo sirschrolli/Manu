@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/village_festival",
+  "criteria": {
+    "danced": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.danced.description"
+    },
+    "icon": {
+      "id": "minecraft:poppy"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.danced.title"
+    }
+  },
+  "requirements": [
+    [
+      "danced"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

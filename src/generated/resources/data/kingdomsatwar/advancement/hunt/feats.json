@@ -1,0 +1,201 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "arrow": {
+      "trigger": "minecraft:impossible"
+    },
+    "big_hit": {
+      "trigger": "minecraft:impossible"
+    },
+    "blocked_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "blocked_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "blocked_2500": {
+      "trigger": "minecraft:impossible"
+    },
+    "companion": {
+      "trigger": "minecraft:impossible"
+    },
+    "damage_250000": {
+      "trigger": "minecraft:impossible"
+    },
+    "damage_5000": {
+      "trigger": "minecraft:impossible"
+    },
+    "damage_50000": {
+      "trigger": "minecraft:impossible"
+    },
+    "diving": {
+      "trigger": "minecraft:impossible"
+    },
+    "fall": {
+      "trigger": "minecraft:impossible"
+    },
+    "fire": {
+      "trigger": "minecraft:impossible"
+    },
+    "fist": {
+      "trigger": "minecraft:impossible"
+    },
+    "full_moon": {
+      "trigger": "minecraft:impossible"
+    },
+    "gliding": {
+      "trigger": "minecraft:impossible"
+    },
+    "huge_hit": {
+      "trigger": "minecraft:impossible"
+    },
+    "hurt_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "hurt_10000": {
+      "trigger": "minecraft:impossible"
+    },
+    "last_heart": {
+      "trigger": "minecraft:impossible"
+    },
+    "long_shot": {
+      "trigger": "minecraft:impossible"
+    },
+    "naked_boss": {
+      "trigger": "minecraft:impossible"
+    },
+    "own_medicine": {
+      "trigger": "minecraft:impossible"
+    },
+    "rampage": {
+      "trigger": "minecraft:impossible"
+    },
+    "saddle": {
+      "trigger": "minecraft:impossible"
+    },
+    "sniper": {
+      "trigger": "minecraft:impossible"
+    },
+    "soldier": {
+      "trigger": "minecraft:impossible"
+    },
+    "spell": {
+      "trigger": "minecraft:impossible"
+    },
+    "thrown": {
+      "trigger": "minecraft:impossible"
+    },
+    "triple": {
+      "trigger": "minecraft:impossible"
+    },
+    "untouched_boss": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.feats.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:target"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.feats.title"
+    }
+  },
+  "requirements": [
+    [
+      "fist"
+    ],
+    [
+      "arrow"
+    ],
+    [
+      "long_shot"
+    ],
+    [
+      "sniper"
+    ],
+    [
+      "thrown"
+    ],
+    [
+      "spell"
+    ],
+    [
+      "fire"
+    ],
+    [
+      "fall"
+    ],
+    [
+      "saddle"
+    ],
+    [
+      "gliding"
+    ],
+    [
+      "diving"
+    ],
+    [
+      "last_heart"
+    ],
+    [
+      "triple"
+    ],
+    [
+      "rampage"
+    ],
+    [
+      "full_moon"
+    ],
+    [
+      "own_medicine"
+    ],
+    [
+      "big_hit"
+    ],
+    [
+      "huge_hit"
+    ],
+    [
+      "companion"
+    ],
+    [
+      "soldier"
+    ],
+    [
+      "naked_boss"
+    ],
+    [
+      "untouched_boss"
+    ],
+    [
+      "damage_5000"
+    ],
+    [
+      "damage_50000"
+    ],
+    [
+      "damage_250000"
+    ],
+    [
+      "blocked_100"
+    ],
+    [
+      "blocked_2500"
+    ],
+    [
+      "blocked_10000"
+    ],
+    [
+      "hurt_1000"
+    ],
+    [
+      "hurt_10000"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

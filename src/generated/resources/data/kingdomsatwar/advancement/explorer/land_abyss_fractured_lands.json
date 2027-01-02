@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:explorer/far_lands",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.land.lies",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.abyss"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:cracked_stone_bricks"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.land.title",
+      "with": [
+        {
+          "translate": "biome.kingdomsatwar.abyss_fractured_lands"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

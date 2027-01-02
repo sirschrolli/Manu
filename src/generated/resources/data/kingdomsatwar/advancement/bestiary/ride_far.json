@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:bestiary/saddle",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.ride_far.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:golden_horse_armor"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.ride_far.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

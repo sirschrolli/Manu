@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:adventure/pirate_ship",
+  "criteria": {
+    "captain": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:pirate_captain"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.pirate_captain.description"
+    },
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.pirate_captain.title"
+    }
+  },
+  "requirements": [
+    [
+      "captain"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

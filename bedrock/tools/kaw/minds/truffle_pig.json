@@ -1,0 +1,57 @@
+{
+  "remove": ["minecraft:behavior.random_stroll"],
+  "components": {"minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 1.0625}},
+  "component_groups": {
+    "kaw:wild": {
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:brown_mushroom"}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:tame": {
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:brown_mushroom"}, {"test": "actor_health", "subject": "self", "operator": "<", "value": 14}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"none_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:name_tag"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:lead"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:shears"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:saddle"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:chest"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:brown_mushroom"}]}]}, "event": "kaw:touch_command", "target": "self"},
+            "interact_text": "action.interact.kaw.command",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:walk": {"minecraft:movement": {"value": 0.26}, "minecraft:behavior.random_stroll": {"priority": 8, "speed_multiplier": 1.0, "xz_dist": 10, "y_dist": 7, "interval": 120}},
+    "kaw:busy": {"minecraft:movement": {"value": 0}},
+    "kaw:follow": {"minecraft:behavior.follow_owner": {"priority": 6, "speed_multiplier": 1.15, "start_distance": 8, "stop_distance": 2.5}}
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "randomize": null,
+      "add": null,
+      "sequence": [
+        {
+          "randomize": [
+            {"weight": 1, "set_property": {"kingdomsatwar:look": 0}},
+            {"weight": 1, "set_property": {"kingdomsatwar:look": 1}},
+            {"weight": 1, "set_property": {"kingdomsatwar:look": 2}}
+          ]
+        },
+        {
+          "randomize": [
+            {"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:wild", "kaw:walk"]}},
+            {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:wild", "kaw:walk"]}}
+          ]
+        }
+      ]
+    }
+  }
+}

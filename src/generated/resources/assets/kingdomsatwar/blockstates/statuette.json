@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "kingdomsatwar:block/statuette",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "kingdomsatwar:block/statuette"
+    },
+    "facing=south": {
+      "model": "kingdomsatwar:block/statuette",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kingdomsatwar:block/statuette",
+      "y": 270
+    }
+  }
+}

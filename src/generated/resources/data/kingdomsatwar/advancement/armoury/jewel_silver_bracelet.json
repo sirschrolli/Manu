@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:armoury/bracelets",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.jewel.merchant"
+    },
+    "icon": {
+      "id": "kingdomsatwar:silver_bracelet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.jewel.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.silver_bracelet"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

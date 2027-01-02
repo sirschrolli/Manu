@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:pale_garden",
+  "features": "kingdomsatwar:village_safe/pale_garden_vegetation",
+  "step": "vegetal_decoration"
+}

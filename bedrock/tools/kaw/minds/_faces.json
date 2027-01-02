@@ -1,0 +1,4 @@
+{
+  "names": ["archaeologist", "dungeon_trader", "guild_herald", "caravan_leader", "wanderer", "priest"],
+  "properties": { "kingdomsatwar:look": { "default": "math.random_integer(0, 2)" } }
+}

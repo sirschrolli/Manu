@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/coat_of_arms",
+  "criteria": {
+    "fooled": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.false_colors.description"
+    },
+    "icon": {
+      "id": "minecraft:red_banner"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.false_colors.title"
+    }
+  },
+  "requirements": [
+    [
+      "fooled"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

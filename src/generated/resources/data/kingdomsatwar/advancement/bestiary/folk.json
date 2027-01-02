@@ -1,0 +1,135 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_allay": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_archaeologist": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_caravan_leader": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_citizen": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_dungeon_trader": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_fortune_teller": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_goblin_trader": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_guild_herald": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_priest": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_realm_envoy": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_tourney_knight": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_trader_llama": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_traveler": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_umbrer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_umbrer_guard": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_village_ghost": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_villager": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_wanderer": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_wandering_trader": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.folk.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.folk.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_villager"
+    ],
+    [
+      "seen_citizen"
+    ],
+    [
+      "seen_wandering_trader"
+    ],
+    [
+      "seen_trader_llama"
+    ],
+    [
+      "seen_guild_herald"
+    ],
+    [
+      "seen_priest"
+    ],
+    [
+      "seen_traveler"
+    ],
+    [
+      "seen_caravan_leader"
+    ],
+    [
+      "seen_wanderer"
+    ],
+    [
+      "seen_archaeologist"
+    ],
+    [
+      "seen_fortune_teller"
+    ],
+    [
+      "seen_tourney_knight"
+    ],
+    [
+      "seen_realm_envoy"
+    ],
+    [
+      "seen_goblin_trader"
+    ],
+    [
+      "seen_dungeon_trader"
+    ],
+    [
+      "seen_umbrer"
+    ],
+    [
+      "seen_umbrer_guard"
+    ],
+    [
+      "seen_allay"
+    ],
+    [
+      "seen_village_ghost"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/ward",
+  "criteria": {
+    "happy": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ward_home.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:cake"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ward_home.title"
+    }
+  },
+  "requirements": [
+    [
+      "happy"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

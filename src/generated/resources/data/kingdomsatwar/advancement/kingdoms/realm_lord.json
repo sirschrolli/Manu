@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_castle",
+  "criteria": {
+    "lord": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:realm_lord"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.realm_lord.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:gemstone_crown"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.realm_lord.title"
+    }
+  },
+  "requirements": [
+    [
+      "lord"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

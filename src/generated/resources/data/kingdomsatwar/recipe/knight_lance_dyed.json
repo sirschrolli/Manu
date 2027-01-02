@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "kingdomsatwar:knight_lance"
+  },
+  "target": "kingdomsatwar:knight_lance"
+}

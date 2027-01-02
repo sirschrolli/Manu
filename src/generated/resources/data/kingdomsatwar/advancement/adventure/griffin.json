@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:adventure/companion",
+  "criteria": {
+    "griffin": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:griffin"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.griffin.description"
+    },
+    "icon": {
+      "id": "minecraft:rabbit"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.griffin.title"
+    }
+  },
+  "requirements": [
+    [
+      "griffin"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

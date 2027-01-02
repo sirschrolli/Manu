@@ -1,0 +1,14 @@
+{
+  "guild_herald": {
+    "minecraft:entity": {
+      "components": {
+        "minecraft:interact": {
+          "interactions": [
+            { "on_interact": { "filters": { "test": "is_family", "subject": "other", "value": "player" }, "event": "kaw:talk", "target": "self" }, "swing": true, "interact_text": "kaw.quest.talk" }
+          ]
+        }
+      },
+      "events": { "kaw:talk": {} }
+    }
+  }
+}

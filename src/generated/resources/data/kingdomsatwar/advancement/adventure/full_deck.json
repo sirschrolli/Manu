@@ -1,0 +1,92 @@
+{
+  "parent": "kingdomsatwar:adventure/tarot",
+  "criteria": {
+    "chariot": {
+      "trigger": "minecraft:impossible"
+    },
+    "death": {
+      "trigger": "minecraft:impossible"
+    },
+    "devil": {
+      "trigger": "minecraft:impossible"
+    },
+    "hanged_man": {
+      "trigger": "minecraft:impossible"
+    },
+    "hermit": {
+      "trigger": "minecraft:impossible"
+    },
+    "lovers": {
+      "trigger": "minecraft:impossible"
+    },
+    "magician": {
+      "trigger": "minecraft:impossible"
+    },
+    "moon": {
+      "trigger": "minecraft:impossible"
+    },
+    "star": {
+      "trigger": "minecraft:impossible"
+    },
+    "strength": {
+      "trigger": "minecraft:impossible"
+    },
+    "sun": {
+      "trigger": "minecraft:impossible"
+    },
+    "tower": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.full_deck.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:tarot_magician"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.full_deck.title"
+    }
+  },
+  "requirements": [
+    [
+      "magician"
+    ],
+    [
+      "lovers"
+    ],
+    [
+      "chariot"
+    ],
+    [
+      "strength"
+    ],
+    [
+      "hermit"
+    ],
+    [
+      "star"
+    ],
+    [
+      "sun"
+    ],
+    [
+      "hanged_man"
+    ],
+    [
+      "death"
+    ],
+    [
+      "devil"
+    ],
+    [
+      "tower"
+    ],
+    [
+      "moon"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:hunt/vermin",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kill.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.swamp"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:mire_shambler_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kill.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.mire_shambler"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

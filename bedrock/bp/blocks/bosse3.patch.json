@@ -1,0 +1,4 @@
+{
+  "keeper_stone witch_cauldron soul_bell weaver_nest clock_heart raven_banner flame_altar void_throne organ_desk serpent_altar": {"minecraft:block": {"components": {"kingdomsatwar:shrine": {}, "minecraft:tick": {"interval_range": [20, 20], "looping": true}}}},
+  "arena_seal": {"minecraft:block": {"components": {"kingdomsatwar:arena": {}, "minecraft:tick": {"interval_range": [10, 10], "looping": true}}}}
+}

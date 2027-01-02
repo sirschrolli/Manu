@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "kingdomsatwar:block/rune_forge",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "kingdomsatwar:block/rune_forge"
+    },
+    "facing=south": {
+      "model": "kingdomsatwar:block/rune_forge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kingdomsatwar:block/rune_forge",
+      "y": 270
+    }
+  }
+}

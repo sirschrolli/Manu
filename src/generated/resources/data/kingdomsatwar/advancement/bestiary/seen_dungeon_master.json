@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/keepers",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.faced.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.dungeon"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:master_die"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.faced.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.dungeon_master"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

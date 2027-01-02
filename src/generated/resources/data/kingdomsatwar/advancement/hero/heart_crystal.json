@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:hero/root",
+  "criteria": {
+    "crystal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:heart_crystal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.heart_crystal.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:heart_crystal"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.heart_crystal.title"
+    }
+  },
+  "requirements": [
+    [
+      "crystal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

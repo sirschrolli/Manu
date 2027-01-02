@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:kitchen/strange_fruit",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.harvest.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.void"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:star_anise"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.harvest.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.star_anise"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

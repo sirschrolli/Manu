@@ -1,0 +1,6 @@
+{
+  "components": {
+    "minecraft:flying_speed": {"value": 0.08},
+    "minecraft:movement": {"value": 0.08}
+  }
+}

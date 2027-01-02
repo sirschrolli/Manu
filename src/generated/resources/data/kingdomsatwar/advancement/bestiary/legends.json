@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_basilisk": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_cave_troll": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ghost_hound": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ghost_rider": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_kobold": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_lindworm": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_mimic": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_mirror_image": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_vampire": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_werewolf": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_will_o_wisp": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_yeti": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_zombie_nautilus": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.legends.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.legends.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_werewolf"
+    ],
+    [
+      "seen_vampire"
+    ],
+    [
+      "seen_cave_troll"
+    ],
+    [
+      "seen_lindworm"
+    ],
+    [
+      "seen_basilisk"
+    ],
+    [
+      "seen_yeti"
+    ],
+    [
+      "seen_kobold"
+    ],
+    [
+      "seen_mimic"
+    ],
+    [
+      "seen_mirror_image"
+    ],
+    [
+      "seen_will_o_wisp"
+    ],
+    [
+      "seen_zombie_nautilus"
+    ],
+    [
+      "seen_ghost_hound"
+    ],
+    [
+      "seen_ghost_rider"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

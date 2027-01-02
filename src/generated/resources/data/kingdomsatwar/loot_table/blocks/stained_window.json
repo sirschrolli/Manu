@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:copy_state",
+            "block": "kingdomsatwar:stained_window",
+            "properties": [
+              "pattern",
+              "ground",
+              "figure"
+            ]
+          },
+          "name": "kingdomsatwar:stained_window"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "kingdomsatwar:blocks/stained_window"
+}

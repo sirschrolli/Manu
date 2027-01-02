@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "kingdomsatwar:glimmerwood",
+    "kingdomsatwar:fae_meadows"
+  ],
+  "features": "kingdomsatwar:wild_fae_almonds",
+  "step": "vegetal_decoration"
+}

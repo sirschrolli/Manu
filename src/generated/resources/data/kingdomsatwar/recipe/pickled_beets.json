@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:glass_jar",
+    "minecraft:beetroot",
+    "minecraft:beetroot",
+    "minecraft:beetroot",
+    "kingdomsatwar:vinegar"
+  ],
+  "result": {
+    "id": "kingdomsatwar:pickled_beets"
+  }
+}

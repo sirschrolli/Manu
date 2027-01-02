@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kingdomsatwar:item/brew_must",
+    "layer1": "kingdomsatwar:item/brew_must_overlay"
+  }
+}

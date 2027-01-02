@@ -1,0 +1,102 @@
+{
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        8,
+        24,
+        0
+      ],
+      "scale": [
+        0.57600003,
+        0.57600003,
+        0.57600003
+      ],
+      "translation": [
+        -1,
+        4.5,
+        0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        8,
+        24,
+        0
+      ],
+      "scale": [
+        0.57600003,
+        0.57600003,
+        0.57600003
+      ],
+      "translation": [
+        -1,
+        4.5,
+        0
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.64000005,
+        0.64000005,
+        0.64000005
+      ],
+      "translation": [
+        0,
+        4,
+        0
+      ]
+    },
+    "on_shelf": {
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        0.49600002,
+        0.49600002,
+        0.49600002
+      ],
+      "translation": [
+        0,
+        5,
+        2
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        0.49600002,
+        0.49600002,
+        0.49600002
+      ],
+      "translation": [
+        0,
+        5,
+        2
+      ]
+    }
+  },
+  "gui_light": "front",
+  "textures": {
+    "particle": "kingdomsatwar:item/creator_kilt"
+  }
+}

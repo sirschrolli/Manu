@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:ender_eye",
+    "K": "minecraft:iron_chain",
+    "S": "kingdomsatwar:mithril_ingot"
+  },
+  "pattern": [
+    "K K",
+    " S ",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:ender_amulet"
+  }
+}

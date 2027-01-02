@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.kaw.mirror_image": {
+      "geometry": "Geometry.default",
+      "materials": [{ "*": "Material.default" }],
+      "textures": ["Texture.default"],
+      "color": { "r": "0.88", "g": "0.9", "b": "1.0", "a": "0.78" },
+      "overlay_color": {
+        "r": "query.hurt_time > 0 ? this : 0.66",
+        "g": "query.hurt_time > 0 ? this : 0.74",
+        "b": "query.hurt_time > 0 ? this : 1.0",
+        "a": "query.hurt_time > 0 ? this : 0.32 + 0.1 * math.sin(query.life_time * 110)"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "properties": {
+    "kingdomsatwar:strikes": {"type": "int", "range": [0, 31], "default": 0, "client_sync": true},
+    "kingdomsatwar:impulse": {"type": "float", "range": [-60.0, 60.0], "default": 0.0, "client_sync": true}
+  }
+}

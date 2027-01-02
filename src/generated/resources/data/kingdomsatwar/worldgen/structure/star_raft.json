@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/star_raft",
+  "kind": "star_raft",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

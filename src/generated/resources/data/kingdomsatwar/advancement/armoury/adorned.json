@@ -1,0 +1,57 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "jewels_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewels_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewels_7": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewels_found_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewels_found_40": {
+      "trigger": "minecraft:impossible"
+    },
+    "jewels_found_80": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.adorned.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.adorned.title"
+    }
+  },
+  "requirements": [
+    [
+      "jewels_1"
+    ],
+    [
+      "jewels_4"
+    ],
+    [
+      "jewels_7"
+    ],
+    [
+      "jewels_found_10"
+    ],
+    [
+      "jewels_found_40"
+    ],
+    [
+      "jewels_found_80"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:angler/sweet_water",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.fish.water",
+      "with": [
+        {
+          "translate": "fishing.kingdomsatwar.habitat.blossom"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:cherry_sapling"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.water_blossom.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

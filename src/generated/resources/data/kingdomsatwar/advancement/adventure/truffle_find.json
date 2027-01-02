@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/truffle_pig",
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.truffle_find.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:truffle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.truffle_find.title"
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

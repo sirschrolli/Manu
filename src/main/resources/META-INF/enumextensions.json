@@ -1,0 +1,31 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "KINGDOMSATWAR_SERVE",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "io/github/sirschrolli/kingdomsatwar/client/kitchen/ServePose",
+        "field": "SERVE"
+      }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "KINGDOMSATWAR_CUP",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "io/github/sirschrolli/kingdomsatwar/client/kitchen/ServePose",
+        "field": "CUP"
+      }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "KINGDOMSATWAR_EAT",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "io/github/sirschrolli/kingdomsatwar/client/kitchen/ServePose",
+        "field": "EAT"
+      }
+    }
+  ]
+}

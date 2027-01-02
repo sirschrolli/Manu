@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "K": "minecraft:calcite"
+  },
+  "pattern": [
+    " K ",
+    "K K",
+    " K "
+  ],
+  "result": {
+    "count": 4,
+    "id": "kingdomsatwar:clock_face"
+  }
+}

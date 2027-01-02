@@ -1,0 +1,23 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/heaven_spear"
+        },
+        "when": "gui"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "kingdomsatwar:item/heaven_spear_base",
+      "model": {
+        "type": "kingdomsatwar:creator_ware",
+        "what": "himmelsspeer"
+      }
+    },
+    "property": "minecraft:display_context"
+  }
+}

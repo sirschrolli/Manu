@@ -1,0 +1,141 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_brass_sentinel": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_brood_mother": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_chain_lord": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_chorus_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_clockmaker": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_crypt_king": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_dungeon_master": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_fungal_colossus": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ghost_captain": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_gorrak": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_jackal_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_mycelium_mother": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_rune_warden": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_sand_pharaoh": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_shadow_archivist": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_spider_knight": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_spider_queen": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_thorn_queen": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_troll_father": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_void_keeper": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.keepers.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:chain_belt"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.keepers.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_crypt_king"
+    ],
+    [
+      "seen_brood_mother"
+    ],
+    [
+      "seen_rune_warden"
+    ],
+    [
+      "seen_troll_father"
+    ],
+    [
+      "seen_gorrak"
+    ],
+    [
+      "seen_chorus_warden"
+    ],
+    [
+      "seen_shadow_archivist"
+    ],
+    [
+      "seen_void_keeper"
+    ],
+    [
+      "seen_chain_lord"
+    ],
+    [
+      "seen_ghost_captain"
+    ],
+    [
+      "seen_thorn_queen"
+    ],
+    [
+      "seen_jackal_warden"
+    ],
+    [
+      "seen_sand_pharaoh"
+    ],
+    [
+      "seen_spider_knight"
+    ],
+    [
+      "seen_spider_queen"
+    ],
+    [
+      "seen_fungal_colossus"
+    ],
+    [
+      "seen_mycelium_mother"
+    ],
+    [
+      "seen_brass_sentinel"
+    ],
+    [
+      "seen_clockmaker"
+    ],
+    [
+      "seen_dungeon_master"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

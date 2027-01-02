@@ -1,0 +1,13 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "kingdomsatwar:seat",
+      "min_engine_version": "1.26.0",
+      "materials": {"default": "entity_alphatest"},
+      "textures": {"default": "textures/kaw/entity/monster_shot"},
+      "geometry": {"default": "geometry.kaw.shot.none"},
+      "render_controllers": ["controller.render.default"]
+    }
+  }
+}

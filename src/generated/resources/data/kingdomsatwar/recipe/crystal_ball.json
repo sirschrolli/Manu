@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "G": "minecraft:glass",
+    "I": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    " A ",
+    "AGA",
+    " I "
+  ],
+  "result": {
+    "id": "kingdomsatwar:crystal_ball"
+  }
+}

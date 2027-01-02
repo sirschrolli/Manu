@@ -1,0 +1,7 @@
+{
+  "type": "kingdomsatwar:site",
+  "biomes": "#kingdomsatwar:has_site/diving_bell",
+  "kind": "diving_bell",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

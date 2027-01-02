@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:kingdoms/backpack",
+  "criteria": {
+    "large": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:large_backpack"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.large_backpack.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:large_backpack"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.large_backpack.title"
+    }
+  },
+  "requirements": [
+    [
+      "large"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

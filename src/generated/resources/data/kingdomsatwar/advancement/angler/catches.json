@@ -1,0 +1,177 @@
+{
+  "parent": "kingdomsatwar:angler/root",
+  "criteria": {
+    "contests_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "contests_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "perfect_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "perfect_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "perfect_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "rarity_epic_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "rarity_epic_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "rarity_legendary_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "rarity_legendary_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "rarity_rare_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "rarity_rare_40": {
+      "trigger": "minecraft:impossible"
+    },
+    "size_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "size_250": {
+      "trigger": "minecraft:impossible"
+    },
+    "size_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_150": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_400": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "total_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "total_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "total_2500": {
+      "trigger": "minecraft:impossible"
+    },
+    "total_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "treasures_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "treasures_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "treasures_25": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.angler.catches.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:fish_bag"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.catches.title"
+    }
+  },
+  "requirements": [
+    [
+      "species_10"
+    ],
+    [
+      "species_50"
+    ],
+    [
+      "species_150"
+    ],
+    [
+      "species_400"
+    ],
+    [
+      "species_1000"
+    ],
+    [
+      "total_25"
+    ],
+    [
+      "total_100"
+    ],
+    [
+      "total_500"
+    ],
+    [
+      "total_2500"
+    ],
+    [
+      "treasures_1"
+    ],
+    [
+      "treasures_25"
+    ],
+    [
+      "treasures_100"
+    ],
+    [
+      "size_100"
+    ],
+    [
+      "size_250"
+    ],
+    [
+      "size_500"
+    ],
+    [
+      "rarity_rare_1"
+    ],
+    [
+      "rarity_rare_40"
+    ],
+    [
+      "rarity_epic_1"
+    ],
+    [
+      "rarity_epic_25"
+    ],
+    [
+      "rarity_legendary_3"
+    ],
+    [
+      "rarity_legendary_10"
+    ],
+    [
+      "perfect_1"
+    ],
+    [
+      "perfect_25"
+    ],
+    [
+      "perfect_100"
+    ],
+    [
+      "contests_3"
+    ],
+    [
+      "contests_10"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

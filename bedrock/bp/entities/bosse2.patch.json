@@ -1,0 +1,128 @@
+{
+ "glutschmied asteria miss_mystik": {
+  "minecraft:entity": {
+   "description": {
+    "properties": {
+     "kingdomsatwar:glanz": {
+      "type": "int",
+      "range": [
+       0,
+       1
+      ],
+      "default": 0,
+      "client_sync": true
+     }
+    }
+   }
+  }
+ },
+ "moon_moth": {
+  "minecraft:entity": {
+   "components": {
+    "minecraft:damage_sensor": {
+     "triggers": [
+      {
+       "cause": "fall",
+       "deals_damage": "no"
+      },
+      {
+       "cause": "fly_into_wall",
+       "deals_damage": "no"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "schrolli": {
+  "minecraft:entity": {
+   "component_groups": {
+    "kaw:gestalt_1": {
+     "minecraft:collision_box": {
+      "width": 2.4,
+      "height": 5.8
+     }
+    },
+    "kaw:gestalt_2": {
+     "minecraft:collision_box": {
+      "width": 3.12,
+      "height": 7.54
+     }
+    },
+    "kaw:gestalt_3": {
+     "minecraft:collision_box": {
+      "width": 3.72,
+      "height": 8.99
+     }
+    }
+   },
+   "events": {
+    "kaw:gestalt_1": {
+     "remove": {
+      "component_groups": [
+       "kaw:gestalt_2",
+       "kaw:gestalt_3"
+      ]
+     },
+     "add": {
+      "component_groups": [
+       "kaw:gestalt_1"
+      ]
+     }
+    },
+    "kaw:gestalt_2": {
+     "remove": {
+      "component_groups": [
+       "kaw:gestalt_1",
+       "kaw:gestalt_3"
+      ]
+     },
+     "add": {
+      "component_groups": [
+       "kaw:gestalt_2"
+      ]
+     }
+    },
+    "kaw:gestalt_3": {
+     "remove": {
+      "component_groups": [
+       "kaw:gestalt_1",
+       "kaw:gestalt_2"
+      ]
+     },
+     "add": {
+      "component_groups": [
+       "kaw:gestalt_3"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "seraphling": {
+  "minecraft:entity": {
+   "components": {
+    "minecraft:damage_sensor": {
+     "triggers": [
+      {
+       "cause": "fall",
+       "deals_damage": "no"
+      },
+      {
+       "cause": "fly_into_wall",
+       "deals_damage": "no"
+      },
+      {
+       "cause": "suffocation",
+       "deals_damage": "no"
+      }
+     ]
+    },
+    "minecraft:physics": {
+     "has_gravity": false,
+     "has_collision": false
+    }
+   }
+  }
+ }
+}

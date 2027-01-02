@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:dragons/first_boss",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:lightning_dragon_boss"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.boss_lightning.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:lightning_dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.boss_lightning.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

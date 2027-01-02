@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kingdomsatwar:block/window/shield_ground",
+    "layer1": "kingdomsatwar:block/window/shield_figure",
+    "layer2": "kingdomsatwar:block/window/shield_lead"
+  }
+}

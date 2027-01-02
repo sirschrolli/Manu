@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/court",
+  "criteria": {
+    "bloomed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.garden_first.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:lavender"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.garden_first.title"
+    }
+  },
+  "requirements": [
+    [
+      "bloomed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

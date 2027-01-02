@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/field_battle",
+  "criteria": {
+    "fallen": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.usurper.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:lectern"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.usurper.title"
+    }
+  },
+  "requirements": [
+    [
+      "fallen"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

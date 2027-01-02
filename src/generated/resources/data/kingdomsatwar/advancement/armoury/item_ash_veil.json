@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/trophies",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.trophy.description",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.ash_wraith"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:ash_veil"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.trophy.title",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.ash_veil"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

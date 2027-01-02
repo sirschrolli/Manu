@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:angler/tackle",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.angler.silver_trophy.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:silver_angler_trophy"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.silver_trophy.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

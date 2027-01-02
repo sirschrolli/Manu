@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "tamed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:truffle_pig"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.truffle_pig.description"
+    },
+    "icon": {
+      "id": "minecraft:brown_mushroom"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.truffle_pig.title"
+    }
+  },
+  "requirements": [
+    [
+      "tamed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

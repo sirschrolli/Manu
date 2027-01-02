@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:worlds/shadow_world",
+  "criteria": {
+    "visited": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "kingdomsatwar:moon_temple"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.worlds.moon_temple.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:moonsilver_block"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.worlds.moon_temple.title"
+    }
+  },
+  "requirements": [
+    [
+      "visited"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

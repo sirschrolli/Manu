@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_brew_kettle": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:brew_kettle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:still"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brew_kettle"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:still"
+    ]
+  }
+}

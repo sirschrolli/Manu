@@ -1,0 +1,22 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kaw.vampire_bat.hide": {
+      "loop": true,
+      "override_previous_animation": true,
+      "bones": {
+        "root": {
+          "scale": 0.0
+        }
+      }
+    },
+    "animation.kaw.vampire_bat.show": {
+      "animation_length": 0.05,
+      "bones": {
+        "root": {
+          "scale": 1.0
+        }
+      }
+    }
+  }
+}

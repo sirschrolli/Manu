@@ -1,0 +1,45 @@
+{
+  "parent": "kingdomsatwar:bestiary/offspring",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "parent": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:snow_leopard"
+          }
+        }
+      },
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.breed.description",
+      "with": [
+        {
+          "translate": "item.minecraft.mutton"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:snow_leopard_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.breed.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.snow_leopard"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

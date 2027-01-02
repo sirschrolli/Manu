@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/grand",
+  "criteria": {
+    "crown": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.crown.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.crown.title"
+    }
+  },
+  "requirements": [
+    [
+      "crown"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

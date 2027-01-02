@@ -1,0 +1,69 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "place_dornenschloss": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_kuerbiskutsche": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_lebkuchenhaus": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_mondhain": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_mondsteinbruch": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_pilzteestube": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_seepavillon": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_zauberbuehne": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.fae_places.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:fae_dust"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.fae_places.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_dornenschloss"
+    ],
+    [
+      "place_pilzteestube"
+    ],
+    [
+      "place_seepavillon"
+    ],
+    [
+      "place_lebkuchenhaus"
+    ],
+    [
+      "place_kuerbiskutsche"
+    ],
+    [
+      "place_mondhain"
+    ],
+    [
+      "place_mondsteinbruch"
+    ],
+    [
+      "place_zauberbuehne"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

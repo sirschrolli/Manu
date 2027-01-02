@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:hunt/dungeon_foes",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.kill.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.forge"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:spark_imp_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kill.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.spark_imp"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_rune_forge": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:rune_forge"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:blank_rune_stone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_rune_forge"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:blank_rune_stone"
+    ]
+  }
+}

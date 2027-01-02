@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:vampire"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.vampire.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:blood_vial"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.vampire.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/gift",
+  "criteria": {
+    "taken": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ward.description"
+    },
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ward.title"
+    }
+  },
+  "requirements": [
+    [
+      "taken"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

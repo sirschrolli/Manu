@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "elements": [
+    {
+      "faces": {
+        "north": {
+          "texture": "#ground",
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#ground",
+          "tintindex": 0
+        }
+      },
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#figure",
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#figure",
+          "tintindex": 1
+        }
+      },
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ]
+    },
+    {
+      "faces": {
+        "north": {
+          "texture": "#lead"
+        },
+        "south": {
+          "texture": "#lead"
+        }
+      },
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#edge"
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#edge"
+        },
+        "up": {
+          "cullface": "up",
+          "texture": "#edge"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#edge"
+        }
+      },
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ]
+    }
+  ],
+  "textures": {
+    "edge": "kingdomsatwar:block/window/edge",
+    "figure": "kingdomsatwar:block/window/cross_figure",
+    "ground": "kingdomsatwar:block/window/cross_ground",
+    "lead": "kingdomsatwar:block/window/cross_lead",
+    "particle": "kingdomsatwar:block/window/cross_lead"
+  }
+}

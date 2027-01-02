@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:hero/first_talent",
+  "criteria": {
+    "pat": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.pat.description"
+    },
+    "icon": {
+      "id": "minecraft:cookie"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.pat.title"
+    }
+  },
+  "requirements": [
+    [
+      "pat"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

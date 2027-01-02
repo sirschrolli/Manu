@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kingdomsatwar:item/cloak",
+    "layer1": "kingdomsatwar:item/cloak_overlay"
+  }
+}

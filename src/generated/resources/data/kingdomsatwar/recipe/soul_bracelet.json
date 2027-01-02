@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:moonsilver_ingot",
+    "G": "kingdomsatwar:soul_crystal"
+  },
+  "pattern": [
+    "BGB",
+    "B B"
+  ],
+  "result": {
+    "id": "kingdomsatwar:soul_bracelet"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "format_version": "1.26.10",
+  "particle_effect": {
+    "description": {
+      "identifier": "kingdomsatwar:snowfall",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/kaw/particle/sky"
+      }
+    },
+    "components": {
+      "minecraft:emitter_initialization": {
+        "creation_expression": "variable.wx = variable.motion.x * 20.0; variable.wy = variable.motion.y * 20.0; variable.wz = variable.motion.z * 20.0;"
+      },
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": "variable.count * 2.0",
+        "max_particles": 240
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.5
+      },
+      "minecraft:emitter_shape_box": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "half_dimensions": [
+          13,
+          3.5,
+          13
+        ],
+        "direction": [
+          "variable.wx + math.random(-0.25, 0.25)",
+          "variable.wy * math.random(0.85, 1.2)",
+          "variable.wz + math.random(-0.25, 0.25)"
+        ]
+      },
+      "minecraft:particle_initial_speed": "math.sqrt(variable.wx * variable.wx + variable.wy * variable.wy + variable.wz * variable.wz)",
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "math.random(4.5, 6.5)"
+      },
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          "math.sin(variable.particle_age * 90.0 + variable.particle_random_1 * 360.0) * 0.5",
+          0,
+          "math.cos(variable.particle_age * 80.0 + variable.particle_random_2 * 360.0) * 0.5"
+        ]
+      },
+      "minecraft:particle_motion_collision": {
+        "collision_radius": 0.03,
+        "collision_drag": 12,
+        "coefficient_of_restitution": 0,
+        "expire_on_contact": true
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "0.045 + variable.particle_random_3 * 0.05",
+          "0.045 + variable.particle_random_3 * 0.05"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 8,
+          "texture_height": 6,
+          "uv": [
+            7,
+            5
+          ],
+          "uv_size": [
+            1,
+            1
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          0.96,
+          0.98,
+          1.0,
+          "math.clamp(variable.particle_age * 3.0, 0.0, 0.95)"
+        ]
+      },
+      "minecraft:particle_appearance_lighting": {}
+    }
+  }
+}

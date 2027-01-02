@@ -1,0 +1,177 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "land_abyss_ember_falls": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_abyss_fractured_lands": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_abyss_seam": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_abyss_shadow_chasm": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_abyss_star_wreck": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_basalt_deltas": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_chorus_thicket": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_crimson_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_end_barrens": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_end_highlands": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_end_midlands": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_ender_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_ender_mushroom_woods": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_nether_wastes": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_pearl_grove": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_small_end_islands": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_soul_sand_valley": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_star_quartz_rifts": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_the_end": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_void_crystal_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_void_expanse": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_void_ruins": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_void_shard_cliffs": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_void_stardust_fields": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_void_world_remnants": {
+      "trigger": "minecraft:impossible"
+    },
+    "land_warped_forest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.far_lands.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.far_lands.title"
+    }
+  },
+  "requirements": [
+    [
+      "land_nether_wastes"
+    ],
+    [
+      "land_crimson_forest"
+    ],
+    [
+      "land_warped_forest"
+    ],
+    [
+      "land_soul_sand_valley"
+    ],
+    [
+      "land_basalt_deltas"
+    ],
+    [
+      "land_the_end"
+    ],
+    [
+      "land_end_highlands"
+    ],
+    [
+      "land_end_midlands"
+    ],
+    [
+      "land_end_barrens"
+    ],
+    [
+      "land_small_end_islands"
+    ],
+    [
+      "land_ender_forest"
+    ],
+    [
+      "land_pearl_grove"
+    ],
+    [
+      "land_chorus_thicket"
+    ],
+    [
+      "land_star_quartz_rifts"
+    ],
+    [
+      "land_ender_mushroom_woods"
+    ],
+    [
+      "land_void_expanse"
+    ],
+    [
+      "land_void_ruins"
+    ],
+    [
+      "land_void_crystal_forest"
+    ],
+    [
+      "land_void_shard_cliffs"
+    ],
+    [
+      "land_void_stardust_fields"
+    ],
+    [
+      "land_void_world_remnants"
+    ],
+    [
+      "land_abyss_seam"
+    ],
+    [
+      "land_abyss_ember_falls"
+    ],
+    [
+      "land_abyss_fractured_lands"
+    ],
+    [
+      "land_abyss_shadow_chasm"
+    ],
+    [
+      "land_abyss_star_wreck"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

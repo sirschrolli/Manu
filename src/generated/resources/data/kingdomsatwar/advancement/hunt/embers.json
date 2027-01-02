@@ -1,0 +1,87 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "kill_ash_wraith": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_blaze": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_ember_wyrm": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_hoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_magma_cube": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_piglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_piglin_brute": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_wither_skeleton": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_zoglin": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_zombified_piglin": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.embers.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:blaze_powder"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.embers.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_piglin"
+    ],
+    [
+      "kill_piglin_brute"
+    ],
+    [
+      "kill_zombified_piglin"
+    ],
+    [
+      "kill_hoglin"
+    ],
+    [
+      "kill_zoglin"
+    ],
+    [
+      "kill_ghast"
+    ],
+    [
+      "kill_blaze"
+    ],
+    [
+      "kill_magma_cube"
+    ],
+    [
+      "kill_wither_skeleton"
+    ],
+    [
+      "kill_ember_wyrm"
+    ],
+    [
+      "kill_ash_wraith"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

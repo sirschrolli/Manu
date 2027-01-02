@@ -1,0 +1,135 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_ancient_coin": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_captain_ring": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_clay_tablet": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_crown_circlet": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_crown_gem": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_crown_lily": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_crown_spike": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_gemstone_crown": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_glitch_shard": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_mirror_shard": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_quetzal_feather": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_raven_signet": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_return_scroll": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_riddle_map": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_rift_key": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_shattered_crown": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_soul_chime": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_vault_key": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_wind_key": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.crowns.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:gemstone_crown"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.crowns.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_gemstone_crown"
+    ],
+    [
+      "item_shattered_crown"
+    ],
+    [
+      "item_rift_key"
+    ],
+    [
+      "item_quetzal_feather"
+    ],
+    [
+      "item_captain_ring"
+    ],
+    [
+      "item_raven_signet"
+    ],
+    [
+      "item_crown_circlet"
+    ],
+    [
+      "item_crown_gem"
+    ],
+    [
+      "item_crown_lily"
+    ],
+    [
+      "item_crown_spike"
+    ],
+    [
+      "item_clay_tablet"
+    ],
+    [
+      "item_ancient_coin"
+    ],
+    [
+      "item_vault_key"
+    ],
+    [
+      "item_wind_key"
+    ],
+    [
+      "item_soul_chime"
+    ],
+    [
+      "item_return_scroll"
+    ],
+    [
+      "item_riddle_map"
+    ],
+    [
+      "item_mirror_shard"
+    ],
+    [
+      "item_glitch_shard"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/centaur_friend",
+  "criteria": {
+    "rescued": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.centaur_rescue.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:bow"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.centaur_rescue.title"
+    }
+  },
+  "requirements": [
+    [
+      "rescued"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

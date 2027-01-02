@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/court",
+  "criteria": {
+    "given": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.gift.description"
+    },
+    "icon": {
+      "id": "minecraft:rose_bush"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.gift.title"
+    }
+  },
+  "requirements": [
+    [
+      "given"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

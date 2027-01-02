@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:dragons/egg_nature",
+  "criteria": {
+    "hatched": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:nature_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_nature.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:nature_dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.hatch_nature.title"
+    }
+  },
+  "requirements": [
+    [
+      "hatched"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

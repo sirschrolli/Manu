@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/quest_chain",
+  "criteria": {
+    "quest_chains": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quest_chains.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:wagon_wheel"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quest_chains.title"
+    }
+  },
+  "requirements": [
+    [
+      "quest_chains"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

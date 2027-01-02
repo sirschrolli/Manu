@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/forge",
+  "criteria": {
+    "masterwork": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.masterwork.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.masterwork.title"
+    }
+  },
+  "requirements": [
+    [
+      "masterwork"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

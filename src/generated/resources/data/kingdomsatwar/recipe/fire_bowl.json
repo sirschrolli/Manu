@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "K": "#minecraft:coals"
+  },
+  "pattern": [
+    "CKC",
+    "CCC",
+    "C C"
+  ],
+  "result": {
+    "id": "kingdomsatwar:fire_bowl"
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_earth_dragonbone_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_earth_dragonbone_bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_earth_dragonbone_spear": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_earth_dragonbone_sword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fire_dragonbone_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fire_dragonbone_bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fire_dragonbone_spear": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_fire_dragonbone_sword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ice_dragonbone_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ice_dragonbone_bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ice_dragonbone_spear": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_ice_dragonbone_sword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_lightning_dragonbone_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_lightning_dragonbone_bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_lightning_dragonbone_spear": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_lightning_dragonbone_sword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nature_dragonbone_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nature_dragonbone_bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nature_dragonbone_spear": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_nature_dragonbone_sword": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_water_dragonbone_axe": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_water_dragonbone_bow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_water_dragonbone_spear": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_water_dragonbone_sword": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.dragonbone.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:fire_dragonbone_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.dragonbone.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_fire_dragonbone_sword"
+    ],
+    [
+      "item_fire_dragonbone_axe"
+    ],
+    [
+      "item_fire_dragonbone_spear"
+    ],
+    [
+      "item_fire_dragonbone_bow"
+    ],
+    [
+      "item_ice_dragonbone_sword"
+    ],
+    [
+      "item_ice_dragonbone_axe"
+    ],
+    [
+      "item_ice_dragonbone_spear"
+    ],
+    [
+      "item_ice_dragonbone_bow"
+    ],
+    [
+      "item_lightning_dragonbone_sword"
+    ],
+    [
+      "item_lightning_dragonbone_axe"
+    ],
+    [
+      "item_lightning_dragonbone_spear"
+    ],
+    [
+      "item_lightning_dragonbone_bow"
+    ],
+    [
+      "item_nature_dragonbone_sword"
+    ],
+    [
+      "item_nature_dragonbone_axe"
+    ],
+    [
+      "item_nature_dragonbone_spear"
+    ],
+    [
+      "item_nature_dragonbone_bow"
+    ],
+    [
+      "item_earth_dragonbone_sword"
+    ],
+    [
+      "item_earth_dragonbone_axe"
+    ],
+    [
+      "item_earth_dragonbone_spear"
+    ],
+    [
+      "item_earth_dragonbone_bow"
+    ],
+    [
+      "item_water_dragonbone_sword"
+    ],
+    [
+      "item_water_dragonbone_axe"
+    ],
+    [
+      "item_water_dragonbone_spear"
+    ],
+    [
+      "item_water_dragonbone_bow"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

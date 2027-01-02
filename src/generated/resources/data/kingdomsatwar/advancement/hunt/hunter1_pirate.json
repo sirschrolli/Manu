@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:hunt/law_hunter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunter.description",
+      "with": [
+        25
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:pirate_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunter1.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.pirate"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

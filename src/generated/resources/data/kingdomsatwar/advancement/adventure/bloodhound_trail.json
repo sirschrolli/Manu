@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/bloodhound",
+  "criteria": {
+    "sniffed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.bloodhound_trail.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:wanted_poster"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.bloodhound_trail.title"
+    }
+  },
+  "requirements": [
+    [
+      "sniffed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

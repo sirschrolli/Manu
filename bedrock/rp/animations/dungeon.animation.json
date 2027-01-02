@@ -1,0 +1,30 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kaw.rolling_boulder.roll": {
+      "loop": true,
+      "bones": {
+        "koerper": {
+          "rotation": [
+            "variable.roll",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.kaw.pendulum_blade.swing": {
+      "loop": false,
+      "animation_length": 2.8,
+      "bones": {
+        "schwung": {
+          "rotation": [
+            0,
+            0,
+            "-41.253 * math.sin(query.anim_time * 128.5714)"
+          ]
+        }
+      }
+    }
+  }
+}

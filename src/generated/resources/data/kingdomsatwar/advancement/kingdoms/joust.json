@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/master_thrust",
+  "criteria": {
+    "joust": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.joust.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:tourney_board"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.joust.title"
+    }
+  },
+  "requirements": [
+    [
+      "joust"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

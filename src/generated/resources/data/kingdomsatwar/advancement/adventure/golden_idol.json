@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/trap_temple",
+  "criteria": {
+    "taken": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.golden_idol.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:golden_idol"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.golden_idol.title"
+    }
+  },
+  "requirements": [
+    [
+      "taken"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

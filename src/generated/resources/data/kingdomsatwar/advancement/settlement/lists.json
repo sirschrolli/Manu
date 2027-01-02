@@ -1,0 +1,69 @@
+{
+  "parent": "kingdomsatwar:settlement/root",
+  "criteria": {
+    "bullseyes_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "bullseyes_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "jousts_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "jousts_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "tourneys_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "tourneys_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "unhorsed_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "unhorsed_5": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.lists.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:knight_lance"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.lists.title"
+    }
+  },
+  "requirements": [
+    [
+      "jousts_5"
+    ],
+    [
+      "jousts_25"
+    ],
+    [
+      "tourneys_3"
+    ],
+    [
+      "tourneys_10"
+    ],
+    [
+      "unhorsed_5"
+    ],
+    [
+      "unhorsed_25"
+    ],
+    [
+      "bullseyes_10"
+    ],
+    [
+      "bullseyes_50"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

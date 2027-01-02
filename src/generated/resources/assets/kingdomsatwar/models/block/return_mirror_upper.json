@@ -1,0 +1,197 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        2,
+        0,
+        6.5
+      ],
+      "to": [
+        4,
+        13,
+        9.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        12,
+        0,
+        6.5
+      ],
+      "to": [
+        14,
+        13,
+        9.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        2,
+        13,
+        6.5
+      ],
+      "to": [
+        14,
+        14.5,
+        9.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        5,
+        14.5,
+        7
+      ],
+      "to": [
+        11,
+        15.5,
+        9
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "east": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#frame"
+        },
+        "south": {
+          "texture": "#frame"
+        },
+        "up": {
+          "texture": "#frame"
+        },
+        "west": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        7,
+        15.5,
+        7.25
+      ],
+      "to": [
+        9,
+        16,
+        8.75
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#frame"
+        },
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#frame"
+        }
+      },
+      "from": [
+        4,
+        0,
+        7.5
+      ],
+      "to": [
+        12,
+        13,
+        8.5
+      ]
+    }
+  ],
+  "textures": {
+    "back": "minecraft:block/dark_oak_planks",
+    "frame": "kingdomsatwar:block/ancient_mirror_frame",
+    "glass": "kingdomsatwar:block/return_mirror_glass_top",
+    "particle": "kingdomsatwar:block/ancient_mirror_frame"
+  }
+}

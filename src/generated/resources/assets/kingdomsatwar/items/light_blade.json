@@ -1,0 +1,23 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/light_blade"
+        },
+        "when": "gui"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:special",
+      "base": "kingdomsatwar:item/light_blade_base",
+      "model": {
+        "type": "kingdomsatwar:creator_ware",
+        "what": "lichtklinge"
+      }
+    },
+    "property": "minecraft:display_context"
+  }
+}

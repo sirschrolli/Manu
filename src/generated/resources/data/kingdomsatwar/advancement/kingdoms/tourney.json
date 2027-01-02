@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/joust",
+  "criteria": {
+    "tourney": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.tourney.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:golden_helmet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.tourney.title"
+    }
+  },
+  "requirements": [
+    [
+      "tourney"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

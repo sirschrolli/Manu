@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "#minecraft:stone_crafting_materials",
+    "E": "minecraft:bucket",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "CEC",
+    "P P",
+    "PPP"
+  ],
+  "result": {
+    "id": "kingdomsatwar:kitchen_sink"
+  }
+}

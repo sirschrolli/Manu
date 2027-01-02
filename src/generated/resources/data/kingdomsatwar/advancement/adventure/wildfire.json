@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "seen": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.wildfire.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:charred_log"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.wildfire.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

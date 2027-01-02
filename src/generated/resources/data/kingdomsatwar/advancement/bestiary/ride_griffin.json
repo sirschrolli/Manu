@@ -1,0 +1,42 @@
+{
+  "parent": "kingdomsatwar:bestiary/saddle",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "kingdomsatwar:griffin"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:started_riding"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.ride.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:griffin_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.ride.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.griffin"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

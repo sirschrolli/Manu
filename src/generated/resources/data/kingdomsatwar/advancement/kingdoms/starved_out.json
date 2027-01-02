@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/supply_train",
+  "criteria": {
+    "flag": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.starved_out.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:white_banner"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.starved_out.title"
+    }
+  },
+  "requirements": [
+    [
+      "flag"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

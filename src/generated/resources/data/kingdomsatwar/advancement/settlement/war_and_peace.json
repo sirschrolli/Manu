@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:settlement/root",
+  "criteria": {
+    "bounties_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "bounties_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "castles_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "castles_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "castles_6": {
+      "trigger": "minecraft:impossible"
+    },
+    "levies_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "levies_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "prisoners_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "prisoners_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "warband_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "warband_15": {
+      "trigger": "minecraft:impossible"
+    },
+    "warband_5": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.war_and_peace.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:trebuchet"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.war_and_peace.title"
+    }
+  },
+  "requirements": [
+    [
+      "castles_1"
+    ],
+    [
+      "castles_3"
+    ],
+    [
+      "castles_6"
+    ],
+    [
+      "bounties_5"
+    ],
+    [
+      "bounties_25"
+    ],
+    [
+      "prisoners_5"
+    ],
+    [
+      "prisoners_25"
+    ],
+    [
+      "levies_3"
+    ],
+    [
+      "levies_10"
+    ],
+    [
+      "warband_1"
+    ],
+    [
+      "warband_5"
+    ],
+    [
+      "warband_15"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

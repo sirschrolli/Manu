@@ -1,0 +1,99 @@
+{
+  "parent": "kingdomsatwar:armoury/root",
+  "criteria": {
+    "item_dragon_apple": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_immortal_apple": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_shadow_apple": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_star_apple": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_totem_creator": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_totem_ember": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_totem_frost": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_totem_grove": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_totem_shadow": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_totem_stone": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_totem_storm": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_totem_tide": {
+      "trigger": "minecraft:impossible"
+    },
+    "item_totem_void": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.armoury.relics.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:totem_ember"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.relics.title"
+    }
+  },
+  "requirements": [
+    [
+      "item_totem_ember"
+    ],
+    [
+      "item_totem_frost"
+    ],
+    [
+      "item_totem_storm"
+    ],
+    [
+      "item_totem_stone"
+    ],
+    [
+      "item_totem_grove"
+    ],
+    [
+      "item_totem_tide"
+    ],
+    [
+      "item_totem_shadow"
+    ],
+    [
+      "item_totem_void"
+    ],
+    [
+      "item_totem_creator"
+    ],
+    [
+      "item_dragon_apple"
+    ],
+    [
+      "item_star_apple"
+    ],
+    [
+      "item_shadow_apple"
+    ],
+    [
+      "item_immortal_apple"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

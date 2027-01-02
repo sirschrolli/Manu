@@ -1,0 +1,15 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "kingdomsatwar:glutklumpen",
+      "min_engine_version": "1.26.0",
+      "materials": { "default": "entity_emissive_alpha" },
+      "textures": { "default": "textures/kaw/item/molten_glob" },
+      "geometry": { "default": "geometry.kaw.shot.flat" },
+      "animations": { "flug": "animation.kaw.monster_shot.flug" },
+      "scripts": { "scale": "0.85", "animate": ["flug"] },
+      "render_controllers": ["controller.render.kaw.shot_bright"]
+    }
+  }
+}

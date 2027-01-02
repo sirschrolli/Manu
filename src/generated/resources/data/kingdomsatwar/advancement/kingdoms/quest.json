@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/village",
+  "criteria": {
+    "quest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quest.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:chronicle"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quest.title"
+    }
+  },
+  "requirements": [
+    [
+      "quest"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

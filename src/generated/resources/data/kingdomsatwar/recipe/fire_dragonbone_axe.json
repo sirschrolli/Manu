@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:fire_dragon_bone",
+    "R": "minecraft:stick",
+    "S": "kingdomsatwar:fire_dragon_scale"
+  },
+  "pattern": [
+    "BB ",
+    "BR ",
+    "SR "
+  ],
+  "result": {
+    "id": "kingdomsatwar:fire_dragonbone_axe"
+  }
+}

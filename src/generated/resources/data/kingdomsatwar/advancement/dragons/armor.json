@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:dragons/ride",
+  "criteria": {
+    "armor": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:steel_dragon_armor"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.armor.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:steel_dragon_armor"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.armor.title"
+    }
+  },
+  "requirements": [
+    [
+      "armor"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

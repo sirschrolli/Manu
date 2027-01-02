@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/keepers",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.faced.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.clockwork"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:brass_sentinel_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.faced.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.brass_sentinel"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

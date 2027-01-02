@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_lord",
+  "criteria": {
+    "beaten": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ruler_rabenstein.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ruler_rabenstein.title"
+    }
+  },
+  "requirements": [
+    [
+      "beaten"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

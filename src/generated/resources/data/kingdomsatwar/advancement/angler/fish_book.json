@@ -1,0 +1,141 @@
+{
+  "parent": "kingdomsatwar:angler/root",
+  "criteria": {
+    "chapter_abyss_30": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_abyss_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_caves_30": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_caves_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_deep_30": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_deep_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_end_30": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_end_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_fae_30": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_fae_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_legends_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_legends_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_nether_30": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_nether_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_rivers_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_rivers_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_sea_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_sea_50": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_shadow_30": {
+      "trigger": "minecraft:impossible"
+    },
+    "chapter_shadow_5": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.angler.fish_book.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:book"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.fish_book.title"
+    }
+  },
+  "requirements": [
+    [
+      "chapter_rivers_10"
+    ],
+    [
+      "chapter_rivers_50"
+    ],
+    [
+      "chapter_sea_10"
+    ],
+    [
+      "chapter_sea_50"
+    ],
+    [
+      "chapter_deep_5"
+    ],
+    [
+      "chapter_deep_30"
+    ],
+    [
+      "chapter_caves_5"
+    ],
+    [
+      "chapter_caves_30"
+    ],
+    [
+      "chapter_nether_5"
+    ],
+    [
+      "chapter_nether_30"
+    ],
+    [
+      "chapter_end_5"
+    ],
+    [
+      "chapter_end_30"
+    ],
+    [
+      "chapter_fae_5"
+    ],
+    [
+      "chapter_fae_30"
+    ],
+    [
+      "chapter_shadow_5"
+    ],
+    [
+      "chapter_shadow_30"
+    ],
+    [
+      "chapter_abyss_5"
+    ],
+    [
+      "chapter_abyss_30"
+    ],
+    [
+      "chapter_legends_1"
+    ],
+    [
+      "chapter_legends_5"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

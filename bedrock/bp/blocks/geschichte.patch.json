@@ -1,0 +1,25 @@
+{
+  "seal_socket": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:seal_socket": {},
+        "minecraft:tick": { "interval_range": [40, 80], "looping": true }
+      }
+    }
+  },
+  "waystone": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:waystone": {},
+        "minecraft:tick": { "interval_range": [70, 70], "looping": true }
+      }
+    }
+  },
+  "riddle_stone": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:riddle_stone": {}
+      }
+    }
+  }
+}

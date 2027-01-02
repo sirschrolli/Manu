@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:armoury/suits",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.suit.description",
+      "with": [
+        {
+          "translate": "item.kingdomsatwar.lightning_dragon_scale_chestplate"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:lightning_dragon_scale_chestplate"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.armoury.suit_lightning_dragon.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/thrown",
+  "criteria": {
+    "bullseye": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.bullseye.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:javelin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.bullseye.title"
+    }
+  },
+  "requirements": [
+    [
+      "bullseye"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

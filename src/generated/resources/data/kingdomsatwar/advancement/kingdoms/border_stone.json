@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/realm_warrior",
+  "criteria": {
+    "border": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.border_stone.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:border_stone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.border_stone.title"
+    }
+  },
+  "requirements": [
+    [
+      "border"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

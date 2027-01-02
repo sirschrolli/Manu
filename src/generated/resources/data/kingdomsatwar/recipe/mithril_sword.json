@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "kingdomsatwar:reinforced_handle",
+    "M": "kingdomsatwar:mithril_ingot"
+  },
+  "pattern": [
+    "M",
+    "M",
+    "H"
+  ],
+  "result": {
+    "id": "kingdomsatwar:mithril_sword"
+  }
+}

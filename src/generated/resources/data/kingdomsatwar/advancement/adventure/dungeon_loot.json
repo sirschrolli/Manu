@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/dungeon",
+  "criteria": {
+    "escaped": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.dungeon_loot.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:golden_chalice"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.dungeon_loot.title"
+    }
+  },
+  "requirements": [
+    [
+      "escaped"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/garden_half",
+  "criteria": {
+    "bloomed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.garden_full.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:blossom_crown"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.garden_full.title"
+    }
+  },
+  "requirements": [
+    [
+      "bloomed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

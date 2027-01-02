@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/bandit",
+  "criteria": {
+    "thrown": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.thrown.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:throwing_knife"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.thrown.title"
+    }
+  },
+  "requirements": [
+    [
+      "thrown"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

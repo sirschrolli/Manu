@@ -1,0 +1,75 @@
+{
+  "parent": "kingdomsatwar:hunt/root",
+  "criteria": {
+    "kill_bandit": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_bandit_archer": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_bandit_captain": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_evoker": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_pillager": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_pirate": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_pirate_captain": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_vex": {
+      "trigger": "minecraft:impossible"
+    },
+    "kill_vindicator": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.lawless.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:shackles"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.lawless.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_bandit"
+    ],
+    [
+      "kill_bandit_archer"
+    ],
+    [
+      "kill_bandit_captain"
+    ],
+    [
+      "kill_pirate"
+    ],
+    [
+      "kill_pirate_captain"
+    ],
+    [
+      "kill_pillager"
+    ],
+    [
+      "kill_vindicator"
+    ],
+    [
+      "kill_evoker"
+    ],
+    [
+      "kill_vex"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=east,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_clockwork",
+      "y": 90
+    },
+    "facing=east,theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_crypt",
+      "y": 90
+    },
+    "facing=east,theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_forge",
+      "y": 90
+    },
+    "facing=east,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_fungal",
+      "y": 90
+    },
+    "facing=east,theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_ice",
+      "y": 90
+    },
+    "facing=east,theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_nest",
+      "y": 90
+    },
+    "facing=east,theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_sunken",
+      "y": 90
+    },
+    "facing=east,theme=tomb": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_tomb",
+      "y": 90
+    },
+    "facing=north,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_clockwork"
+    },
+    "facing=north,theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_crypt"
+    },
+    "facing=north,theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_forge"
+    },
+    "facing=north,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_fungal"
+    },
+    "facing=north,theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_ice"
+    },
+    "facing=north,theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_nest"
+    },
+    "facing=north,theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_sunken"
+    },
+    "facing=north,theme=tomb": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_tomb"
+    },
+    "facing=south,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_clockwork",
+      "y": 180
+    },
+    "facing=south,theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_crypt",
+      "y": 180
+    },
+    "facing=south,theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_forge",
+      "y": 180
+    },
+    "facing=south,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_fungal",
+      "y": 180
+    },
+    "facing=south,theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_ice",
+      "y": 180
+    },
+    "facing=south,theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_nest",
+      "y": 180
+    },
+    "facing=south,theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_sunken",
+      "y": 180
+    },
+    "facing=south,theme=tomb": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_tomb",
+      "y": 180
+    },
+    "facing=west,theme=clockwork": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_clockwork",
+      "y": 270
+    },
+    "facing=west,theme=crypt": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_crypt",
+      "y": 270
+    },
+    "facing=west,theme=forge": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_forge",
+      "y": 270
+    },
+    "facing=west,theme=fungal": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_fungal",
+      "y": 270
+    },
+    "facing=west,theme=ice": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_ice",
+      "y": 270
+    },
+    "facing=west,theme=nest": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_nest",
+      "y": 270
+    },
+    "facing=west,theme=sunken": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_sunken",
+      "y": 270
+    },
+    "facing=west,theme=tomb": {
+      "model": "kingdomsatwar:block/dungeon_dart_trap_tomb",
+      "y": 270
+    }
+  }
+}

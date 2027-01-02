@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:hunt/feats",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunt.soldier.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:steel_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunt.soldier.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/inn_rest",
+  "criteria": {
+    "hired": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.inn_hire.description"
+    },
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.inn_hire.title"
+    }
+  },
+  "requirements": [
+    [
+      "hired"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

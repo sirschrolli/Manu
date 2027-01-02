@@ -1,0 +1,110 @@
+{
+  "parent": "kingdomsatwar:dragons/root",
+  "criteria": {
+    "earth": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:earth_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "fire": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:fire_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "ice": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:ice_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "lightning": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:lightning_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "nature": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:nature_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    },
+    "water": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:water_dragon"
+          }
+        }
+      },
+      "trigger": "minecraft:tame_animal"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.keeper.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:dragon_food"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.keeper.title"
+    }
+  },
+  "requirements": [
+    [
+      "fire"
+    ],
+    [
+      "ice"
+    ],
+    [
+      "lightning"
+    ],
+    [
+      "nature"
+    ],
+    [
+      "earth"
+    ],
+    [
+      "water"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

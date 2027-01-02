@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "kingdomsatwar:gui/advancements/backgrounds/moss",
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.root.description"
+    },
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "start"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,59 @@
+{
+  "names": [
+    "bandit",
+    "bandit_archer"
+  ],
+  "component_groups": {
+    "kaw:yields": {
+      "minecraft:movement": {
+        "value": 0
+      },
+      "minecraft:attack": {
+        "damage": 0
+      },
+      "minecraft:persistent": {},
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": true,
+        "reselect_targets": true,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "kaw_nobody"
+            },
+            "max_dist": 1
+          }
+        ]
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "kaw_nobody"
+            },
+            "max_dist": 1
+          }
+        ]
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 0,
+        "interval": 100000
+      }
+    }
+  },
+  "events": {
+    "kaw:yield": {
+      "add": {
+        "component_groups": [
+          "kaw:yields"
+        ]
+      }
+    }
+  }
+}

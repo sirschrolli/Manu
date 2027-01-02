@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "KaW Probenspieler",
+    "description": "Nur für Proben in der Cloud: simulierte Spieler",
+    "uuid": "5c0c2f1e-5d0b-4c0e-9a55-2f1f0f0c2b01",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 50]
+  },
+  "modules": [
+    { "type": "script", "language": "javascript", "uuid": "5c0c2f1e-5d0b-4c0e-9a55-2f1f0f0c2b02", "version": [1, 0, 0], "entry": "scripts/main.js" }
+  ],
+  "dependencies": [
+    { "module_name": "@minecraft/server", "version": "2.13.0-beta" },
+    { "module_name": "@minecraft/server-gametest", "version": "1.0.0-beta" }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_earth_dragon_boss": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_fire_dragon_boss": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_ice_dragon_boss": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_lightning_dragon_boss": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_nature_dragon_boss": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_shadow_dragon_boss": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_vineling": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_water_dragon_boss": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.dragons.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:dragon_compass"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.dragons.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_fire_dragon_boss"
+    ],
+    [
+      "seen_ice_dragon_boss"
+    ],
+    [
+      "seen_lightning_dragon_boss"
+    ],
+    [
+      "seen_nature_dragon_boss"
+    ],
+    [
+      "seen_earth_dragon_boss"
+    ],
+    [
+      "seen_water_dragon_boss"
+    ],
+    [
+      "seen_shadow_dragon_boss"
+    ],
+    [
+      "seen_vineling"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

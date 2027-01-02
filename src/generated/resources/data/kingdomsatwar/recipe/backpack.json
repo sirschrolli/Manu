@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:chest",
+    "M": "kingdomsatwar:mithril_ingot",
+    "R": "kingdomsatwar:reinforced_leather"
+  },
+  "pattern": [
+    "RMR",
+    "RCR",
+    "RMR"
+  ],
+  "result": {
+    "id": "kingdomsatwar:backpack"
+  }
+}

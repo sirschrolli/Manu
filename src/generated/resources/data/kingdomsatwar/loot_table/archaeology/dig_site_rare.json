@@ -1,0 +1,321 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:statuette",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
+            }
+          },
+          "name": "kingdomsatwar:ancient_coin",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:gemstone",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "translate": "item.kingdomsatwar.clay_tablet.1"
+              },
+              "target": "item_name"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                {
+                  "color": "#8C8C8C",
+                  "italic": false,
+                  "translate": "lore.kingdomsatwar.clay_tablet.number",
+                  "with": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.1.1"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.1.2"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.1.3"
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ],
+          "name": "kingdomsatwar:clay_tablet"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "translate": "item.kingdomsatwar.clay_tablet.2"
+              },
+              "target": "item_name"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                {
+                  "color": "#8C8C8C",
+                  "italic": false,
+                  "translate": "lore.kingdomsatwar.clay_tablet.number",
+                  "with": [
+                    2,
+                    6
+                  ]
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.2.1"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.2.2"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.2.3"
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ],
+          "name": "kingdomsatwar:clay_tablet"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "translate": "item.kingdomsatwar.clay_tablet.3"
+              },
+              "target": "item_name"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                {
+                  "color": "#8C8C8C",
+                  "italic": false,
+                  "translate": "lore.kingdomsatwar.clay_tablet.number",
+                  "with": [
+                    3,
+                    6
+                  ]
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.3.1"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.3.2"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.3.3"
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ],
+          "name": "kingdomsatwar:clay_tablet"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "translate": "item.kingdomsatwar.clay_tablet.4"
+              },
+              "target": "item_name"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                {
+                  "color": "#8C8C8C",
+                  "italic": false,
+                  "translate": "lore.kingdomsatwar.clay_tablet.number",
+                  "with": [
+                    4,
+                    6
+                  ]
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.4.1"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.4.2"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.4.3"
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ],
+          "name": "kingdomsatwar:clay_tablet"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "translate": "item.kingdomsatwar.clay_tablet.5"
+              },
+              "target": "item_name"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                {
+                  "color": "#8C8C8C",
+                  "italic": false,
+                  "translate": "lore.kingdomsatwar.clay_tablet.number",
+                  "with": [
+                    5,
+                    6
+                  ]
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.5.1"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.5.2"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.5.3"
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ],
+          "name": "kingdomsatwar:clay_tablet"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "translate": "item.kingdomsatwar.clay_tablet.6"
+              },
+              "target": "item_name"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                {
+                  "color": "#8C8C8C",
+                  "italic": false,
+                  "translate": "lore.kingdomsatwar.clay_tablet.number",
+                  "with": [
+                    6,
+                    6
+                  ]
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.6.1"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.6.2"
+                },
+                {
+                  "color": "#D2BE96",
+                  "italic": true,
+                  "translate": "lore.kingdomsatwar.clay_tablet.6.3"
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ],
+          "name": "kingdomsatwar:clay_tablet"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:crown_circlet",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:crown_spike",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:crown_gem",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "kingdomsatwar:crown_lily",
+          "weight": 3
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "kingdomsatwar:archaeology/dig_site_rare"
+}

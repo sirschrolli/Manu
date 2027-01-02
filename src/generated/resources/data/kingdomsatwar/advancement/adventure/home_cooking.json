@@ -1,0 +1,57 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "apple_pie": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:apple_pie"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "garlic_bread": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:garlic_bread"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "meat_pie": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:meat_pie"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
+    "stew": {
+      "conditions": {
+        "item": {
+          "items": "kingdomsatwar:vegetable_stew"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.home_cooking.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:vegetable_stew"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.home_cooking.title"
+    }
+  },
+  "requirements": [
+    [
+      "stew",
+      "meat_pie",
+      "apple_pie",
+      "garlic_bread"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

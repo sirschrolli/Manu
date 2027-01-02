@@ -1,0 +1,103 @@
+{
+  "trap_plate": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:trap_plate": {},
+        "minecraft:tick": {
+          "interval_range": [
+            100,
+            100
+          ],
+          "looping": true
+        }
+      }
+    }
+  },
+  "brittle_tile": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:brittle_tile": {},
+        "minecraft:tick": {
+          "interval_range": [
+            200,
+            200
+          ],
+          "looping": true
+        }
+      }
+    }
+  },
+  "dart_wall": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:dart_wall": {},
+        "minecraft:redstone_consumer": {
+          "min_power": 0
+        }
+      }
+    }
+  },
+  "boulder_trap": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:boulder_trap": {},
+        "minecraft:redstone_consumer": {
+          "min_power": 0
+        },
+        "minecraft:tick": {
+          "interval_range": [
+            600,
+            600
+          ],
+          "looping": true
+        }
+      }
+    }
+  },
+  "temple_door": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:temple_door": {},
+        "minecraft:tick": {
+          "interval_range": [
+            100,
+            100
+          ],
+          "looping": true
+        }
+      }
+    }
+  },
+  "symbol_stone": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:symbol_stone": {}
+      }
+    }
+  },
+  "golden_idol": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:golden_idol": {}
+      }
+    }
+  },
+  "pendulum": {
+    "minecraft:block": {
+      "components": {
+        "kingdomsatwar:pendulum": {},
+        "kingdomsatwar:pendulum_gone": {},
+        "minecraft:redstone_consumer": {
+          "min_power": 0
+        },
+        "minecraft:tick": {
+          "interval_range": [
+            56,
+            56
+          ],
+          "looping": true
+        }
+      }
+    }
+  }
+}

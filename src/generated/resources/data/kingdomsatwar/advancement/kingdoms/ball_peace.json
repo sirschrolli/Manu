@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/ball",
+  "criteria": {
+    "settled": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ball_peace.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:dandelion"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.ball_peace.title"
+    }
+  },
+  "requirements": [
+    [
+      "settled"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

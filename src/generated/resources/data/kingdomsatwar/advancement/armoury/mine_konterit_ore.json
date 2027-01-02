@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/ores",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.mine.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.hills"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:konterit_ore"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.mine.title",
+      "with": [
+        {
+          "translate": "block.kingdomsatwar.konterit_ore"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

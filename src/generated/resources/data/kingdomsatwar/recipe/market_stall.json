@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:barrel",
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "WWW",
+    "S S",
+    "PBP"
+  ],
+  "result": {
+    "id": "kingdomsatwar:market_stall"
+  }
+}

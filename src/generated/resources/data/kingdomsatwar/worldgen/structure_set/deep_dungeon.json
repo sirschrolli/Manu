@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 10,
+      "other_set": "kingdomsatwar:realm_castles"
+    },
+    "salt": 71115011,
+    "separation": 27,
+    "spacing": 61
+  },
+  "structures": [
+    {
+      "structure": "kingdomsatwar:deep_dungeon",
+      "weight": 1
+    }
+  ]
+}

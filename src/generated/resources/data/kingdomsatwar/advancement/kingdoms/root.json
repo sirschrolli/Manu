@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "kingdomsatwar:gui/advancements/backgrounds/castle",
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.root.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:gemstone_crown"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "start"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

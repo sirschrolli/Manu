@@ -1,0 +1,7 @@
+{
+  "components": {
+    "minecraft:flying_speed": {"value": 0.14},
+    "minecraft:movement": {"value": 0.14},
+    "minecraft:behavior.random_hover": {"priority": 6, "xz_dist": 8, "y_dist": 3, "y_offset": 0, "interval": 5, "hover_height": {"min": 1, "max": 6}}
+  }
+}

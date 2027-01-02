@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "#minecraft:stone_crafting_materials",
+    "P": "#minecraft:planks",
+    "T": "minecraft:stick"
+  },
+  "pattern": [
+    " T ",
+    "CCC",
+    "P P"
+  ],
+  "result": {
+    "id": "kingdomsatwar:hand_mill"
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "variants": {
+    "bait=berries,facing=east,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox",
+      "y": 90
+    },
+    "bait=berries,facing=east,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox",
+      "y": 90
+    },
+    "bait=berries,facing=east,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare",
+      "y": 90
+    },
+    "bait=berries,facing=east,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare",
+      "y": 90
+    },
+    "bait=berries,facing=east,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap_berries",
+      "y": 90
+    },
+    "bait=berries,facing=east,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox",
+      "y": 90
+    },
+    "bait=berries,facing=east,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox",
+      "y": 90
+    },
+    "bait=berries,facing=east,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare",
+      "y": 90
+    },
+    "bait=berries,facing=north,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox"
+    },
+    "bait=berries,facing=north,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox"
+    },
+    "bait=berries,facing=north,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare"
+    },
+    "bait=berries,facing=north,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare"
+    },
+    "bait=berries,facing=north,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap_berries"
+    },
+    "bait=berries,facing=north,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox"
+    },
+    "bait=berries,facing=north,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox"
+    },
+    "bait=berries,facing=north,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare"
+    },
+    "bait=berries,facing=south,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox",
+      "y": 180
+    },
+    "bait=berries,facing=south,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox",
+      "y": 180
+    },
+    "bait=berries,facing=south,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare",
+      "y": 180
+    },
+    "bait=berries,facing=south,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare",
+      "y": 180
+    },
+    "bait=berries,facing=south,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap_berries",
+      "y": 180
+    },
+    "bait=berries,facing=south,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox",
+      "y": 180
+    },
+    "bait=berries,facing=south,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox",
+      "y": 180
+    },
+    "bait=berries,facing=south,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare",
+      "y": 180
+    },
+    "bait=berries,facing=west,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox",
+      "y": 270
+    },
+    "bait=berries,facing=west,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox",
+      "y": 270
+    },
+    "bait=berries,facing=west,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare",
+      "y": 270
+    },
+    "bait=berries,facing=west,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare",
+      "y": 270
+    },
+    "bait=berries,facing=west,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap_berries",
+      "y": 270
+    },
+    "bait=berries,facing=west,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox",
+      "y": 270
+    },
+    "bait=berries,facing=west,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox",
+      "y": 270
+    },
+    "bait=berries,facing=west,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare",
+      "y": 270
+    },
+    "bait=greens,facing=east,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox",
+      "y": 90
+    },
+    "bait=greens,facing=east,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox",
+      "y": 90
+    },
+    "bait=greens,facing=east,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare",
+      "y": 90
+    },
+    "bait=greens,facing=east,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare",
+      "y": 90
+    },
+    "bait=greens,facing=east,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap_greens",
+      "y": 90
+    },
+    "bait=greens,facing=east,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox",
+      "y": 90
+    },
+    "bait=greens,facing=east,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox",
+      "y": 90
+    },
+    "bait=greens,facing=east,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare",
+      "y": 90
+    },
+    "bait=greens,facing=north,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox"
+    },
+    "bait=greens,facing=north,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox"
+    },
+    "bait=greens,facing=north,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare"
+    },
+    "bait=greens,facing=north,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare"
+    },
+    "bait=greens,facing=north,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap_greens"
+    },
+    "bait=greens,facing=north,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox"
+    },
+    "bait=greens,facing=north,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox"
+    },
+    "bait=greens,facing=north,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare"
+    },
+    "bait=greens,facing=south,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox",
+      "y": 180
+    },
+    "bait=greens,facing=south,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox",
+      "y": 180
+    },
+    "bait=greens,facing=south,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare",
+      "y": 180
+    },
+    "bait=greens,facing=south,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare",
+      "y": 180
+    },
+    "bait=greens,facing=south,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap_greens",
+      "y": 180
+    },
+    "bait=greens,facing=south,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox",
+      "y": 180
+    },
+    "bait=greens,facing=south,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox",
+      "y": 180
+    },
+    "bait=greens,facing=south,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare",
+      "y": 180
+    },
+    "bait=greens,facing=west,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox",
+      "y": 270
+    },
+    "bait=greens,facing=west,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox",
+      "y": 270
+    },
+    "bait=greens,facing=west,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare",
+      "y": 270
+    },
+    "bait=greens,facing=west,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare",
+      "y": 270
+    },
+    "bait=greens,facing=west,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap_greens",
+      "y": 270
+    },
+    "bait=greens,facing=west,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox",
+      "y": 270
+    },
+    "bait=greens,facing=west,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox",
+      "y": 270
+    },
+    "bait=greens,facing=west,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare",
+      "y": 270
+    },
+    "bait=none,facing=east,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox",
+      "y": 90
+    },
+    "bait=none,facing=east,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox",
+      "y": 90
+    },
+    "bait=none,facing=east,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare",
+      "y": 90
+    },
+    "bait=none,facing=east,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare",
+      "y": 90
+    },
+    "bait=none,facing=east,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap",
+      "y": 90
+    },
+    "bait=none,facing=east,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox",
+      "y": 90
+    },
+    "bait=none,facing=east,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox",
+      "y": 90
+    },
+    "bait=none,facing=east,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare",
+      "y": 90
+    },
+    "bait=none,facing=north,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox"
+    },
+    "bait=none,facing=north,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox"
+    },
+    "bait=none,facing=north,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare"
+    },
+    "bait=none,facing=north,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare"
+    },
+    "bait=none,facing=north,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap"
+    },
+    "bait=none,facing=north,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox"
+    },
+    "bait=none,facing=north,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox"
+    },
+    "bait=none,facing=north,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare"
+    },
+    "bait=none,facing=south,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox",
+      "y": 180
+    },
+    "bait=none,facing=south,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox",
+      "y": 180
+    },
+    "bait=none,facing=south,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare",
+      "y": 180
+    },
+    "bait=none,facing=south,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare",
+      "y": 180
+    },
+    "bait=none,facing=south,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap",
+      "y": 180
+    },
+    "bait=none,facing=south,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox",
+      "y": 180
+    },
+    "bait=none,facing=south,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox",
+      "y": 180
+    },
+    "bait=none,facing=south,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare",
+      "y": 180
+    },
+    "bait=none,facing=west,prey=arctic_fox": {
+      "model": "kingdomsatwar:block/animal_trap_arctic_fox",
+      "y": 270
+    },
+    "bait=none,facing=west,prey=desert_fox": {
+      "model": "kingdomsatwar:block/animal_trap_desert_fox",
+      "y": 270
+    },
+    "bait=none,facing=west,prey=desert_hare": {
+      "model": "kingdomsatwar:block/animal_trap_desert_hare",
+      "y": 270
+    },
+    "bait=none,facing=west,prey=field_hare": {
+      "model": "kingdomsatwar:block/animal_trap_field_hare",
+      "y": 270
+    },
+    "bait=none,facing=west,prey=none": {
+      "model": "kingdomsatwar:block/animal_trap",
+      "y": 270
+    },
+    "bait=none,facing=west,prey=red_fox": {
+      "model": "kingdomsatwar:block/animal_trap_red_fox",
+      "y": 270
+    },
+    "bait=none,facing=west,prey=silver_fox": {
+      "model": "kingdomsatwar:block/animal_trap_silver_fox",
+      "y": 270
+    },
+    "bait=none,facing=west,prey=snow_hare": {
+      "model": "kingdomsatwar:block/animal_trap_snow_hare",
+      "y": 270
+    }
+  }
+}

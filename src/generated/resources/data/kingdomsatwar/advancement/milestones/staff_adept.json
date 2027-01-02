@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:milestones/sorcery",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.staff.description",
+      "with": [
+        {
+          "translate": "staff.kingdomsatwar.rank.adept"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.staff.title",
+      "with": [
+        {
+          "translate": "staff.kingdomsatwar.rank.adept"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

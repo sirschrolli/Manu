@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/captain_slain",
+  "criteria": {
+    "spared": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.captain_spared.description"
+    },
+    "icon": {
+      "id": "minecraft:wind_charge"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.captain_spared.title"
+    }
+  },
+  "requirements": [
+    [
+      "spared"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

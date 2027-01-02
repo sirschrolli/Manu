@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_moth_silk": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:moth_silk"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:moth_amulet"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moth_silk"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:moth_amulet"
+    ]
+  }
+}

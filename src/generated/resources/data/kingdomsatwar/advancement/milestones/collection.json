@@ -1,0 +1,81 @@
+{
+  "parent": "kingdomsatwar:milestones/root",
+  "criteria": {
+    "advancements_100": {
+      "trigger": "minecraft:impossible"
+    },
+    "advancements_1000": {
+      "trigger": "minecraft:impossible"
+    },
+    "advancements_1500": {
+      "trigger": "minecraft:impossible"
+    },
+    "advancements_2000": {
+      "trigger": "minecraft:impossible"
+    },
+    "advancements_25": {
+      "trigger": "minecraft:impossible"
+    },
+    "advancements_250": {
+      "trigger": "minecraft:impossible"
+    },
+    "advancements_500": {
+      "trigger": "minecraft:impossible"
+    },
+    "advancements_750": {
+      "trigger": "minecraft:impossible"
+    },
+    "branches_done_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "branches_done_3": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.collection.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.collection.title"
+    }
+  },
+  "requirements": [
+    [
+      "advancements_25"
+    ],
+    [
+      "advancements_100"
+    ],
+    [
+      "advancements_250"
+    ],
+    [
+      "advancements_500"
+    ],
+    [
+      "advancements_750"
+    ],
+    [
+      "advancements_1000"
+    ],
+    [
+      "advancements_1500"
+    ],
+    [
+      "advancements_2000"
+    ],
+    [
+      "branches_done_3"
+    ],
+    [
+      "branches_done_10"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

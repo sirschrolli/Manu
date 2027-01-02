@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/griffin_flight",
+  "criteria": {
+    "dive": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.griffin_dive.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.griffin_dive.title"
+    }
+  },
+  "requirements": [
+    [
+      "dive"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

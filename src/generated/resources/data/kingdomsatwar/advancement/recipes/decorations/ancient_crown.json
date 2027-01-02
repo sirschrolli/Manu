@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_crown_circlet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:crown_circlet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:ancient_crown"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_crown_circlet"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:ancient_crown"
+    ]
+  }
+}

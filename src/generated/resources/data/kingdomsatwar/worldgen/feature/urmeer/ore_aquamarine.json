@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 6,
+  "targets": [
+    {
+      "state": "kingdomsatwar:aquamarine_ore",
+      "target": {
+        "block": "kingdomsatwar:tide_stone",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": "kingdomsatwar:deep_aquamarine_ore",
+      "target": {
+        "block": "kingdomsatwar:pressure_stone",
+        "predicate_type": "minecraft:block_match"
+      }
+    }
+  ]
+}

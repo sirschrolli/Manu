@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/medal",
+  "criteria": {
+    "flowers": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.never_forgotten.description"
+    },
+    "icon": {
+      "id": "minecraft:poppy"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.never_forgotten.title"
+    }
+  },
+  "requirements": [
+    [
+      "flowers"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,34 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:cave_troll"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.cave_troll.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:troll_club"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.cave_troll.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:bestiary/root",
+  "criteria": {
+    "seen_bat": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_bee": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_butterfly": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_carrier_pigeon": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_flamingo": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_goose": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_griffin": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_happy_ghast": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_owl": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_parrot": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_raven": {
+      "trigger": "minecraft:impossible"
+    },
+    "seen_storm_gull": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.bestiary.wings.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bestiary.wings.title"
+    }
+  },
+  "requirements": [
+    [
+      "seen_owl"
+    ],
+    [
+      "seen_raven"
+    ],
+    [
+      "seen_parrot"
+    ],
+    [
+      "seen_carrier_pigeon"
+    ],
+    [
+      "seen_storm_gull"
+    ],
+    [
+      "seen_goose"
+    ],
+    [
+      "seen_flamingo"
+    ],
+    [
+      "seen_bat"
+    ],
+    [
+      "seen_bee"
+    ],
+    [
+      "seen_butterfly"
+    ],
+    [
+      "seen_griffin"
+    ],
+    [
+      "seen_happy_ghast"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

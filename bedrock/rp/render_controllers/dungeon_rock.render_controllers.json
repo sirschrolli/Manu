@@ -1,0 +1,11 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.kaw.dungeon_rock": {
+      "arrays": {"textures": {"Array.stone": ["Texture.crypt", "Texture.forge", "Texture.ice", "Texture.sunken", "Texture.tomb", "Texture.nest", "Texture.fungal", "Texture.clockwork"]}},
+      "geometry": "Geometry.default",
+      "materials": [{"*": "Material.default"}],
+      "textures": ["Array.stone[query.property('kingdomsatwar:stone')]"]
+    }
+  }
+}

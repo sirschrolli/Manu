@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "kingdomsatwar:urmeer_isles",
+  "features": "kingdomsatwar:wild_sea_asparagus",
+  "step": "vegetal_decoration"
+}

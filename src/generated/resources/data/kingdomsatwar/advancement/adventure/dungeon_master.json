@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:adventure/dungeon_boss",
+  "criteria": {
+    "slain": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.dungeon_master.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:master_die"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.dungeon_master.title"
+    }
+  },
+  "requirements": [
+    [
+      "slain"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "kingdomsatwar:sea_villages"
+    },
+    "salt": 20266702,
+    "separation": 9,
+    "spacing": 19
+  },
+  "structures": [
+    {
+      "structure": "kingdomsatwar:galleon",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:fisher_isle",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:diving_bell",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:research_dome",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:tide_pillars",
+      "weight": 3
+    },
+    {
+      "structure": "kingdomsatwar:drift_raft",
+      "weight": 3
+    }
+  ]
+}

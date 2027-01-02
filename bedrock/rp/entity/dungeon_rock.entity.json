@@ -1,0 +1,22 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "kingdomsatwar:dungeon_rock",
+      "materials": {"default": "entity"},
+      "textures": {
+        "crypt": "textures/blocks/deepslate/cobbled_deepslate",
+        "forge": "textures/blocks/blackstone",
+        "ice": "textures/blocks/ice_packed",
+        "sunken": "textures/blocks/cobblestone_mossy",
+        "tomb": "textures/blocks/sandstone_top",
+        "nest": "textures/blocks/packed_mud",
+        "fungal": "textures/blocks/cobblestone_mossy",
+        "clockwork": "textures/blocks/deepslate/polished_deepslate"
+      },
+      "geometry": {"default": "geometry.kaw.dungeon_rock"},
+      "scripts": {"pre_animation": ["variable.turn = variable.turn ?? math.random(0, 3.999);"]},
+      "render_controllers": ["controller.render.kaw.dungeon_rock"]
+    }
+  }
+}

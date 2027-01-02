@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "#minecraft:stone_crafting_materials",
+    "F": "minecraft:furnace",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "CCC",
+    "CFC",
+    "LLL"
+  ],
+  "result": {
+    "id": "kingdomsatwar:kitchen_stove"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/masterful_dish",
+  "criteria": {
+    "feast": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.royal_feast.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:royal_fish_feast"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.royal_feast.title"
+    }
+  },
+  "requirements": [
+    [
+      "feast"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

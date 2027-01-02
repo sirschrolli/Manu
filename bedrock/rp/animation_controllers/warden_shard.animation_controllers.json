@@ -1,0 +1,18 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.kaw.warden_shard.schweif": {
+      "initial_state": "fliegt",
+      "states": {
+        "fliegt": {
+          "particle_effects": [
+            {
+              "effect": "trail",
+              "pre_effect_script": "variable.r = 0.85; variable.g = 0.7; variable.b = 1;"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

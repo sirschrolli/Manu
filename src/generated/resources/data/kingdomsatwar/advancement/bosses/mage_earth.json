@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:bosses/mage",
+  "criteria": {
+    "killed": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:earth_mage"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.bosses.mage_earth.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:earth_dragon_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.bosses.mage_earth.title"
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

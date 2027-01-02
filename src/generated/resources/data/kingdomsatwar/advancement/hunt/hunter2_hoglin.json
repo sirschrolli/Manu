@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:hunt/world_hunter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunter.description",
+      "with": [
+        50
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:hoglin_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunter2.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.hoglin"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

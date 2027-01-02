@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:hero/vampire",
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.blood_skill.description"
+    },
+    "hidden": true,
+    "icon": {
+      "id": "kingdomsatwar:blood_vial"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.blood_skill.title"
+    }
+  },
+  "requirements": [
+    [
+      "learned"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

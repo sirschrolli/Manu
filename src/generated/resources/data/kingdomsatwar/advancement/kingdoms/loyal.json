@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/field_battle",
+  "criteria": {
+    "held": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.loyal.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.loyal.title"
+    }
+  },
+  "requirements": [
+    [
+      "held"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

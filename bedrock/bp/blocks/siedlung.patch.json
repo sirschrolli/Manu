@@ -1,0 +1,6 @@
+{
+  "town_banner": { "minecraft:block": { "components": { "kingdomsatwar:town_banner": {} } } },
+  "inn_register": { "minecraft:block": { "components": { "kingdomsatwar:inn_register": {} } } },
+  "market_stall": { "minecraft:block": { "components": { "kingdomsatwar:market_stall": {} } } },
+  "map_table": { "minecraft:block": { "components": { "kingdomsatwar:map_table": {} } } }
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "kingdomsatwar:settlement/citizens",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.citizen.description",
+      "with": [
+        {
+          "translate": "profession.kingdomsatwar.farmer"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.citizen_farmer.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

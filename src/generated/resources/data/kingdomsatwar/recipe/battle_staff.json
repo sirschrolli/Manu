@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "S": "kingdomsatwar:steel_ingot",
+    "W": "#minecraft:logs"
+  },
+  "pattern": [
+    "  S",
+    "LW ",
+    "S  "
+  ],
+  "result": {
+    "id": "kingdomsatwar:battle_staff"
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "block_state_property": "pattern",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_rose",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "rose"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_lily",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "lily"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_cross",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "cross"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_shield",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "shield"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_star",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "star"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_sun",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "sun"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_moon",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "moon"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_crown",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "crown"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_dragon",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "dragon"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_sword",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "sword"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_lozenge",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "lozenge"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "kingdomsatwar:item/stained_window_frame",
+          "tints": [
+            {
+              "type": "kingdomsatwar:window_dye"
+            },
+            {
+              "type": "kingdomsatwar:window_dye",
+              "figure": true
+            }
+          ]
+        },
+        "when": "frame"
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "kingdomsatwar:item/stained_window_rose",
+      "tints": [
+        {
+          "type": "kingdomsatwar:window_dye"
+        },
+        {
+          "type": "kingdomsatwar:window_dye",
+          "figure": true
+        }
+      ]
+    },
+    "property": "minecraft:block_state"
+  }
+}

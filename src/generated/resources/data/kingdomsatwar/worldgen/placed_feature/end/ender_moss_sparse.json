@@ -1,0 +1,8 @@
+{
+  "feature": "kingdomsatwar:end/ender_moss_sparse",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

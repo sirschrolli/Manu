@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "kingdomsatwar:steel_ingot",
+    "T": "minecraft:stick"
+  },
+  "pattern": [
+    "  S",
+    "IT ",
+    "TI "
+  ],
+  "result": {
+    "id": "kingdomsatwar:knight_lance"
+  }
+}

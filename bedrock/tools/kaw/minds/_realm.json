@@ -1,0 +1,24 @@
+{
+  "names": ["realm_footman", "realm_archer", "realm_crossbowman", "realm_knight", "realm_captain", "realm_lord"],
+  "properties": {
+    "kingdomsatwar:hands": {"type": "int", "range": [0, 9], "default": 0, "client_sync": true},
+    "kingdomsatwar:rest": {"type": "int", "range": [0, 3], "default": 0, "client_sync": true},
+    "kingdomsatwar:livery": {"type": "int", "range": [0, 32], "default": 0, "client_sync": true}
+  },
+  "components": {
+    "minecraft:variable_max_auto_step": {"base_value": 1.3, "controlled_value": 1.3, "jump_prevented_value": 1.3},
+    "minecraft:persistent": {},
+    "minecraft:despawn": null,
+    "minecraft:behavior.melee_box_attack": null,
+    "minecraft:behavior.ranged_attack": null,
+    "minecraft:behavior.nearest_attackable_target": null,
+    "minecraft:behavior.hurt_by_target": null,
+    "minecraft:behavior.open_door": null,
+    "minecraft:behavior.random_stroll": null,
+    "minecraft:behavior.look_at_target": null,
+    "minecraft:annotation.open_door": null,
+    "minecraft:damage_sensor": null,
+    "minecraft:leashable": null,
+    "minecraft:shooter": null
+  }
+}

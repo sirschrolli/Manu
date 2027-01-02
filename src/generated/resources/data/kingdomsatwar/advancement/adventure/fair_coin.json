@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/market_day",
+  "criteria": {
+    "coin": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.fair_coin.description"
+    },
+    "icon": {
+      "id": "minecraft:torch"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.fair_coin.title"
+    }
+  },
+  "requirements": [
+    [
+      "coin"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

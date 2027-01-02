@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "kingdomsatwar:block/deep/glow_bell"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/glow_bell",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/glow_bell",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/glow_bell",
+        "y": 270
+      }
+    ]
+  }
+}

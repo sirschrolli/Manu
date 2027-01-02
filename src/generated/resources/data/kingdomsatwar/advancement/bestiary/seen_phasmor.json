@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/great",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.awaits.description",
+      "with": [
+        {
+          "translate": "place.kingdomsatwar.phasenheiligtum"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:phasmor_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.awaits.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.phasmor"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

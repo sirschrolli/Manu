@@ -1,0 +1,109 @@
+{
+  "remove": ["minecraft:behavior.panic", "minecraft:rideable"],
+  "components": {
+    "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": true, "breathes_air": true},
+    "minecraft:behavior.move_to_water": {"priority": 4, "search_range": 12, "search_height": 4, "goal_radius": 1.5},
+    "minecraft:behavior.random_swim": {"priority": 5, "speed_multiplier": 1.0, "xz_dist": 16, "y_dist": 6, "interval": 0},
+    "minecraft:navigation.generic": {"is_amphibious": true, "can_path_over_water": false, "can_swim": true, "can_walk": true, "can_sink": false, "avoid_damage_blocks": true},
+    "minecraft:movement.amphibious": {"max_turn": 5},
+    "minecraft:movement": {"value": 0.06},
+    "minecraft:underwater_movement": {"value": 0.12},
+    "minecraft:balloonable": null
+  },
+  "component_groups": {
+    "kaw:wild": {
+      "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.8},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"any_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:seagrass"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:kelp"}]}, {"test": "is_baby", "subject": "self", "operator": "!=", "value": true}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          }
+        ]
+      }
+    },
+    "kaw:tame": {
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {"filters": {"all_of": [{"any_of": [{"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:seagrass"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:kelp"}]}, {"test": "actor_health", "subject": "self", "operator": "<", "value": 60}]}, "event": "kaw:touch_feed", "target": "self"},
+            "interact_text": "action.interact.kaw.feed",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:saddle"}, {"test": "has_component", "subject": "self", "value": "minecraft:is_saddled", "operator": "!="}]}, "event": "kaw:touch_saddle", "target": "self"},
+            "interact_text": "action.interact.kaw.saddle",
+            "swing": true
+          },
+          {
+            "on_interact": {"filters": {"all_of": [{"test": "is_owner", "subject": "other"}, {"test": "has_equipment", "subject": "other", "domain": "hand", "value": "minecraft:shears"}, {"test": "has_component", "subject": "self", "value": "minecraft:is_saddled"}, {"test": "rider_count", "subject": "self", "operator": "equals", "value": 0}]}, "event": "kaw:touch_shear", "target": "self"},
+            "interact_text": "action.interact.kaw.shear",
+            "swing": true
+          }
+        ]
+      },
+      "minecraft:behavior.player_ride_tamed": {"priority": 0}
+    },
+    "kaw:saddled": {
+      "minecraft:is_saddled": {},
+      "minecraft:rideable": {
+        "seat_count": 2,
+        "family_types": ["player"],
+        "crouching_skip_interact": true,
+        "interact_text": "action.interact.ride.horse",
+        "on_rider_enter_event": "kaw:rider_on",
+        "on_rider_exit_event": "kaw:rider_off",
+        "seats": [
+          {"position": [0, 1.22, 0.14], "min_rider_count": 0, "max_rider_count": 2, "third_person_camera_radius": 6},
+          {"position": [0, 1.22, -0.38], "min_rider_count": 1, "max_rider_count": 2, "third_person_camera_radius": 6}
+        ]
+      }
+    },
+    "kaw:walk": {"minecraft:movement": {"value": 0.06}, "minecraft:underwater_movement": {"value": 0.12}},
+    "kaw:still": {"minecraft:movement": {"value": 0}, "minecraft:underwater_movement": {"value": 0}},
+    "kaw:follow": null,
+    "kaw:busy": null,
+    "kaw:ride_water": {
+      "minecraft:movement": {"value": 0.05},
+      "minecraft:underwater_movement": {"value": 0.075},
+      "minecraft:free_camera_controlled": {"strafe_speed_modifier": 0.6, "backwards_movement_modifier": 0.4},
+      "minecraft:underwater_mount_breathing": {},
+      "minecraft:physics": {"has_gravity": false},
+      "minecraft:dash_action": {"cooldown_time": 2, "horizontal_momentum": 60, "vertical_momentum": 0.1, "can_dash_underwater": true, "direction": "passenger"}
+    },
+    "kaw:ride_land": {
+      "minecraft:movement": {"value": 0.08},
+      "minecraft:underwater_movement": {"value": 0.08},
+      "minecraft:input_ground_controlled": {},
+      "minecraft:physics": {"has_gravity": true},
+      "minecraft:dash_action": {"cooldown_time": 2, "horizontal_momentum": 8, "vertical_momentum": 0.1, "can_dash_underwater": false, "direction": "entity"}
+    },
+    "kaw:free": {"minecraft:physics": {"has_gravity": true}}
+  },
+  "events": {
+    "minecraft:entity_spawned": {
+      "sequence": null,
+      "add": null,
+      "randomize": [{"weight": 95, "add": {"component_groups": ["kaw:adult", "kaw:wild", "kaw:walk"]}}, {"weight": 5, "add": {"component_groups": ["kaw:baby", "kaw:wild", "kaw:walk"]}}]
+    },
+    "minecraft:entity_born": {"add": {"component_groups": ["kaw:baby", "kaw:walk"]}},
+    "kaw:be_follow": null,
+    "kaw:be_sit": null,
+    "kaw:be_busy": null,
+    "kaw:halt": null,
+    "kaw:go": null,
+    "kaw:be_still": {"remove": {"component_groups": ["kaw:walk"]}, "add": {"component_groups": ["kaw:still"]}},
+    "kaw:be_free": {"remove": {"component_groups": ["kaw:still", "kaw:ride_water", "kaw:ride_land"]}, "add": {"component_groups": ["kaw:walk", "kaw:free"]}},
+    "kaw:be_ridden_water": {"remove": {"component_groups": ["kaw:walk", "kaw:still", "kaw:ride_land", "kaw:free"]}, "add": {"component_groups": ["kaw:ride_water"]}},
+    "kaw:be_ridden_land": {"remove": {"component_groups": ["kaw:walk", "kaw:still", "kaw:ride_water", "kaw:free"]}, "add": {"component_groups": ["kaw:ride_land"]}},
+    "kaw:saddle_on": {"add": {"component_groups": ["kaw:saddled"]}},
+    "kaw:saddle_off": {"remove": {"component_groups": ["kaw:saddled"]}},
+    "kaw:rider_on": {},
+    "kaw:rider_off": {},
+    "kaw:touch_saddle": {},
+    "kaw:touch_shear": {},
+    "kaw:touch_feed": {},
+    "kaw:touch_command": {}
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_blank_rune_stone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:blank_rune_stone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:thurisaz_rune_stone"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_blank_rune_stone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:thurisaz_rune_stone"
+    ]
+  }
+}

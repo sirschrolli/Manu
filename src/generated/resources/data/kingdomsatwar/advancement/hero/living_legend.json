@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:hero/legend",
+  "criteria": {
+    "living_legend": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.hero.living_legend.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:beacon"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hero.living_legend.title"
+    }
+  },
+  "requirements": [
+    [
+      "living_legend"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

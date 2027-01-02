@@ -1,0 +1,27 @@
+{
+  "parent": "kingdomsatwar:settlement/lists",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.settlement.bullseyes_50.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:throwing_knife"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.settlement.bullseyes_50.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

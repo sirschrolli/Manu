@@ -1,0 +1,45 @@
+{
+  "parent": "kingdomsatwar:bestiary/offspring",
+  "criteria": {
+    "done": {
+      "conditions": {
+        "parent": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "kingdomsatwar:camel"
+          }
+        }
+      },
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.breed.description",
+      "with": [
+        {
+          "translate": "block.minecraft.cactus"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:camel_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.breed.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.camel"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

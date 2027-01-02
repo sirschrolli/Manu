@@ -1,0 +1,87 @@
+{
+  "parent": "kingdomsatwar:milestones/root",
+  "criteria": {
+    "spell_earth": {
+      "trigger": "minecraft:impossible"
+    },
+    "spell_fire": {
+      "trigger": "minecraft:impossible"
+    },
+    "spell_ice": {
+      "trigger": "minecraft:impossible"
+    },
+    "spell_lightning": {
+      "trigger": "minecraft:impossible"
+    },
+    "spell_nature": {
+      "trigger": "minecraft:impossible"
+    },
+    "spell_water": {
+      "trigger": "minecraft:impossible"
+    },
+    "staff_adept": {
+      "trigger": "minecraft:impossible"
+    },
+    "staff_aetherlord": {
+      "trigger": "minecraft:impossible"
+    },
+    "staff_archmage": {
+      "trigger": "minecraft:impossible"
+    },
+    "staff_mage": {
+      "trigger": "minecraft:impossible"
+    },
+    "staff_magister": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.milestones.sorcery.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:aetherit_staff"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.milestones.sorcery.title"
+    }
+  },
+  "requirements": [
+    [
+      "spell_fire"
+    ],
+    [
+      "spell_ice"
+    ],
+    [
+      "spell_lightning"
+    ],
+    [
+      "spell_nature"
+    ],
+    [
+      "spell_earth"
+    ],
+    [
+      "spell_water"
+    ],
+    [
+      "staff_adept"
+    ],
+    [
+      "staff_mage"
+    ],
+    [
+      "staff_magister"
+    ],
+    [
+      "staff_archmage"
+    ],
+    [
+      "staff_aetherlord"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

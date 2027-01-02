@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:barrel",
+    "G": "minecraft:gunpowder",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "GSG",
+    "GBG",
+    "GGG"
+  ],
+  "result": {
+    "id": "kingdomsatwar:powder_keg"
+  }
+}

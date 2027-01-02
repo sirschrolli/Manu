@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/command",
+  "criteria": {
+    "camp_rest": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.camp_rest.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:tent"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.camp_rest.title"
+    }
+  },
+  "requirements": [
+    [
+      "camp_rest"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:bestiary/folk",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.met.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.tent"
+        }
+      ]
+    },
+    "icon": {
+      "id": "kingdomsatwar:fortune_teller_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.met.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.fortune_teller"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

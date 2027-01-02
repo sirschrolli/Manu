@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/own_land",
+  "criteria": {
+    "feud": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.feud.description"
+    },
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.feud.title"
+    }
+  },
+  "requirements": [
+    [
+      "feud"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "kingdomsatwar:vampire_bat",
+      "min_engine_version": "1.26.0",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/kaw/entity/bat/2"
+      },
+      "geometry": {
+        "default": "geometry.kaw.bat"
+      },
+      "animations": {
+        "fly": "animation.kaw.bat.fly"
+      },
+      "scripts": {
+        "animate": [
+          "fly"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.kaw.vampire_bat"
+      ]
+    }
+  }
+}

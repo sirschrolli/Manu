@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:bowl",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    "PIP",
+    "PBP",
+    "SSS"
+  ],
+  "result": {
+    "id": "kingdomsatwar:juice_press"
+  }
+}

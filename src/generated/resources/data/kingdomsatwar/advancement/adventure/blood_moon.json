@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:adventure/root",
+  "criteria": {
+    "survived": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.adventure.blood_moon.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:blood_moon_shard"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.adventure.blood_moon.title"
+    }
+  },
+  "requirements": [
+    [
+      "survived"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

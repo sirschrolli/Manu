@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "cracked=false,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/ancient_mirror_lower",
+      "y": 90
+    },
+    "cracked=false,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/ancient_mirror_upper",
+      "y": 90
+    },
+    "cracked=false,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/ancient_mirror_lower"
+    },
+    "cracked=false,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/ancient_mirror_upper"
+    },
+    "cracked=false,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/ancient_mirror_lower",
+      "y": 180
+    },
+    "cracked=false,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/ancient_mirror_upper",
+      "y": 180
+    },
+    "cracked=false,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/ancient_mirror_lower",
+      "y": 270
+    },
+    "cracked=false,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/ancient_mirror_upper",
+      "y": 270
+    },
+    "cracked=true,facing=east,half=lower": {
+      "model": "kingdomsatwar:block/ancient_mirror_lower_cracked",
+      "y": 90
+    },
+    "cracked=true,facing=east,half=upper": {
+      "model": "kingdomsatwar:block/ancient_mirror_upper_cracked",
+      "y": 90
+    },
+    "cracked=true,facing=north,half=lower": {
+      "model": "kingdomsatwar:block/ancient_mirror_lower_cracked"
+    },
+    "cracked=true,facing=north,half=upper": {
+      "model": "kingdomsatwar:block/ancient_mirror_upper_cracked"
+    },
+    "cracked=true,facing=south,half=lower": {
+      "model": "kingdomsatwar:block/ancient_mirror_lower_cracked",
+      "y": 180
+    },
+    "cracked=true,facing=south,half=upper": {
+      "model": "kingdomsatwar:block/ancient_mirror_upper_cracked",
+      "y": 180
+    },
+    "cracked=true,facing=west,half=lower": {
+      "model": "kingdomsatwar:block/ancient_mirror_lower_cracked",
+      "y": 270
+    },
+    "cracked=true,facing=west,half=upper": {
+      "model": "kingdomsatwar:block/ancient_mirror_upper_cracked",
+      "y": 270
+    }
+  }
+}

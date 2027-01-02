@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/unhorse",
+  "criteria": {
+    "master_thrust": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.master_thrust.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "kingdomsatwar:quintain"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.master_thrust.title"
+    }
+  },
+  "requirements": [
+    [
+      "master_thrust"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

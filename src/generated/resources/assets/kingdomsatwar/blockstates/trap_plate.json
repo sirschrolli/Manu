@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "pressed=false": {
+      "model": "kingdomsatwar:block/trap_plate"
+    },
+    "pressed=true": {
+      "model": "kingdomsatwar:block/trap_plate_pressed"
+    }
+  }
+}

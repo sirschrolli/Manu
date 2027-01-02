@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:fox_pelt",
+    "minecraft:leather"
+  ],
+  "result": {
+    "id": "kingdomsatwar:fox_rug"
+  }
+}

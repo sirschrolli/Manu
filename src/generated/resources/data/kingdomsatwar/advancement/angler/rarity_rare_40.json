@@ -1,0 +1,33 @@
+{
+  "parent": "kingdomsatwar:angler/catches",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.fish.rarity.description",
+      "with": [
+        40,
+        {
+          "translate": "fishing.kingdomsatwar.rarity.rare"
+        }
+      ]
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:prismarine_crystals"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.angler.rarity_rare_40.title"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "kingdomsatwar:dragons/root",
+  "criteria": {
+    "glider": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:wyvernit_glider"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.dragons.glider.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:wyvernit_glider"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.dragons.glider.title"
+    }
+  },
+  "requirements": [
+    [
+      "glider"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=east,glyph=eye": {
+      "model": "kingdomsatwar:block/symbol_stone_eye",
+      "y": 90
+    },
+    "facing=east,glyph=moon": {
+      "model": "kingdomsatwar:block/symbol_stone_moon",
+      "y": 90
+    },
+    "facing=east,glyph=scarab": {
+      "model": "kingdomsatwar:block/symbol_stone_scarab",
+      "y": 90
+    },
+    "facing=east,glyph=serpent": {
+      "model": "kingdomsatwar:block/symbol_stone_serpent",
+      "y": 90
+    },
+    "facing=east,glyph=star": {
+      "model": "kingdomsatwar:block/symbol_stone_star",
+      "y": 90
+    },
+    "facing=east,glyph=sun": {
+      "model": "kingdomsatwar:block/symbol_stone_sun",
+      "y": 90
+    },
+    "facing=north,glyph=eye": {
+      "model": "kingdomsatwar:block/symbol_stone_eye"
+    },
+    "facing=north,glyph=moon": {
+      "model": "kingdomsatwar:block/symbol_stone_moon"
+    },
+    "facing=north,glyph=scarab": {
+      "model": "kingdomsatwar:block/symbol_stone_scarab"
+    },
+    "facing=north,glyph=serpent": {
+      "model": "kingdomsatwar:block/symbol_stone_serpent"
+    },
+    "facing=north,glyph=star": {
+      "model": "kingdomsatwar:block/symbol_stone_star"
+    },
+    "facing=north,glyph=sun": {
+      "model": "kingdomsatwar:block/symbol_stone_sun"
+    },
+    "facing=south,glyph=eye": {
+      "model": "kingdomsatwar:block/symbol_stone_eye",
+      "y": 180
+    },
+    "facing=south,glyph=moon": {
+      "model": "kingdomsatwar:block/symbol_stone_moon",
+      "y": 180
+    },
+    "facing=south,glyph=scarab": {
+      "model": "kingdomsatwar:block/symbol_stone_scarab",
+      "y": 180
+    },
+    "facing=south,glyph=serpent": {
+      "model": "kingdomsatwar:block/symbol_stone_serpent",
+      "y": 180
+    },
+    "facing=south,glyph=star": {
+      "model": "kingdomsatwar:block/symbol_stone_star",
+      "y": 180
+    },
+    "facing=south,glyph=sun": {
+      "model": "kingdomsatwar:block/symbol_stone_sun",
+      "y": 180
+    },
+    "facing=west,glyph=eye": {
+      "model": "kingdomsatwar:block/symbol_stone_eye",
+      "y": 270
+    },
+    "facing=west,glyph=moon": {
+      "model": "kingdomsatwar:block/symbol_stone_moon",
+      "y": 270
+    },
+    "facing=west,glyph=scarab": {
+      "model": "kingdomsatwar:block/symbol_stone_scarab",
+      "y": 270
+    },
+    "facing=west,glyph=serpent": {
+      "model": "kingdomsatwar:block/symbol_stone_serpent",
+      "y": 270
+    },
+    "facing=west,glyph=star": {
+      "model": "kingdomsatwar:block/symbol_stone_star",
+      "y": 270
+    },
+    "facing=west,glyph=sun": {
+      "model": "kingdomsatwar:block/symbol_stone_sun",
+      "y": 270
+    }
+  }
+}

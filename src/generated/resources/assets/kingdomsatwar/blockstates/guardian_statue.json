@@ -1,0 +1,43 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/memorial/guardian"
+      },
+      "when": {
+        "facing": "north",
+        "part": "middle"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/memorial/guardian",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "part": "middle"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/memorial/guardian",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "part": "middle"
+      }
+    },
+    {
+      "apply": {
+        "model": "kingdomsatwar:block/memorial/guardian",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "part": "middle"
+      }
+    }
+  ]
+}

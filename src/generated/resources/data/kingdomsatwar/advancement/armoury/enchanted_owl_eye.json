@@ -1,0 +1,36 @@
+{
+  "parent": "kingdomsatwar:armoury/enchantments",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.enchanted.description",
+      "with": [
+        {
+          "translate": "advancements.kingdomsatwar.where.enchanting"
+        }
+      ]
+    },
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.enchanted.title",
+      "with": [
+        {
+          "translate": "enchantment.kingdomsatwar.owl_eye"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

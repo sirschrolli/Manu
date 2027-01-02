@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/steward",
+  "criteria": {
+    "quelled": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quelled.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:iron_hoe"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.quelled.title"
+    }
+  },
+  "requirements": [
+    [
+      "quelled"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

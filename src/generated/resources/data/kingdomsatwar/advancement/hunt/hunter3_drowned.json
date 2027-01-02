@@ -1,0 +1,35 @@
+{
+  "parent": "kingdomsatwar:hunt/night_hunter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.hunter.description",
+      "with": [
+        250
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:drowned_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.hunter3.title",
+      "with": [
+        {
+          "translate": "entity.kingdomsatwar.drowned"
+        }
+      ]
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

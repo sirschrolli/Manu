@@ -1,0 +1,93 @@
+{
+  "parent": "kingdomsatwar:explorer/root",
+  "criteria": {
+    "place_atoll": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_fischerinsel": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_forscherkuppel": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_gezeitensaeulen": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_gezeitenschrein": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_hexengrotte": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_korallenpalast": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_krakenschlund": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_muschelfeld": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_seedrachengebeine": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_taucherglocke": {
+      "trigger": "minecraft:impossible"
+    },
+    "place_treibgutfloss": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kingdomsatwar.explorer.seabed.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:prismarine"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.explorer.seabed.title"
+    }
+  },
+  "requirements": [
+    [
+      "place_gezeitenschrein"
+    ],
+    [
+      "place_seedrachengebeine"
+    ],
+    [
+      "place_muschelfeld"
+    ],
+    [
+      "place_korallenpalast"
+    ],
+    [
+      "place_atoll"
+    ],
+    [
+      "place_krakenschlund"
+    ],
+    [
+      "place_hexengrotte"
+    ],
+    [
+      "place_fischerinsel"
+    ],
+    [
+      "place_taucherglocke"
+    ],
+    [
+      "place_forscherkuppel"
+    ],
+    [
+      "place_gezeitensaeulen"
+    ],
+    [
+      "place_treibgutfloss"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

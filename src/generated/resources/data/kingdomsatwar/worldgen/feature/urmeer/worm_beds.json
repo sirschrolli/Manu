@@ -1,0 +1,8 @@
+{
+  "type": "kingdomsatwar:seabed_patch",
+  "plants": [
+    "kingdomsatwar:giant_tube_worms"
+  ],
+  "spread": 4,
+  "tries": 16
+}

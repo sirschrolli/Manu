@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "kingdomsatwar:block/fresh_ash"
+  }
+}

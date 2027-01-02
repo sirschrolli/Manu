@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "kingdomsatwar:blank_rune_stone",
+    "minecraft:saddle"
+  ],
+  "result": {
+    "id": "kingdomsatwar:ehwaz_rune_stone"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/medal",
+  "criteria": {
+    "celebrated": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.triumph.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:firework_rocket"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.triumph.title"
+    }
+  },
+  "requirements": [
+    [
+      "celebrated"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "kingdomsatwar:chaos_iron_ingot",
+    "G": "kingdomsatwar:chronit",
+    "L": "kingdomsatwar:reinforced_leather"
+  },
+  "pattern": [
+    "LBL",
+    " G "
+  ],
+  "result": {
+    "id": "kingdomsatwar:chronit_belt"
+  }
+}

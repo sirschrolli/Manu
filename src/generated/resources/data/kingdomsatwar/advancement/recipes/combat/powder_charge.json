@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_blunderbuss": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:blunderbuss"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "kingdomsatwar:powder_charge"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_blunderbuss"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kingdomsatwar:powder_charge"
+    ]
+  }
+}

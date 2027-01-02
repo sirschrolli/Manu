@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "lamp=false": [
+      {
+        "model": "kingdomsatwar:block/deep/lantern_kelp_plant"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/lantern_kelp_plant",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/lantern_kelp_plant",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/lantern_kelp_plant",
+        "y": 270
+      }
+    ],
+    "lamp=true": [
+      {
+        "model": "kingdomsatwar:block/deep/lantern_kelp_plant_lamp"
+      },
+      {
+        "model": "kingdomsatwar:block/deep/lantern_kelp_plant_lamp",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/deep/lantern_kelp_plant_lamp",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/deep/lantern_kelp_plant_lamp",
+        "y": 270
+      }
+    ]
+  }
+}
