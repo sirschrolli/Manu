@@ -591,7 +591,7 @@ public final class Feuds {
                     }
                     Achievements.grant(player, "kingdoms/kingmaker");
                 }
-            } else if (entry.getValue() == -winner && !RealmState.of(level).atWar(victor, entry.getKey())) {
+            } else if (entry.getValue() == -winner && !RealmState.of(level).atWar(victor, entry.getKey()) && !io.github.sirschrolli.kingdomsatwar.embassy.Wards.binds(level, victor, entry.getKey())) {
                 Diplomacy.war(level, victor, entry.getKey());
                 if (player != null) {
                     player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.grudge", victor.displayName()).withStyle(ChatFormatting.RED));

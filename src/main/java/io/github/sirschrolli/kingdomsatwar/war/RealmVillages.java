@@ -308,6 +308,7 @@ public final class RealmVillages {
             return -WAR_MARKUP;
         }
         // seit 3.0.2: mit Handelsvertrag oder Bündnis noch mehr
-        return Math.round(owner.tradeDiscount() * 100.0f) + Diplomacy.discount(level, owner, player.getUUID());
+        // (und seit 2.0 je nachdem, wie gern man ihn dort hat)
+        return Math.round(owner.tradeDiscount() * 100.0f) + Diplomacy.discount(level, owner, player.getUUID()) + Goodwill.discount(level, owner, player.getUUID());
     }
 }

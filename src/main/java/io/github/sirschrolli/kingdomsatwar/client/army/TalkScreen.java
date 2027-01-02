@@ -93,7 +93,8 @@ public class TalkScreen extends Screen implements UiTheme.ParchmentStyle {
             Parchment.card(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), hover, false);
             int cost = this.price > 0 ? Parchment.priceWidth(TalkScreen.this.font, this.price) + 10 : 0;
             int ink = !this.active ? 0xFF9A8A70 : hover ? 0xFF7A3E08 : ArmyWidgets.LABEL;
-            List<FormattedCharSequence> lines = TalkScreen.this.font.split(this.getMessage(), this.getWidth() - 14 - cost);
+            // (ohne die Farben im Text: Silber und Gold könnte auf dem Pergament niemand lesen)
+            List<FormattedCharSequence> lines = TalkScreen.this.font.split(Component.literal(this.getMessage().getString()), this.getWidth() - 14 - cost);
             int count = Math.min(2, lines.size());
             int y = this.getY() + (this.getHeight() - count * 9) / 2 + 1;
             for (int i = 0; i < count; i++) {
@@ -172,7 +173,7 @@ public class TalkScreen extends Screen implements UiTheme.ParchmentStyle {
 
     /** Was sie sagt, erscheint nach und nach, als spräche sie es gerade. */
     private void said(GuiGraphicsExtractor g) {
-        List<FormattedCharSequence> lines = this.font.split(this.view.text().copy().withStyle(ChatFormatting.ITALIC), TEXT_W);
+        List<FormattedCharSequence> lines = this.font.split(Component.literal(this.view.text().getString()).withStyle(ChatFormatting.ITALIC), TEXT_W);
         int room = Math.max(1, (HEIGHT - 10 - this.view.choices().size() * (CARD_H + 3) - 40) / 10);
         int left = (int) ((Util.getMillis() - this.saidAt) / 14L);
         for (int i = 0; i < Math.min(room, lines.size()) && left > 0; i++) {

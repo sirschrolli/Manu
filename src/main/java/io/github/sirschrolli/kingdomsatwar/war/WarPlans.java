@@ -284,7 +284,8 @@ public final class WarPlans {
             Realm realm = site.realm();
             RealmState.Pact pact = realms.pactIfPresent(realm, player.getUUID());
             // (wer ihn gern hat, lässt sich gegen ihn nicht überreden)
-            boolean bound = pact != null && (pact.treaty() != RealmState.Treaty.NONE || pact.tributary()) || Goodwill.friendly(level, realm, player.getUUID());
+            boolean bound = pact != null && (pact.treaty() != RealmState.Treaty.NONE || pact.tributary()) || Goodwill.friendly(level, realm, player.getUUID())
+                    || io.github.sirschrolli.kingdomsatwar.embassy.Wards.binds(level, realm, player.getUUID());
             if (allies.size() < count && !allies.contains(realm) && !bound && !realms.isConquered(realm) && !realms.isLordFallen(realm)) {
                 allies.add(realm);
             }
@@ -373,7 +374,7 @@ public final class WarPlans {
         war.since = now;
         war.due = now + until(level, 11800L) + (until(level, 11800L) < 8000L ? DAY : 0L);
         for (Realm realm : war.allies) {
-            Diplomacy.war(level, realm, war.player);
+            Diplomacy.war(level, realm, war.player, true);
         }
         tell(level, war, Component.translatable("war.kingdomsatwar.declared", names(war.allies)).withStyle(ChatFormatting.RED));
         if ((war.known & War.HEARD) != 0) {
@@ -575,7 +576,7 @@ public final class WarPlans {
             plan(level, war);
         }
         for (Realm realm : war.allies) {
-            Diplomacy.war(level, realm, war.player);
+            Diplomacy.war(level, realm, war.player, true);
         }
         // die Lagerwache zieht mit der ersten Welle
         for (RealmWarriorEntity man : men(level, war)) {

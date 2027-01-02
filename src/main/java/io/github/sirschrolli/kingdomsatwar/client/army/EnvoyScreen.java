@@ -85,8 +85,9 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
         for (int i = 0; i < Math.min(VISIBLE, offers.size() - this.scroll); i++) {
             OpenEnvoyPayload.Line line = offers.get(this.scroll + i);
             int y = this.top + ROWS_Y + i * ROW_H;
+            // (kostet es etwas, steht nur der Preis darauf: Für beides ist der Knopf zu schmal)
             WoodButton button = new WoodButton(this.left + WIDTH - 12 - BUTTON_W, y + 1, BUTTON_W, ROW_H - 3,
-                    Component.translatable("gui.kingdomsatwar.envoy.do." + line.offer()), b -> this.accept(line));
+                    line.price() > 0 ? Component.empty() : Component.translatable("gui.kingdomsatwar.envoy.do." + line.offer()), b -> this.accept(line));
             if (line.price() > 0) {
                 button.price(line.price());
             }
@@ -250,8 +251,13 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
             }
         }
         if (offers.size() > VISIBLE) {
-            String more = (this.scroll > 0 ? "▲ " : "") + (this.scroll + VISIBLE < offers.size() ? "▼" : "");
-            g.text(this.font, more, x0 + WIDTH - 12 - this.font.width(more), y0 + ROWS_Y + VISIBLE * ROW_H - 2, ArmyWidgets.MUTED, false);
+            // (mit dem Mausrad geht es weiter; wie viel noch kommt, steht links unter dem Wappen)
+            int below = offers.size() - VISIBLE - this.scroll;
+            Component more = Component.literal(this.scroll > 0 ? "▲ " : "").append(below > 0 ? Component.translatable("gui.kingdomsatwar.envoy.more", below) : Component.empty());
+            int mw = this.font.width(more);
+            if (mw > 0) {
+                g.text(this.font, more, x0 + PORTRAIT_X + 34 - mw / 2, y0 + BAR_Y - 15, ArmyWidgets.LABEL, false);
+            }
         }
 
         // unten: die eigene Börse und die Ehrenworte dieses Reichs
@@ -298,6 +304,12 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
             case "alliance" -> Items.SHIELD;
             case "aid" -> Items.IRON_SWORD;
             case "exchange", "ransom" -> Envoys.PAROLE.get();
+            case "gift_purse" -> ModItems.GOLD_COIN.get();
+            case "gift_wish" -> Items.ROSE_BUSH;
+            case "gift_chest" -> Items.CHEST;
+            case "ward" -> Items.WRITABLE_BOOK;
+            case "pledge" -> Items.LEATHER_HELMET;
+            case "embargo", "embargo_lift", "embargo_join" -> Items.BARREL;
             default -> Items.LEAD;
         });
     }

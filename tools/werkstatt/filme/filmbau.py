@@ -48,7 +48,8 @@ def _passend(szenen):
 
 
 def baue(ziel, szenen, name, betten=(), musik=(), crf=25, hell=1.0, hart=()):
-    """``hell``: so viel heller (Gammawert; auf dem Handy wirken Innenräume sonst dunkel); ``hart``: Nummern der Szenen, die ohne Blende an die vorige anschließen."""
+    """``hell``: so viel heller (Gammawert; auf dem Handy wirken Innenräume sonst dunkel), auch je Szene: {Nummer: Wert}; ``hart``: Nummern der Szenen, die ohne Blende an die vorige anschließen."""
+    heller = hell if isinstance(hell, dict) else None
     szenen = _passend(szenen)
     tmp = Path('/tmp/vs') / name; tmp.mkdir(exist_ok=True)
     langsam = lambda f: float(f.split('@')[1]) if '@' in f else 1.0
@@ -62,6 +63,8 @@ def baue(ziel, szenen, name, betten=(), musik=(), crf=25, hell=1.0, hart=()):
     teile = []
     for i, (roh, a, b, t, u, cues) in enumerate(szenen):
         zeit, f, dauer, anfang = langsam(roh), nackt(roh), dauern[i], marken[i]
+        if heller is not None:
+            hell = heller.get(i, 1.0)
         for j, c in enumerate(cues(a, b) if cues else []):
             z, klang, laut, hoch = c[:4]
             if laut <= 0 or not a - 3 <= z < b + 10: continue

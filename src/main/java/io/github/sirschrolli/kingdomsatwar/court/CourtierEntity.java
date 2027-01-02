@@ -146,7 +146,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
         return this.is(ASKS);
     }
 
-    void asks(boolean asks) {
+    public void asks(boolean asks) {
         if (asks != this.asks()) {
             this.set(ASKS, asks);
             this.named();
@@ -190,7 +190,7 @@ public class CourtierEntity extends PathfinderMob implements Townsfolk, JourneyG
     public void act(String gesture) {
         int number = ACTS.indexOf(gesture);
         if (number >= 0) {
-            this.entityData.set(DATA_ACT, ((this.act() >> 4) + 1 & 0xffffff) << 4 | number);
+            this.entityData.set(DATA_ACT, ((this.act() >> ACT_BITS) + 1 & 0xffffff) << ACT_BITS | number);
         }
     }
 

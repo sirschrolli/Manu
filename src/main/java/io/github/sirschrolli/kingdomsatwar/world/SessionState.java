@@ -42,6 +42,7 @@ public final class SessionState {
             "war.leaguer.Leaguers: BARS",
             "war.holding.Uprisings: BARS",
             "war.honour.Triumph: RUNNING", "war.honour.Triumph: VIGILS", "festival.crown.Crownings: RUNNING", "festival.ball.Balls: RUNNING",
+            "embassy.Embassies: RUNNING", "embassy.Gifts: SHOW", "embassy.Wards: LIVE", "embassy.Smugglers: RUNNING FLEEING",
             "war.ruin.Ruins: RAIDS", "war.ruin.Ruins: PARTIES",
             "court.Court: SESSIONS", "court.Heralds: CRIES", "court.Plots: WHISPERS", "court.Plots: STRIKES", "economy.town.Coronation: TOLD", "festival.fair.Fairs: FAIRS",
             "war.feud.RealmChart: JOBS",

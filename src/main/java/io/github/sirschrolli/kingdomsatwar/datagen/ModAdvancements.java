@@ -680,6 +680,27 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("You First", "Trink du zuerst", "Catch the false cupbearer with the poisoned goblet", "Entlarve den falschen Mundschenk mit dem vergifteten Kelch");
         node("kingdoms/ball_peace", "kingdoms/ball", vanilla(Items.DANDELION)).challenge().when("settled", p -> granted())
                 .text("Let's Drink to That", "Darauf trinken wir", "Reconcile two quarrelling rulers at your ball", "Versöhne auf deinem Ball zwei Herrscher, die sich streiten");
+        // Geschenke, Gesandtschaften und Mündel (seit 2.0)
+        node("kingdoms/gift", "kingdoms/court", vanilla(Items.ROSE_BUSH)).when("given", p -> granted())
+                .text("Small Gifts", "Kleine Geschenke", "Give a present to the envoy of a realm", "Überreiche dem Gesandten eines Reichs ein Geschenk");
+        node("kingdoms/gift_chest", "kingdoms/gift", vanilla(Items.CHEST)).when("opened", p -> granted())
+                .text("All That Glitters", "Der ganze Saal glänzt", "Open a treasure chest before the envoy of a realm", "Öffne eine Prunktruhe vor dem Gesandten eines Reichs");
+        node("kingdoms/embassy", "kingdoms/gift", () -> ModItems.GOLD_COIN.get()).when("received", p -> granted())
+                .text("Visitors with a Chest", "Besuch mit Truhe", "Choose a gift that the envoys of a friendly realm bring you", "Such dir eine Gabe aus, die dir die Boten eines befreundeten Reichs bringen");
+        node("kingdoms/ward", "kingdoms/gift", vanilla(Items.WRITABLE_BOOK)).when("taken", p -> granted())
+                .text("A Pledge of Peace", "Ein Pfand für den Frieden", "Take in a ward from another realm", "Nimm ein Mündel aus einem anderen Reich auf");
+        node("kingdoms/ward_wish", "kingdoms/ward", vanilla(Items.POPPY)).when("granted", p -> granted())
+                .text("Your Wish Is My Command", "Dein Wunsch ist mir Befehl", "Grant a ward a wish", "Erfülle einem Mündel einen Wunsch");
+        node("kingdoms/ward_home", "kingdoms/ward", vanilla(Items.CAKE)).challenge().when("happy", p -> granted())
+                .text("Do I Have to Go?", "Muss ich wirklich gehen?", "Send a ward home happy after ten days", "Lass ein Mündel nach zehn Tagen glücklich heimkehren");
+        node("kingdoms/pledge", "kingdoms/gift", vanilla(Items.SHIELD)).challenge().when("back", p -> granted())
+                .text("Kept My Word", "Wort gehalten", "Get a soldier back whom you gave as a pledge for peace", "Bekomme einen Soldaten zurück, den du als Pfand für den Frieden gegeben hast");
+        node("kingdoms/embargo", "kingdoms/gift", vanilla(Items.BARREL)).when("imposed", p -> granted())
+                .text("Closed for Business", "Wir haben geschlossen", "Impose a trade embargo on a realm", "Verhänge eine Handelssperre gegen ein Reich");
+        node("kingdoms/smugglers", "kingdoms/embargo", vanilla(Items.LANTERN)).when("caught", p -> granted())
+                .text("Just Taking a Walk", "Wir gehen nur spazieren", "Seize the goods of smugglers at night", "Beschlagnahme nachts die Ware von Schmugglern");
+        node("kingdoms/embargo_won", "kingdoms/embargo", vanilla(Items.EMERALD)).challenge().when("won", p -> granted())
+                .text("Without a Single Sword", "Ohne ein einziges Schwert", "Make a realm give in with an embargo", "Zwinge ein Reich mit einer Handelssperre zum Nachgeben");
         node("kingdoms/judge", "kingdoms/court", vanilla(Items.WRITABLE_BOOK)).challenge().when("judged", p -> granted())
                 .text("In the Name of the People", "Im Namen des Volkes", "Judge rightly five times at court", "Urteile fünfmal richtig vor Gericht");
         node("kingdoms/cat_knight", "kingdoms/court", vanilla(Items.COD)).when("knighted", p -> granted())

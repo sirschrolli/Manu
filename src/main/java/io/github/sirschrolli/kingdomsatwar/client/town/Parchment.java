@@ -56,7 +56,8 @@ public final class Parchment {
         int color = !active ? 0xFFE6DECB : UiMotion.mix(0xFFF3E6C4, 0xFFFFF4D6, glow);
         int iconSize = icon == null || icon.isEmpty() ? 0 : h >= 16 ? 10 : 8;
         int gap = iconSize > 0 ? 3 : 0;
-        int coinsW = price >= 0 ? 4 + smallPriceWidth(font, price) : 0;
+        int lead = label.getString().isEmpty() ? 0 : 4;
+        int coinsW = price >= 0 ? lead + smallPriceWidth(font, price) : 0;
         int room = w - (w < 24 ? 2 : 6) - iconSize - gap - coinsW;
         int tw = font.width(label);
         float scale = tw <= room ? 1.0f : Math.max(0.75f, room / (float) tw);
@@ -79,7 +80,7 @@ public final class Parchment {
         g.text(font, shown, 0, 0, color, false);
         g.pose().popMatrix();
         if (price >= 0) {
-            smallPrice(g, font, Math.round(tx + textW + 4), y + (h - 8) / 2, price, color, active);
+            smallPrice(g, font, Math.round(tx + textW + lead), y + (h - 8) / 2, price, color, active);
         }
     }
 

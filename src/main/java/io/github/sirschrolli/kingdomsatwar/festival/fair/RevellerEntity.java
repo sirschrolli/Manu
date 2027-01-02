@@ -1,6 +1,9 @@
 package io.github.sirschrolli.kingdomsatwar.festival.fair;
 
 import io.github.sirschrolli.kingdomsatwar.court.CourtierEntity;
+import io.github.sirschrolli.kingdomsatwar.embassy.Embassies;
+import io.github.sirschrolli.kingdomsatwar.embassy.Smugglers;
+import io.github.sirschrolli.kingdomsatwar.embassy.Wards;
 import io.github.sirschrolli.kingdomsatwar.festival.ball.BallDance;
 import io.github.sirschrolli.kingdomsatwar.festival.ball.BallFloor;
 import io.github.sirschrolli.kingdomsatwar.festival.ball.Balls;
@@ -238,18 +241,27 @@ public class RevellerEntity extends CourtierEntity implements TalkPayload.Partne
 
     @Override
     protected boolean wanted() {
-        return Fairs.knows(this) || Crownings.knows(this) || Balls.knows(this);
+        return Fairs.knows(this) || Crownings.knows(this) || Balls.knows(this) || Embassies.knows(this) || Wards.knows(this) || Smugglers.knows(this) || Smugglers.flees(this);
     }
 
     @Override
     protected boolean talk(ServerPlayer player) {
-        return Fairs.talk(player, this) || Crownings.talk(player, this) || Balls.talk(player, this);
+        return Fairs.talk(player, this) || Crownings.talk(player, this) || Balls.talk(player, this) || Embassies.talk(player, this) || Wards.talk(player, this) || Smugglers.talk(player, this);
+    }
+
+    /** Wer einen Schmuggler schlägt, hat ihn gestellt (wehtun kann man ihm nicht). */
+    @Override
+    public boolean skipAttackInteraction(net.minecraft.world.entity.Entity attacker) {
+        return attacker instanceof ServerPlayer player && Smugglers.knows(this) ? Smugglers.talk(player, this) : super.skipAttackInteraction(attacker);
     }
 
     /** Im Gesprächsfenster wurde eine Antwort gewählt (die Budenbesitzer auf dem Jahrmarkt machen es auf ihre Weise). */
     @Override
     public void answered(ServerPlayer player, int option) {
         Balls.answered(player, this, option);
+        Embassies.answered(player, this, option);
+        Wards.answered(player, this, option);
+        Smugglers.answered(player, this, option);
     }
 
     @Override

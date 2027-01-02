@@ -55,6 +55,12 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
 
     private final Map<T, Habit> habits = new WeakHashMap<>();
 
+    /** Solange man mit jemandem redet (sein Bild steht im Rahmen), schwebt kein Name über den Köpfen. */
+    @Override
+    protected boolean shouldShowName(T who, double distanceSquared) {
+        return !(net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.army.TalkScreen) && super.shouldShowName(who, distanceSquared);
+    }
+
     /** Wie einer gerade herumsteht und wann er das nächste Mal etwas tut (nur im Bild). */
     private static final class Habit {
         private final Random random;
@@ -290,9 +296,10 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         if (act != habit.act) {
             boolean first = habit.act == Integer.MIN_VALUE;
             habit.act = act;
-            if (!first && (act & 15) > 0 && (act & 15) < Townsfolk.ACTS.size()) {
+            int number = act & (1 << Townsfolk.ACT_BITS) - 1;
+            if (!first && number > 0 && number < Townsfolk.ACTS.size()) {
                 habit.gesture = null;
-                habit.told = Townsfolk.ACTS.get(act & 15);
+                habit.told = Townsfolk.ACTS.get(number);
                 habit.from = time;
             }
         }

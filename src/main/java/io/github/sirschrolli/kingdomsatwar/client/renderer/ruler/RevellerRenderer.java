@@ -43,7 +43,17 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         /** Was der Page vor sich her trägt: das Samtkissen und darauf die Krone ({@code null}: nichts). */
         public @Nullable ItemStackRenderState cushion;
         public @Nullable ItemStackRenderState crown;
+        /** Die Laterne in seiner Faust ({@code null}: keine), und wie weit sie gerade schwingt (−1 bis 1). */
+        public @Nullable ItemStackRenderState lamp;
+        public float swing;
+        public float flicker;
     }
+
+    /** So groß ist die Laterne (ihr Modell füllt einen Block), und so hoch über ihrer Mitte sitzt der Ring, an dem sie hängt. */
+    private static final float LAMP = 0.52f;
+    private static final float RING = 6.9f / 16.0f;
+    /** Wohin die Kamera gerade schaut (für den Schein um die Flamme). */
+    private final org.joml.Quaternionf eye = new org.joml.Quaternionf();
 
     /** So viel schneller als beim Tanz schreiten die Paare herein ({@code BallNight.PACE} durch das Tempo der Bewegung). */
     private static final double ENTERS = 0.0572 / (18.0 / 16.0 / (4.0 * io.github.sirschrolli.kingdomsatwar.festival.ball.BallDance.EIGHTH));
@@ -82,6 +92,9 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
                 }
                 if (state instanceof State reveller && reveller.cushion != null && !state.isInvisible && state.animator != null) {
                     carry(reveller, poseStack, collector, light);
+                }
+                if (state instanceof State reveller && reveller.lamp != null && !state.isInvisible && state.animator != null) {
+                    lamp(reveller, poseStack, collector, RevellerRenderer.this.eye);
                 }
             }
         });
@@ -200,7 +213,12 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
     @Override
     @Nullable String weapon(RevellerEntity who) {
         String tool = who.tool();
-        return tool.isEmpty() ? super.weapon(who) : carries(who) ? EMPTY : tool;
+        return tool.isEmpty() ? super.weapon(who) : carries(who) || lit(who) ? EMPTY : tool;
+    }
+
+    /** Trägt er eine Laterne? */
+    private static boolean lit(RevellerEntity who) {
+        return who.tool().equals(io.github.sirschrolli.kingdomsatwar.embassy.Smugglers.LAMP);
     }
 
     /** Auf dem Hofball: in den Farben seines Reichs. */
@@ -226,6 +244,9 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
             if (carries(who)) {
                 return "bringt";
             }
+            if (lit(who)) {
+                return "leuchtet";
+            }
             if (who.tool().equals(SWORD)) {
                 return "wacht";
             }
@@ -239,7 +260,7 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
     /** Wer Schwert, Banner oder Kissen trägt, winkt und streckt sich nicht. */
     @Override
     boolean idles(RevellerEntity who) {
-        return !carries(who) && !who.tool().equals(SWORD) && !who.tool().equals(BANNER);
+        return !carries(who) && !lit(who) && !who.tool().equals(SWORD) && !who.tool().equals(BANNER);
     }
 
     @Override
@@ -251,7 +272,7 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         if (loop.equals(SERVES)) {
             return "serviert_geht";
         }
-        return carries(who) ? "bringt_geht" : who.tool().equals(SWORD) ? "wacht_geht" : who.tool().equals(BANNER) ? "geht_stab" : super.gait(who);
+        return carries(who) ? "bringt_geht" : lit(who) ? "leuchtet_geht" : who.tool().equals(SWORD) ? "wacht_geht" : who.tool().equals(BANNER) ? "geht_stab" : super.gait(who);
     }
 
     @Override
@@ -262,8 +283,47 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
             reveller.wheel = 0.0f;
             reveller.cushion = carries(who) ? FairParts.part(this.items, "crown_cushion", who.level()) : null;
             reveller.crown = who.tool().equals(Crownings.CUSHION) ? FairParts.part(this.items, "crown", who.level()) : null;
+            reveller.lamp = lit(who) ? FairParts.part(this.items, "shade_lantern", who.level()) : null;
         }
         super.extractRenderState(who, state, partialTicks);
+        if (state instanceof State reveller && reveller.lamp != null) {
+            float age = who.tickCount + partialTicks;
+            reveller.swing = Mth.sin(age * 0.29f) * (0.25f + 0.75f * Math.min(1.0f, state.walkAnimationSpeed * 2.0f));
+            reveller.flicker = 0.88f + 0.08f * Mth.sin(age * 0.71f) + 0.04f * Mth.sin(age * 1.93f + 1.0f);
+            // (sie leuchtet ihm ins Gesicht)
+            state.lightCoords = LightCoordsUtil.pack(Math.max(11, LightCoordsUtil.block(state.lightCoords)), LightCoordsUtil.sky(state.lightCoords));
+        }
+    }
+
+    @Override
+    public void submit(TroopRenderState state, PoseStack stack, SubmitNodeCollector collector, net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+        this.eye.set(camera.orientation);
+        super.submit(state, stack, collector, camera);
+    }
+
+    /** Die Blendlaterne hängt an ihrem Ring in der Faust und schwingt beim Gehen; um die Flamme liegt ein warmer Schein. */
+    private static void lamp(State state, PoseStack stack, SubmitNodeCollector collector, org.joml.Quaternionf eye) {
+        Vector3f at = fist(state.animator, "weapon_r");
+        stack.pushPose();
+        stack.translate(at.x, at.y, at.z);
+        stack.rotate(Axis.ZP.rotationDegrees(180.0f + state.swing * 7.0f));                     // (im Modell zeigt y nach unten)
+        stack.rotate(Axis.XP.rotationDegrees(state.swing * 9.0f));
+        stack.translate(0.0f, -RING * LAMP, 0.0f);
+        stack.pushPose();
+        stack.scale(LAMP, LAMP, LAMP);
+        state.lamp.submit(stack, collector, LightCoordsUtil.pack(14, 0), OverlayTexture.NO_OVERLAY, state.outlineColor);
+        stack.popPose();
+        // (die Scheibe schaut immer zur Kamera, wie auch immer er sich gerade dreht)
+        org.joml.Matrix3f back = new org.joml.Matrix3f(stack.last().pose()).invert();
+        Vector3f right = back.transform(new Vector3f(1.0f, 0.0f, 0.0f).rotate(eye));
+        Vector3f up = back.transform(new Vector3f(0.0f, 1.0f, 0.0f).rotate(eye));
+        Vector3f flame = new Vector3f(0.0f, -2.2f / 16.0f * LAMP, -0.05f);
+        float bright = state.flicker;
+        collector.submitCustomGeometry(stack, io.github.sirschrolli.kingdomsatwar.client.renderer.ColorGlow.GLOW, (pose, buffer) -> {
+            io.github.sirschrolli.kingdomsatwar.client.renderer.ColorGlow.halo(pose.pose(), buffer, flame, right, up, 1.05f * bright, net.minecraft.util.ARGB.color(Math.round(34 * bright), 0xFF9A3C), 18);
+            io.github.sirschrolli.kingdomsatwar.client.renderer.ColorGlow.halo(pose.pose(), buffer, flame, right, up, 0.42f * bright, net.minecraft.util.ARGB.color(Math.round(88 * bright), 0xFFC060), 14);
+        });
+        stack.popPose();
     }
 
     /** Das Rad: Der ganze Mensch rollt um seine Mitte zur Seite. */

@@ -110,7 +110,7 @@ final class BallTalks {
     private static Component greeting(ServerPlayer player, BallNight.Guest guest) {
         int variant = 1 + (guest.couple + (guest.lady ? 1 : 0)) % 2;
         String mood = guest.realm == null ? "home" : Goodwill.mood(player.level(), guest.realm, player.getUUID()).name().toLowerCase(Locale.ROOT);
-        return Component.translatable("ball.kingdomsatwar.greet." + mood + "." + variant, player.getDisplayName());
+        return Component.translatable("ball.kingdomsatwar.greet." + mood + "." + variant, player.getName());
     }
 
     // =====================================================================================

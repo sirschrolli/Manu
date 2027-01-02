@@ -48,6 +48,7 @@ public class ModLanguageProvider extends LanguageProvider {
         MarketLang.register(this::text);
         CrownLang.register(this::text);
         BallLang.register(this::text);
+        EmbassyLang.register(this::text);
         WhaleLang.register(this::text);
         DeepLang.register(this::text);
         CreeperLang.register(this::text);

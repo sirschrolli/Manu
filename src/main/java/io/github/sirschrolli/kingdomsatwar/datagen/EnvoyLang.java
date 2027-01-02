@@ -68,7 +68,7 @@ final class EnvoyLang {
         // das Fenster
         text.add("gui.kingdomsatwar.envoy.title", "Envoy", "Gesandter");
         text.add("gui.kingdomsatwar.envoy.title.realm", "Envoy of %s", "Gesandter von %s");
-        text.add("gui.kingdomsatwar.envoy.ruler", "Sent by %s", "Gesandt von %s");
+        text.add("gui.kingdomsatwar.envoy.ruler", "Sent by %s", "Dort herrscht %s");
         text.add("gui.kingdomsatwar.envoy.receive", "You receive %s", "Du erhältst %s");
         text.add("gui.kingdomsatwar.envoy.prisoners", "Captives: %s · Paroles: %s", "In Haft: %s · Ehrenworte: %s");
         text.add("gui.kingdomsatwar.envoy.nothing", "The court has lost its ruler – there is no one left to negotiate with.",

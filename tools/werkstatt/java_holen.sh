@@ -22,8 +22,10 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01WtHWA3vocSHZRRDbAFtTSP"; flock -u 9
 Z=""; for _ in $(seq 1 120); do Z=$(gh api "repos/$R/actions/runs?head_sha=$SHA&per_page=10" --jq '.workflow_runs[] | select(.name | startswith("Datei holen")) | "\(.status) \(.conclusion)"'); case "$Z" in completed*) break;; esac; sleep 5; done
 [ "$Z" = "completed success" ] || { echo "Der Lauf ist gescheitert: $Z"; exit 1; }
-H=$(mktemp -d "$S/neu/holen.XXXXXX"); cd "$H"; git init -q .; git fetch -q --depth 1 "https://github.com/$R" ci/probe-output; mkdir teile; git --work-tree=teile checkout -q FETCH_HEAD -- .
-V=${NAME#kingdomsatwar-}; O=$S/ausgabe/java-${V%.jar}; mkdir -p "$O"; cat teile/"$NAME".teil_* > "$O/$NAME"
+H=$(mktemp -d "$S/neu/holen.XXXXXX"); cd "$H"; git init -q .; git fetch -q --depth 1 "https://github.com/$R" ci/probe-output
+V=${NAME#kingdomsatwar-}; O=$S/ausgabe/java-${V%.jar}; mkdir -p "$O"
+# (die Stücke gehen gleich aus dem Paket in die Datei: Lägen sie noch einmal einzeln da, brauchte es 850 MB Platz statt 550)
+git ls-tree --name-only FETCH_HEAD | grep -F "$NAME.teil_" | sort | while read -r TEIL; do git cat-file blob "FETCH_HEAD:$TEIL"; done > "$O/$NAME"
 echo "$SUMME  $O/$NAME" | sha256sum -c
 T=$(printf 'Hilfszweig für Prüfläufe, gerade leer.\n' | git hash-object -w --stdin); B=$(printf '100644 blob %s\tLIESMICH.txt\n' "$T" | git mktree)
 git push -q -f "https://github.com/$R" "$(git -c user.name=claude -c user.email=noreply@anthropic.com commit-tree "$B" -m geleert):refs/heads/ci/probe-output" 2>&1 | grep -v "moved\|remote:\|negotiation\|acknowledgments" || true

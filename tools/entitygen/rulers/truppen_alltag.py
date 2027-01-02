@@ -591,10 +591,41 @@ def ball() -> list[Clip]:
     return out
 
 
+def gesandtschaft() -> list[Clip]:
+    """Wer eine Truhe an zwei Stangen trägt (die Arme lang, die Fäuste um die Stangen), und wer staunend vor etwas steht oder in einem Buch liest: die Boten eines Reichs und sein Mündel."""
+    out = []
+    # wo die Fäuste sind, weiß auch GiftChestEntity (die Stangen laufen in Gehrichtung durch sie hindurch)
+    trage = S.but(hip=(0, 0.5, 0.2), hipr=(2, 0, 0), belly=(1, 0, 0), chest=(-4, 0, 0), look=(0, 0, 0), rh=(-8.6, 9.6, -1.0), rup=(0, -0.05, -1.0), redge=(0.0, 1.0, 0.0), relb=(-0.90, 0.10, 0.55),
+                  lh=(8.6, 9.6, -1.0), lup=(0, -0.05, -1.0), ledge=(0.0, 1.0, 0.0), lelb=(0.90, 0.10, 0.55), fr=(-2.2, 0.4, 12, 0, 0), fl=(2.2, -0.4, 11, 0, 0))
+    out.append(breathe("trage", trage, 66, amp=0.7, weapon=0.0, weight=0.3))
+    out.append(gait("trage_geht", trage, 22, 23, width=2.1, lift=1.9, bob=0.5, sway=0.9, roll=1.8, twist=1.0, lean=1.5, carry=0.0))
+    # leuchten: die Blendlaterne am gehobenen Arm vor sich, geduckt, die Linke hält den Umhang zu, und der Blick geht hin und her (so schleichen Schmuggler)
+    lampe = S.but(hip=(0, 1.0, 0.4), hipr=(7, 4, 0), belly=(6, 3, 0), chest=(7, 6, 0), look=(-12, -6, 0), rh=(-9.6, -1.2, -11.4), rup=(0.90, 0.10, -0.42), redge=(0.10, 0.96, 0.26), relb=(-0.60, 0.78, 0.18),
+                  lh=(1.6, 5.0, -4.6), lup=(-0.55, -0.60, -0.58), ledge=(-0.3, 0.75, -0.55), lelb=(0.80, 0.56, 0.20))
+    c = Clip("leuchtet", lampe, loop=True)
+    c.hold(20, lampe.but(look=(-12, 16, 0), chest=(7, 2, 0))).hold(16, lampe.but(look=(-10, 20, 0), chest=(7, 1, 0))).hold(20, lampe.but(look=(-12, -24, 0), chest=(7, 10, 0))).hold(18)
+    out.append(c)
+    out.append(gait("leuchtet_geht", lampe, 21, 21, width=2.0, lift=2.4, bob=0.7, sway=0.5, roll=1.0, twist=1.6, lean=3.0, carry=0.0))
+    # staunen: einen halben Schritt zurück, die Hände gehen auf, der Blick hinauf
+    c = Clip("staunt", S)
+    auf = S.but(hip=(0, -0.2, 1.2), hipr=(-6, 0, 0), belly=(-5, 0, 0), chest=(-10, 0, 0), look=(-20, 0, 0), rh=(-8.6, 3.4, -7.2), rup=(-0.45, -0.62, -0.64), redge=(-0.3, 0.75, -0.55), relb=(-0.75, 0.6, 0.3),
+                lh=(8.6, 3.4, -7.2), lup=(0.45, -0.62, -0.64), ledge=(0.3, 0.75, -0.55), lelb=(0.75, 0.6, 0.3), fr=(-2.2, 2.6, 16, 0, 0), fl=(2.2, -0.6, 10, 0, 0))
+    c.to(9, auf, "out").hold(16, auf.but(look=(-24, 12, 0))).hold(16, auf.but(look=(-22, -14, 0))).to(13, S)
+    out.append(c)
+    # lesen: das Buch liegt auf der Linken, die Rechte blättert um
+    buch = S.but(hip=(0, 0.1, 0.2), chest=(3, 4, 0), look=(20, 6, 0), lh=(2.2, 6.2, -8.0), lup=(-0.55, 0.10, -0.83), ledge=(0.1, 0.95, 0.3), lelb=(0.95, 0.3, 0.3),
+                 rh=(-4.6, 7.0, -7.6), rup=(0.45, 0.05, -0.89), redge=(0.1, 0.90, 0.4), relb=(-0.95, 0.3, 0.3))
+    c = Clip("liest_buch", buch, loop=True)
+    c.hold(26, buch.but(look=(21, 10, 0))).hold(24, buch.but(look=(22, 1, 0)))
+    c.to(6, buch.but(rh=(-0.4, 5.4, -9.0), rup=(0.3, -0.5, -0.8), look=(20, 4, 0))).to(7, buch.but(rh=(-4.2, 4.6, -8.8), rup=(-0.2, -0.5, -0.84))).to(6, buch)
+    out.append(c)
+    return out
+
+
 def everyday() -> list[Clip]:
     from .truppen_moves import _captive, body
     fang = [c for c in _captive(S) if c.name in ("ergibt", "ergeben")]
-    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + kroenung() + tanz() + ball() + spielleute() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
+    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + kroenung() + tanz() + ball() + gesandtschaft() + spielleute() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
 
 
 #: Marken und Dauern prüft truppen_export; so viel darf das Werkzeug in den Boden

@@ -92,6 +92,17 @@ public final class Goodwill {
         return of(level, realm, player) >= Mood.WARM.from;
     }
 
+    /** So viel billiger (oder teurer, dann negativ) ist es für ihn in den Dörfern dieses Reichs, in Prozent. */
+    public static int discount(ServerLevel level, Realm realm, UUID player) {
+        return switch (mood(level, realm, player)) {
+            case WARM -> 10;
+            case FRIENDLY -> 5;
+            case POLITE -> 0;
+            case COOL -> -6;
+            case ANGRY -> -15;
+        };
+    }
+
     /** Was ein Vertrag ihn kostet, wenn er sonst {@code price} kostet. */
     public static int price(ServerLevel level, Realm realm, UUID player, int price) {
         double percent = Math.clamp(of(level, realm, player) * PER_POINT, -DEAREST, CHEAPEST);

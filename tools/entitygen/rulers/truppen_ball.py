@@ -221,6 +221,15 @@ def geraet(k: Kit) -> None:
     octa(m, b, -5.2, -2.9, 1.2, "trim_plate")
     octa(m, b, -5.3, -4.9, 0.9, "traubenwein")
 
+    k.piece("k_book")                                                                           # ein aufgeschlagenes Buch auf der linken Hand (Bewegung „liest_buch“)
+    b = k.on("hand_l", pivot=(-1.32, 1.07, -3.01), rotation=(-27.1, -19.5, -44.7))
+    for s in (-1, 1):
+        q = k.sub(b, "r" if s < 0 else "l", (0, 0, 0), (0, 0, -9 * s))
+        x = lambda a, c, s=s: (min(a * s, c * s), max(a * s, c * s))
+        box(m, q, *x(0.0, 3.75), 0.0, 0.30, -2.75, 2.75, "buchdeckel")
+        box(m, q, *x(0.05, 3.5), -0.62, 0.02, -2.5, 2.5, "papier")
+    box(m, b, -0.28, 0.28, 0.02, 0.5, -2.75, 2.75, "buchdeckel")
+
 
 def materials(hem) -> dict:
     lea = P.leather
@@ -232,4 +241,5 @@ def materials(hem) -> dict:
         "ballpelz": P.feathers("white", None, 0.72, row=1.1, width=0.8), "haengeaermel": P.cloth("field", 0.42, 0.20, 1.4, hem=hem("lr", 0.5, "charge", 0.58)),
         "haengeaermel_saum": P.cloth("field", 0.42, 0.20, 1.4, hem=hem("lrb", 0.5, "charge", 0.60)), "houppe": P.cloth("field", 0.42, 0.24, 1.5, hem=hem("b", 0.5, "field", 0.30)),
         "silberblech": P.plate("steel", None, 0.72, rnd=0.2, worn=0.05), "traubenwein": P.cloth("rot", 0.24, 0.05, 1.0),
+        "buchdeckel": P.leather("leather", 0.34),
     }

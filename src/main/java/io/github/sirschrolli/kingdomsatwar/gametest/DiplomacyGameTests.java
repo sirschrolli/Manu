@@ -10,6 +10,7 @@ import io.github.sirschrolli.kingdomsatwar.item.ParoleItem;
 import io.github.sirschrolli.kingdomsatwar.registry.Envoys;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.war.Diplomacy;
+import io.github.sirschrolli.kingdomsatwar.war.Goodwill;
 import io.github.sirschrolli.kingdomsatwar.war.Realm;
 import io.github.sirschrolli.kingdomsatwar.war.RealmMap;
 import io.github.sirschrolli.kingdomsatwar.war.RealmState;
@@ -166,7 +167,9 @@ final class DiplomacyGameTests {
         Diplomacy.war(level, realm, player.getUUID());
         helper.assertTrue(state.atWar(realm, player.getUUID()), "kein Krieg");
         Diplomacy.Option peace = option(level, player, realm, Diplomacy.Offer.PEACE);
-        helper.assertTrue(peace != null && peace.enabled() && peace.price() == Diplomacy.peacePrice(level, realm), "kein Frieden angeboten");
+        // (wer den Krieg erklärt hat, den mag man dort nicht mehr: Das Sühnegeld ist entsprechend höher)
+        helper.assertTrue(peace != null && peace.enabled() && peace.price() == Goodwill.price(level, realm, player.getUUID(), Diplomacy.peacePrice(level, realm))
+                && peace.price() > Diplomacy.peacePrice(level, realm), "kein Frieden angeboten: " + peace);
         int before = Coins.total(player);
         act(helper, player, envoy, Diplomacy.Offer.PEACE);
         helper.assertValueEqual(before - Coins.total(player), peace.price(), "Sühnegeld");

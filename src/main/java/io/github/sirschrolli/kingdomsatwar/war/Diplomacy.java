@@ -51,6 +51,11 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Diplomacy {
     public static final long DAY = 24000L;
+    /** So viel Wohlwollen kostet es, einem Reich den Krieg zu erklären, und so viel bringen Frieden, ein Handelsvertrag und ein Bündnis. */
+    private static final int WAR_ANGER = -35;
+    private static final int PEACE_JOY = 10;
+    private static final int TRADE_JOY = 6;
+    private static final int ALLIANCE_JOY = 12;
     /** So lange nach einem Frieden gilt die Waffenruhe: Wer sie bricht, ist wortbrüchig. */
     public static final long TRUCE = 3 * DAY;
     /** So lange verhandelt ein Reich nicht mit dem, der es betrogen hat. */
@@ -79,7 +84,7 @@ public final class Diplomacy {
 
     /** Was der Gesandte anbietet. */
     public enum Offer {
-        PEACE, SUBMIT, TRIBUTE, TRADE, ALLIANCE, AID, EXCHANGE, RANSOM, BUYBACK;
+        PEACE, SUBMIT, PLEDGE, TRIBUTE, TRADE, ALLIANCE, AID, EXCHANGE, RANSOM, BUYBACK, GIFT_PURSE, GIFT_WISH, GIFT_CHEST, WARD, EMBARGO, EMBARGO_LIFT, EMBARGO_JOIN;
 
         public String id() {
             return this.name().toLowerCase(Locale.ROOT);
@@ -234,6 +239,11 @@ public final class Diplomacy {
      * Bündnis und Tribut sind nichtig; wer so kurz nach einem Frieden wieder Krieg führt, ist wortbrüchig.
      */
     public static void war(ServerLevel level, Realm realm, UUID player) {
+        war(level, realm, player, false);
+    }
+
+    /** {@code theirs}: Das Reich greift an (sonst war es der Spieler). */
+    public static void war(ServerLevel level, Realm realm, UUID player, boolean theirs) {
         RealmState state = RealmState.of(level);
         boolean before = state.atWar(realm, player);
         state.declareWar(realm, player);
@@ -241,13 +251,20 @@ public final class Diplomacy {
             state.save(level);
             return;
         }
+        // (seit 2.0: Wer ein Mündel dieses Reichs bei sich hat oder ihm einen der Seinen als Pfand gab, bricht damit sein Wort)
+        if (theirs) {
+            io.github.sirschrolli.kingdomsatwar.embassy.Wards.recalled(level, realm, player);
+        } else {
+            Goodwill.add(level, realm, player, WAR_ANGER);
+            io.github.sirschrolli.kingdomsatwar.embassy.Wards.betrayed(level, realm, player);
+        }
         // seit Teil 10: Ein Vasall und sein Herr stehen füreinander ein
         for (Realm other : io.github.sirschrolli.kingdomsatwar.war.feud.Vassals.dragged(level, realm, player)) {
             ServerPlayer told = level.getServer().getPlayerList().getPlayer(player);
             if (told != null) {
                 told.sendSystemMessage(Component.translatable("feud.kingdomsatwar.dragged", other.displayName(), realm.shortName()).withStyle(ChatFormatting.RED));
             }
-            war(level, other, player);
+            war(level, other, player, theirs);
         }
         RealmState.Pact pact = state.pactIfPresent(realm, player);
         if (pact != null) {
@@ -362,6 +379,10 @@ public final class Diplomacy {
             }
             int price = Goodwill.price(level, realm, id, Reign.peacePrice(level, realm, id));
             out.add(gate(Offer.PEACE, price, refusal != null ? refusal : afford(player, price), null));
+            // (seit 2.0: Frieden ohne Sühnegeld, wenn einer der Seinen als Pfand mit an ihren Hof geht)
+            var hostage = io.github.sirschrolli.kingdomsatwar.embassy.Pledges.candidate(player.level(), player);
+            out.add(gate(Offer.PLEDGE, 0, refusal != null ? refusal : hostage == null ? Component.translatable("pledge.kingdomsatwar.none") : null,
+                    hostage == null ? null : Component.translatable("pledge.kingdomsatwar.note", hostage.getDisplayName(), io.github.sirschrolli.kingdomsatwar.embassy.Pledges.DAYS)));
         } else {
             if (pact != null && pact.tributary()) {
                 int days = tributeDays(level, realm, id);
@@ -369,9 +390,11 @@ public final class Diplomacy {
                         ? Component.translatable("diplomacy.kingdomsatwar.note.tribute_wait", hours(DAY - (now - pact.tributeFrom()) % DAY)) : null,
                         null));
             }
+            // (seit 2.0: Mit wem man gerade keinen Handel treibt, mit dem schließt man keinen Vertrag)
+            Component sealed = io.github.sirschrolli.kingdomsatwar.embassy.Embargoes.pressure(level.getServer(), id, realm) < 0 ? null : Component.translatable("embargo.kingdomsatwar.sealed");
             if (standing == Standing.PEACE) {
                 int price = Goodwill.price(level, realm, id, tradePrice(realm));
-                out.add(gate(Offer.TRADE, price, refusal != null ? refusal : afford(player, price), null));
+                out.add(gate(Offer.TRADE, price, refusal != null ? refusal : sealed != null ? sealed : afford(player, price), null));
             }
             if (standing == Standing.PEACE || standing == Standing.TRADE) {
                 int price = Goodwill.price(level, realm, id, alliancePrice(realm));
@@ -379,7 +402,7 @@ public final class Diplomacy {
                 Component wait = Goodwill.warm(level, realm, id) ? null : standing == Standing.PEACE ? Component.translatable("diplomacy.kingdomsatwar.note.trade_first")
                         : now - pact.since() < ALLIANCE_AFTER
                         ? Component.translatable("diplomacy.kingdomsatwar.note.alliance_wait", days(ALLIANCE_AFTER - (now - pact.since()))) : null;
-                out.add(gate(Offer.ALLIANCE, price, refusal != null ? refusal : wait != null ? wait : afford(player, price), null));
+                out.add(gate(Offer.ALLIANCE, price, refusal != null ? refusal : sealed != null ? sealed : wait != null ? wait : afford(player, price), null));
             }
             boolean owed = io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.favour(level, realm, id, false);
             if (standing == Standing.ALLIANCE || owed) {
@@ -389,6 +412,13 @@ public final class Diplomacy {
                         ? Component.translatable("diplomacy.kingdomsatwar.note.aid_wait", days(AID_EVERY - since)) : null,
                         Component.translatable("diplomacy.kingdomsatwar.note.aid", aidSize(level, realm, id))));
             }
+        }
+        if (standing != Standing.WAR) {
+            // (seit 2.0: Geschenke, und ein Mündel als Pfand für den Frieden)
+            io.github.sirschrolli.kingdomsatwar.embassy.Gifts.offers(level, player, realm, out);
+            out.add(gate(Offer.WARD, 0, refusal != null ? refusal : io.github.sirschrolli.kingdomsatwar.embassy.Wards.why(level, player, realm),
+                    Component.translatable("ward.kingdomsatwar.note", io.github.sirschrolli.kingdomsatwar.embassy.Wards.DAYS)));
+            io.github.sirschrolli.kingdomsatwar.embassy.Embargoes.offers(level, player, realm, out);
         }
         // Gefangene: wer Ehrenworte des Reichs hat oder Leute in seiner Haft
         int paroles = paroles(player, realm).size();
@@ -466,6 +496,30 @@ public final class Diplomacy {
         UUID id = player.getUUID();
         long now = level.getGameTime();
         switch (offer) {
+            case GIFT_PURSE, GIFT_WISH, GIFT_CHEST -> {
+                return io.github.sirschrolli.kingdomsatwar.embassy.Gifts.give(player.level(), player, envoy, option);
+            }
+            case EMBARGO, EMBARGO_LIFT, EMBARGO_JOIN -> {
+                return io.github.sirschrolli.kingdomsatwar.embassy.Embargoes.act(player.level(), player, envoy, offer);
+            }
+            case WARD -> {
+                String name = io.github.sirschrolli.kingdomsatwar.embassy.Wards.take(player.level(), id, realm);
+                agreed(level, player, envoy);
+                Achievements.grant(player, "kingdoms/ward");
+                return Result.ok(Component.translatable("ward.kingdomsatwar.done", name, realm.shortName()));
+            }
+            case PLEDGE -> {
+                var hostage = io.github.sirschrolli.kingdomsatwar.embassy.Pledges.candidate(player.level(), player);
+                if (hostage == null) {
+                    return Result.fail(Component.translatable("pledge.kingdomsatwar.none"));
+                }
+                state.makePeace(realm, id);
+                state.pact(realm, id).setPeaceAt(now);
+                state.save(level);
+                Component name = io.github.sirschrolli.kingdomsatwar.embassy.Pledges.send(player.level(), player, hostage, realm);
+                agreed(level, player, envoy);
+                return Result.ok(Component.translatable("pledge.kingdomsatwar.done", name, realm.shortName()));
+            }
             case PEACE, SUBMIT -> {
                 if (offer == Offer.PEACE && !Coins.pay(player, option.price())) {
                     return Result.fail(Component.translatable("diplomacy.kingdomsatwar.note.poor", Coins.format(option.price())));
@@ -479,6 +533,9 @@ public final class Diplomacy {
                 }
                 state.save(level);
                 agreed(level, player, envoy);
+                if (offer == Offer.PEACE) {
+                    Goodwill.add(level, realm, id, PEACE_JOY);
+                }
                 return Result.ok(Component.translatable(offer == Offer.SUBMIT ? "diplomacy.kingdomsatwar.done.submit" : "diplomacy.kingdomsatwar.done.peace",
                         realm.shortName()));
             }
@@ -501,6 +558,7 @@ public final class Diplomacy {
                 pact.setSince(now);
                 state.save(level);
                 agreed(level, player, envoy);
+                Goodwill.add(level, realm, id, offer == Offer.ALLIANCE ? ALLIANCE_JOY : TRADE_JOY);
                 if (offer == Offer.ALLIANCE) {
                     Achievements.grant(player, "kingdoms/alliance");
                 }
@@ -565,11 +623,11 @@ public final class Diplomacy {
 
     /** Die Antwort auf ein Angebot. */
     public record Result(boolean success, Component message) {
-        static Result ok(Component message) {
+        public static Result ok(Component message) {
             return new Result(true, message);
         }
 
-        static Result fail(Component message) {
+        public static Result fail(Component message) {
             return new Result(false, message);
         }
     }

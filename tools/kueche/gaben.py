@@ -126,7 +126,83 @@ def stange():
     return [Gruppe(sz)]
 
 
-TEILE = {"gift_chest": truhe, "gift_lid": deckel, "gift_pole": stange}
+def schmuggel():
+    """Die Kiste der Schmuggler: grobe Bretter, darauf ein Sack, ein Fässchen und Flaschen, halb unter einer dunklen Plane, alles mit Stricken verschnürt; an den Schlingen hängen die Stangen."""
+    sz = Szene()
+    rng = random.Random(8)
+    brett = stoff("#6d5138", dunkel=0.16, hell=0.85, korn=0.45, zelle=1.2, kuehl=25)
+    brett_t = stoff("#4c3726", dunkel=0.12, hell=0.74, korn=0.45, zelle=1.2, kuehl=20)
+    plane = stoff("#39473a", dunkel=0.14, hell=0.82, korn=0.3, zelle=1.5, kuehl=160)
+    sack = stoff("#a68a5c", dunkel=0.2, hell=0.94, korn=0.55, zelle=0.8, kuehl=35)
+    strick = stoff("#b9a071", dunkel=0.24, hell=0.96, korn=0.5, zelle=0.7, kuehl=40)
+    eisen = stoff("#4f545c", dunkel=0.14, hell=0.9, glanz=0.5, korn=0.3, zelle=0.9, kuehl=265)
+    glas = stoff("#2f6b46", dunkel=0.14, hell=0.95, glanz=0.9, korn=0.05, zelle=1.0, kuehl=170)
+    kork = stoff("#c79a5e", dunkel=0.24, hell=0.95, korn=0.4, zelle=0.7, kuehl=30)
+    b, t, h = 10.2, 6.4, 8.6
+    for s in (-1, 1):                                                                         # die Bretter der Längs- und der Querseiten, mit Fugen
+        for i in range(3):
+            sz(kasten((8 + rng.uniform(-0.2, 0.2), 1.7 + i * 2.85, 8 + s * t), (b, 1.28, 0.55), 0.15), brett if (i + s) % 2 else brett_t)
+            sz(kasten((8 + s * b, 1.7 + i * 2.85, 8), (0.55, 1.28, t), 0.15), brett_t if (i + s) % 2 else brett)
+        for x in (-b + 0.3, b - 0.3):
+            sz(kasten((8 + x, h / 2 + 0.2, 8 + s * (t + 0.55)), (0.85, h / 2 + 0.1, 0.45), 0.1), brett_t, wichtig=1)
+            for y in (1.7, 4.55, 7.4):
+                sz(kugel((8 + x, y, 8 + s * (t + 1.0)), 0.42), eisen, wichtig=2)
+    sz(kasten((8, 0.5, 8), (b, 0.5, t)), brett_t)
+    sz(kasten((8, 7.2, 8), (b - 0.6, 0.4, t - 0.6)), sack.mit(hell=-0.5))
+    # was oben herausschaut
+    sz(drehkoerper((1.6, 7.4, 6.6), [(0, 0), (3.0, 0.2), (3.7, 1.8), (3.3, 3.8), (1.5, 5.2), (1.0, 5.8), (1.7, 7.0), (0, 7.0)], 0.3), sack)
+    sz(ring((1.6, 13.0, 6.6), 1.15, 0.42), strick, wichtig=1.5)
+    for i, (x, z) in enumerate(((5.9, 4.6), (7.6, 5.4))):
+        m = (x, 7.4, z)
+        sz(gedreht(drehkoerper(m, [(0, 0), (1.15, 0), (1.2, 3.0), (0.55, 4.2), (0.5, 5.8), (0, 5.8)], 0.1), m, z=-9 + 14 * i, x=6), glas)
+        sz(gedreht(kugel((x, 13.4, z), 0.55), m, z=-9 + 14 * i, x=6), kork, wichtig=2)
+    sz(gedreht(walze((13.2, 10.6, 8.6), 3.3, 4.2, 0.6), (13.2, 10.6, 8.6), x=90), brett.mit(hell=0.3))
+    for z in (-2.9, 2.9):
+        sz(gedreht(ring((13.2, 10.6, 8.6 + z), 3.35, 0.42), (13.2, 10.6, 8.6 + z), x=90), eisen, wichtig=1.2)
+    # die Plane: über die hintere Hälfte geworfen, in Falten, mit einem Zipfel vorn herunter
+    def tuch(p):
+        x, y, z = p[..., 0], p[..., 1], p[..., 2]
+        falte = 0.45 * np.sin(x * 0.9) + 0.3 * np.sin(x * 2.1 + z * 0.7)
+        rund = np.sqrt(((x - 9.0) / 9.6) ** 2 + ((z - 11.0) / 5.6) ** 2 + 1e-6)
+        hoehe = 14.6 - 5.4 * np.clip(rund, 0, 1.25) ** 2.2 + falte * 0.6
+        ueber = np.maximum(np.abs(y - hoehe) - 0.42, rund * 7.0 - 8.3)
+        hinten = np.maximum(np.maximum(np.abs(z - 15.1 - falte * 0.5) - 0.42, np.abs(x - 9.0) - 10.0), np.maximum(y - 9.6, 2.6 + 1.4 * np.sin(x * 0.8) - y))
+        return np.minimum(ueber, hinten)
+    sz(tuch, plane)
+    # die Stricke und an den Längsseiten die Schlingen für die Stangen
+    for x in (3.2, 12.8):
+        sz(strang([(x, 0.0, 8 - t - 0.9), (x, h, 8 - t - 0.9), (x + 0.3, h + 1.2, 8 - t + 2.0)], 0.42), strick, wichtig=1.2)
+        for s in (-1, 1):
+            r = (x, STANGE, 8 + s * (t + 2.0))
+            sz(gedreht(ring(r, 1.35, 0.5), r, z=90), strick, wichtig=1.3)
+    return [Gruppe(sz)]
+
+
+def laterne():
+    """Die Blendlaterne der Schmuggler: dunkles Blech, hinten und an einer Seite zu, vorn hinter Streben die Flamme; oben ein Ring, an dem sie in der Faust hängt (RevellerRenderer)."""
+    sz = Szene()
+    blech = stoff("#3c4048", dunkel=0.14, hell=0.86, glanz=0.5, korn=0.35, zelle=0.9, kuehl=262)
+    kupfer = stoff("#a8683a", dunkel=0.16, hell=0.96, glanz=0.8, korn=0.2, zelle=0.9, kuehl=20)
+    glut = stoff("#ff9422", dunkel=0.62, hell=0.82, korn=0.05, zelle=1.0, kuehl=45)
+    kern = stoff("#ffe27a", dunkel=0.88, hell=0.98, korn=0.0, zelle=1.0, kuehl=70)
+    sz(kasten((8, 1.2, 8), (3.9, 0.7, 3.9), 0.2), blech)
+    sz(kasten((8, 2.1, 8), (3.3, 0.35, 3.3)), kupfer)
+    sz(kasten((8, 5.7, 8), (2.55, 3.4, 2.55)), glut)
+    sz(drehkoerper((8, 3.0, 5.35), [(0, 0), (0.9, 0.4), (1.15, 1.6), (0.6, 3.4), (0, 4.4)], 0.1), kern, wichtig=3)
+    for x in (-3.0, 3.0):
+        for z in (-3.0, 3.0):
+            sz(kasten((8 + x, 5.7, 8 + z), (0.5, 3.5, 0.5)), blech, wichtig=1)
+    for y in (4.4, 7.0):
+        sz(kasten((8, y, 8), (3.2, 0.25, 3.2)), blech)
+        sz(kasten((8, y, 5.05), (3.0, 0.25, 0.3)), blech, wichtig=1)
+    sz(kasten((8, 5.7, 10.9), (3.0, 3.5, 0.4)), blech)                                           # hinten zu
+    sz(kasten((10.9, 5.7, 8), (0.4, 3.5, 3.0)), blech)                                           # und zur Seite des Dorfs auch
+    sz(drehkoerper((8, 9.2, 8), [(0, 0), (4.5, 0), (4.3, 0.8), (2.6, 1.9), (1.7, 2.9), (1.5, 3.6), (0, 3.7)], 0.15), kupfer.mit(hell=-0.2))
+    sz(gedreht(ring((8, 14.3, 8), 1.7, 0.42), (8, 14.3, 8), x=90), blech, wichtig=1.5)
+    return [Gruppe(sz)]
+
+
+TEILE = {"gift_chest": truhe, "gift_lid": deckel, "gift_pole": stange, "smuggle_crate": schmuggel, "shade_lantern": laterne}
 
 
 def main() -> None:
