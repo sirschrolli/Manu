@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/embargo",
+  "criteria": {
+    "won": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.embargo_won.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.embargo_won.title"
+    }
+  },
+  "requirements": [
+    [
+      "won"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

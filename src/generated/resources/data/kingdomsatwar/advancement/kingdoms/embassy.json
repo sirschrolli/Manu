@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/gift",
+  "criteria": {
+    "received": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.embassy.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:gold_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.embassy.title"
+    }
+  },
+  "requirements": [
+    [
+      "received"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

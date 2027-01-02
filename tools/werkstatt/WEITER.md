@@ -1,9 +1,9 @@
-# Stand 2.1.2027, 0:36 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 31 und der Trailer (geschickt)
+# Stand 2.1.2027, 1:40 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 32 und der Trailer (geschickt)
 
-**Woran gerade gearbeitet wird:** **Geschenke, Gesandtschaften und Mündel** (Java 2.0 Vorschau 32, seine Wahl „Geschenke und Geiseln: Frieden sichern wie im Mittelalter“): Entwurf und Stand in `DIPLOMATIE_2_0.md`; Paket `embassy`, Truhe in `tools/kueche/gaben.py`, Bewegungen `truppen_alltag.gesandtschaft()`, Buch in `truppen_ball.geraet`. Spieltests `embassy_*` sind grün.
-- **Danach:** Handelssperren und zerfallende Reiche (`DIPLOMATIE_2_0.md`), Diebesgilde, Arena, Hängende Gärten (`KOENIGREICH_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
+**Woran gerade gearbeitet wird:** **Reiche zerfallen** (Java 2.0 Vorschau 33, seine Wahl „Alte Reiche gehen unter, neue entstehen“): Entwurf und Stand in `DIPLOMATIE_2_0.md`; Paket `war/fall`, Prüfungen `fall_*`, Vorführung `thron_schlacht`, `thron_einzug`, `thron_fenster` (Läufe `re1` …).
+- **Danach:** Diebesgilde, Große Arena, Hängende Gärten (`KOENIGREICH_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
 
-**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 31 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung, Schrolli, tiefes Urmeer, Hofball). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
+**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 32 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung, Schrolli, tiefes Urmeer, Hofball). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -11,6 +11,11 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 32 – Diplomatie** (2.1.2027, 1:37; Commit c84502d7, Push-Lauf 53221374623 grün; `kingdomsatwar-2.0.0-vorschau32.jar`, 284 MB; dazu „Java 2.0 Vorschau 32 Diplomatie.mp4“, 66 Sekunden). Paket `embassy`: Gesandtschaften mit
+  Prunktruhe, Geschenke beim Gesandten, Mündel, Pfand für den Frieden, Handelssperren und Schmuggler mit Laterne; alles dazu in `DIPLOMATIE_2_0.md`. Zum Ausprobieren `/kaw gesandte <reich>|muendel <reich>|sperre <reich>|schmuggler <reich>|aus`. Netzwerk-Fassung 52. Die erzeugten
+  Dateien sind übernommen. **Offen: seine Note.**
+  **Lehren:** Alles, was sich selbst über Ticks abspielt, muss `tickRateManager().runsNormally()` prüfen, sonst läuft es in Filmaufnahmen davon; Kameras an der Truhe ausrichten (`EmbassyShowcase.off`), nicht an der Welt; Prüfungen dürfen sich nicht auf die Uhrzeit verlassen;
+  `java_holen.sh` braucht jetzt nur noch rund 550 MB Platz (die Stücke gehen gleich in die Datei).
 - **Java 2.0 Vorschau 31 – Der Hofball** (2.1.2027, 0:35; Commit 4d023810, Push-Lauf 53213488251 grün; `kingdomsatwar-2.0.0-vorschau31.jar`, 284 MB; dazu „Java 2.0 Vorschau 31 Hofball.mp4“). Gäste aus allen Reichen im Thronsaal, Einzug, zwei Tänze, Mittanzen, Gespräche, Wohlwollen (`war/Goodwill`), Kelch und Streit, Festschmuck (`festival/ball/BallDecor`, Modelle `tools/kueche/festsaal.py`);
   alles dazu in `HOFBALL_2_0.md`. Netzwerk-Fassung 51. Die erzeugten Dateien sind übernommen. **Offen: seine Note.**
   **Lehren:** In einer Türöffnung findet die Suche nach dem Boden das Dach – wer geführt wird, schwebt dann; Vorführungen im Thronsaal mit `CourtShowcase.town(…, 1, …)` (Königshalle, die man heute baut) statt des schlichten ersten Entwurfs; zum Holen einer JAR müssen rund 850 MB frei sein (sonst bricht `java_holen.sh` mittendrin ab, und der Hilfszweig muss von Hand geleert werden).
