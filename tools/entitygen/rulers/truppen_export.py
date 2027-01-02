@@ -23,6 +23,7 @@ from .rig import DRIVEN, MOVED, PIVOTS, quat
 #: Leuchtspuren (Knochen, Anfang, Spitze, Phasen) und zugleich, wie weit die Waffe reicht; die letzte Zahl: leuchtet sie?
 TIPS = {
     "alltag": (("weapon_r", (0, -4, 0), (0, -15, 0), False),),
+    "dieb": (("weapon_r", (0, -3.4, 0), (0, -12.4, 0), True), ("weapon_l", (0, -3.4, 0), (0, -12.4, 0), True)),
     "sword": (("weapon_r", (0, -5, 0), (0, -21.4, 0), True),), "long": (("weapon_r", (0, -5, 0), (0, -27.6, 0), True),), "great": (("weapon_r", (0, -12, 0), (0, -36.8, 0), True),),
     "halberd": (("weapon_r", (0, -17.0, -5.4), (0, -31.6, -1.0), True),), "pike": (("weapon_r", (0, -45, 0), (0, -51.2, 0), False),),
     "axes": (("weapon_r", (0, -9.0, -4.4), (0, -15.6, -4.6), True), ("weapon_l", (0, -9.0, -4.4), (0, -15.6, -4.6), True)), "bow": (("weapon_l", (0, 0, 0), (0, -14, 0), False),),
@@ -44,6 +45,8 @@ FLAGS = {
     "banner": (Chain("weapon_r", ("flag1", "flag2", "flag3"), (6.9, 6.9, 6.2), (-70, 70), (-24, 24), 0.015, 0.16, 0.8, wind=1.6),),
     "rider": (Chain("weapon_r", ("pennon1", "pennon2"), (4.3, 5.4), (-80, 80), (-40, 40), 0.02, 0.14, 0.5, wind=1.4),),
     "court": (Chain("head", ("h_chaperon_head_band1", "h_chaperon_head_band1_2"), (4.8, 4.8), (-30, 40), (-4, 34), 0.05, 0.16, 1.1),),
+    # der Zipfel der Gugel (truppen_diebe)
+    "dieb": (Chain("head", ("h_gugel_head_zipfel", "h_gugel_head_zipfel_2", "h_gugel_head_zipfel_2_3"), (2.4, 3.4, 3.2), (-52, 60), (-34, 34), 0.03, 0.15, 1.1, wind=0.5),),
     # auf dem Hofball (truppen_ball): die langen Hängeärmel, die Schleier – und das Tablett des Mundschenks, ein Pendel auf seiner Hand, das immer gerade bleibt
     "alltag": (Chain("arm_r", ("a_bell_arm_r_haengt", "a_bell_arm_r_haengt_2"), (5.4, 4.6), (-150, 150), (-150, 150), 0.015, 0.17, 1.2, wind=0.25),
                Chain("arm_l", ("a_bell_arm_l_haengt", "a_bell_arm_l_haengt_2"), (5.4, 4.6), (-150, 150), (-150, 150), 0.015, 0.17, 1.2, wind=0.25),
@@ -69,8 +72,8 @@ def clips(kind: str) -> list:
 
 
 def roles_of(kind: str) -> list[str]:
-    if kind == "raub":
-        return list(truppen_raeuber.ROLES)
+    if kind in ("raub", "dieb"):
+        return [r for r, d in truppen_raeuber.ROLES.items() if d.get("moves", "raub") == kind]
     return list(truppen.DRIVERS) if kind == "reins" else [r for r, d in truppen.ROLES.items() if d["moves"] == kind]
 
 
@@ -78,11 +81,11 @@ def probe(kind: str):
     """Prüft mit allem, was die Rollen dieser Kampfart tragen können."""
     from .durchdringung import Probe
     m, k = truppen.build_all()
-    if kind == "raub":
+    if kind in ("raub", "dieb"):
         truppen_raeuber.hang(k, cloak=False)
     wear = {"n_neck", "face_m2"}
     for r in roles_of(kind):
-        d = (truppen_raeuber if kind == "raub" else truppen).ROLES[r]
+        d = (truppen_raeuber if kind in ("raub", "dieb") else truppen).ROLES[r]
         wear |= set(d["wear"]) | {p for row in d["pick"] for group in row for p in group.split("+") if p}
         if r == "guard":
             wear |= {p for x in truppen.GUARDS.values() for p in x}
@@ -324,8 +327,9 @@ def run(textures_dir: Path, resources: Path, only=(), draw: bool = True) -> None
     total = 0
     from . import truppen_volk
     volk = truppen_volk.build()[0] if "alltag" in kinds else None
+    diebe = truppen_raeuber.build()[0] if "dieb" in kinds else None
     for k in kinds:
-        b = moves(k, (gear[0], folk[0]) + ((volk,) if k == "alltag" else ()), all_moves[k])
+        b = moves(k, (gear[0], folk[0]) + ((volk,) if k == "alltag" else (diebe,) if k == "dieb" else ()), all_moves[k])
         total += len(b)
         (resources / "assets/kingdomsatwar/ruler" / f"troop_{k}.moves").write_bytes(b)
     if not only:

@@ -14,6 +14,7 @@ from pathlib import Path
 from ..geometry import Model
 from ..paint import noise3
 from . import paint as P
+from . import truppen_diebe
 from . import truppen_farben as F
 from .paint import tone
 from .parts import box, mirror, sbox
@@ -321,15 +322,15 @@ def umhang(k: Kit) -> None:
     mirror(lambda s, sx: (m.bone(f"{b}_s{s}", b, pivot=(4.4 * sx, -7.2, 0.2), rotation=(0, 0, -24 * sx)), sbox(m, f"{b}_s{s}", sx, -1.0, 2.2, -0.9, 1.7, -2.7, 2.9, "umhang")))
     q = k.sub(b, "spange", (0.0, -6.7, -2.8), (90, 0, 0))
     octa(m, q, -0.1, 0.5, 0.95, "trim_plate")
-    m.bone("c_cape1", "chest", pivot=(0, -6.0, 2.95), rotation=(6, 0, 0))
+    m.bone("c_cape1", "chest", pivot=(0, -6.0, 2.95), rotation=(6, 0, 0))                         # die Kette gehört keinem Stück: Auch der Umhang der Elster hängt daran
     m.bone("c_cape2", "c_cape1", pivot=(0, 6.9, 0), rotation=(1, 0, 0))
     m.bone("c_cape3", "c_cape2", pivot=(0, 6.9, 0), rotation=(1, 0, 0))
-    k.pieces["c_rag"].append("c_cape1")
-    box(m, "c_cape1", -4.5, 4.5, -0.4, 7.0, 0.0, 0.55, "umhang")
+    oben, mitte, unten = (k.on(f"c_cape{i}") for i in (1, 2, 3))
+    box(m, oben, -4.5, 4.5, -0.4, 7.0, 0.0, 0.55, "umhang")
     for i, (x0, x1, ln, z) in enumerate(((-4.6, -1.9, 6.9, 0.05), (-2.1, 0.9, 7.1, -0.05), (0.7, 2.9, 6.6, 0.07), (2.7, 4.7, 7.0, -0.03))):       # vier Bahnen, unten verschieden lang abgerissen
-        box(m, "c_cape2", x0, x1, 0.0, ln, z, z + 0.5, "umhang" if i not in (2,) else "umhang_riss")
+        box(m, mitte, x0, x1, 0.0, ln, z, z + 0.5, "umhang" if i not in (2,) else "umhang_riss")
     for x0, x1, ln, z in ((-4.5, -2.1, 3.4, 0.07), (-2.0, 0.8, 5.4, -0.03), (2.9, 4.6, 4.4, -0.01)):
-        box(m, "c_cape3", x0, x1, 0.0, ln, z, z + 0.46, "umhang_riss")
+        box(m, unten, x0, x1, 0.0, ln, z, z + 0.46, "umhang_riss")
 
 
 def gepaeck(k: Kit) -> None:
@@ -468,6 +469,7 @@ def materials() -> dict:
         "umhang": P.cloth("border", 0.42, 0.18, 2.2), "umhang_riss": F.ragged("border", 0.40, 2.2), "sack": schmutz(P.cloth("linen", 0.42, 0.22, 2.0, weave=0.10)), "rope_coil": F.rope,
         "strap_plain": lea("hide", 0.36, stitch="tb"), "iron_rost": P.plate("mail", None, 0.42, rnd=0.18, worn=0.45),
     })
+    out.update(truppen_diebe.materials())
     return out
 
 
@@ -485,6 +487,7 @@ PALETTES = {
     "pirate1": dict(field="red", charge="blue", border="grey", trim="gold", steel="dark", leather="red", hide="black", fur="black", cloth="grey", gem="emerald"),
     "pirate2": dict(field="black", charge="orange", border="moss", trim="copper", steel="dark", leather="tan", hide="brown", fur="wolf", cloth="wine", gem="topaz"),
     "corsair": dict(field="red", charge="white", border="black", trim="gold", steel="bright", leather="brown", hide="black", fur="black", cloth="night", gem="ruby"),
+    **truppen_diebe.PALETTES,
 }
 
 #: wer → feste Stücke, Auswahl (je Zeile eines, „+“ verbindet, was zusammengehört), Kampfart (Bewegungen)
@@ -500,6 +503,7 @@ ROLES = {
         ("t_stripes+a_stripes+n_arms", "t_stripes+v_vest+a_stripes+n_arms", "t_rags+v_vest+a_torn+n_arms+e_teeth", "n_chest+n_arms+v_vest+a_wraps", "t_stripes+a_stripes+n_arms"),
         ("h_rag", "h_rag", "h_rag+f_scarf", "", "h_rag"), ("f_ring", "", "f_ring"), ("", "k_knives", ""))),
     "pirate_captain": dict(wear=("t_rags", "v_coat", "a_coat", "b_wide", "s_tails", "l_cuffs", "n_hands", "h_slouch", "x_quill", "f_ring", "wp_cutlass"), pick=(("e_teeth", "e_chain"),)),
+    **truppen_diebe.ROLES,
 }
 #: die Hauptleute der gesuchten Banden: je Gesicht ein festes Aussehen, damit der Steckbrief stimmt (die ersten drei gab es schon vor 2.0)
 CAPTAINS = (
@@ -524,7 +528,7 @@ CAPTAINS = (
 )
 #: was sie am Kopf bedeckt (zu den Listen aus troops.json dazu): das Haar oben, das ganze Haar, den Bart
 COVERS_TOP = ("h_rag", "h_slouch")
-COVERS_HAIR = ("h_fur",)
+COVERS_HAIR = ("h_fur",) + truppen_diebe.COVERS_HAIR
 COVERS_FACE = ("f_scarf",)
 
 
@@ -545,6 +549,7 @@ def hang(k: Kit, cloak: bool = True) -> None:
     gepaeck(k)
     if cloak:
         umhang(k)
+    truppen_diebe.hang(k)
 
 
 def build() -> tuple[Model, Kit]:
@@ -566,7 +571,7 @@ def run(textures: Path, resources: Path) -> None:
     (target / "rogue.json").write_text(json.dumps({
         "rogue": k.pieces, "fine": k.fine, "coversTop": list(COVERS_TOP), "coversHair": list(COVERS_HAIR), "coversFace": list(COVERS_FACE), "palettes": PALETTES,
         "captains": [{**c, "wear": c["wear"].split(), "scars": c["scars"].split()} for c in CAPTAINS],
-        "roles": {r: {"wear": list(d["wear"]), "pick": [list(x) for x in d["pick"]], "moves": "raub"} for r, d in ROLES.items()}}, ensure_ascii=False, indent=1) + "\n")
+        "roles": {r: {"wear": list(d["wear"]), "pick": [list(x) for x in d["pick"]], "moves": d.get("moves", "raub")} for r, d in ROLES.items()}}, ensure_ascii=False, indent=1) + "\n")
     pair = F.coded(m, materials(), F.shadows(k, [[p] for p in k.pieces], F.HELD))
     for part, img in zip("ab", pair):
         img.save(textures / "troop" / f"rogue_{part}.png", optimize=True)

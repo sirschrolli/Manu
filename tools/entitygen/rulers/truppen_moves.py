@@ -7,7 +7,7 @@ Haken fasst, "roar" Gebrüll, "heal" der Verband sitzt, "horn" das Horn ertönt,
 """
 from __future__ import annotations
 
-from . import brute_moves, fox_moves, knight_moves, truppen_alltag
+from . import brute_moves, fox_moves, knight_moves, truppen_alltag, truppen_diebe_moves
 from .ansgar_moves import CUT
 from .common_moves import common
 from .kasimir_moves import LIFT, left_hand
@@ -1006,7 +1006,7 @@ def robber() -> list[Clip]:
 
 
 SETS = {"alltag": truppen_alltag.everyday, "raub": robber, "sword": sword, "long": longsword, "great": greatsword, "halberd": halberd, "pike": pike, "axes": axes, "bow": bow, "xbow": crossbow, "pot": firepot, "heal": healer, "drum": drum, "banner": banner, "staff": staff, "knives": knives, "scout": scout,
-        "rider": rider, "riderbow": riderbow, "reins": reins, "court": court}
+        "rider": rider, "riderbow": riderbow, "reins": reins, "court": court, "dieb": truppen_diebe_moves.thief}
 #: Kampfarten im Sattel: Der Boden liegt tiefer
 MOUNTED = ("rider", "riderbow")
 #: so tief darf die Waffe in den Boden (Einheiten)

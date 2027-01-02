@@ -24405,6 +24405,113 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.item.tuning_fork.resonate"
   },
+  "magpie.bells": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:magpie/gloeckchen1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:magpie/gloeckchen2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:magpie/gloeckchen3",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.magpie.bells"
+  },
+  "magpie.coin": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:magpie/muenze1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:magpie/muenze2",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.magpie.coin"
+  },
+  "magpie.feather": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:magpie/feder1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:magpie/feder2",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.magpie.feather"
+  },
+  "magpie.jingle": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:magpie/klirren1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:magpie/klirren2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:magpie/klirren3",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "kingdomsatwar:magpie/klirren4",
+        "attenuation_distance": 12
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.magpie.jingle"
+  },
+  "magpie.smoke": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:magpie/rauch1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "kingdomsatwar:magpie/rauch2",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.magpie.smoke"
+  },
+  "magpie.swarm": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:magpie/schwarm1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:magpie/schwarm2",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.magpie.swarm"
+  },
+  "magpie.whistle": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:magpie/pfiff1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:magpie/pfiff2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:magpie/pfiff3",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.magpie.whistle"
+  },
   "music.abyss": {
     "sounds": [
       {
