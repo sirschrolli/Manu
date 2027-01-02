@@ -1,0 +1,1207 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/architect/WonderPlans.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/architect/WonderPlans.java
+index ca240c94..372b9974 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/architect/WonderPlans.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/architect/WonderPlans.java
+@@ -19,6 +19,7 @@ import org.jspecify.annotations.Nullable;
+  */
+ public final class WonderPlans {
+     public static final String ARENA = "wunder_arena";
++    public static final String GARDENS = "wunder_gaerten";
+     /** So viele Blöcke baut der Baumeister aus einer Einheit Baustoff. */
+     public static final int PAID = 4;
+ 
+@@ -32,6 +33,7 @@ public final class WonderPlans {
+     public static @Nullable String id(BuildingType type) {
+         return switch (type) {
+             case GRAND_ARENA -> ARENA;
++            case HANGING_GARDENS -> GARDENS;
+             default -> null;
+         };
+     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/garden/BlossomVineBlock.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/garden/BlossomVineBlock.java
+new file mode 100644
+index 00000000..186282a6
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/garden/BlossomVineBlock.java
+@@ -0,0 +1,108 @@
++package io.github.sirschrolli.kingdomsatwar.block.garden;
++
++import com.mojang.serialization.MapCodec;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.item.context.BlockPlaceContext;
++import net.minecraft.world.level.BlockGetter;
++import net.minecraft.world.level.LevelReader;
++import net.minecraft.world.level.ScheduledTickAccess;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.HorizontalDirectionalBlock;
++import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.block.state.StateDefinition;
++import net.minecraft.world.level.block.state.properties.BooleanProperty;
++import net.minecraft.world.level.pathfinder.PathComputationType;
++import net.minecraft.world.phys.shapes.CollisionContext;
++import net.minecraft.world.phys.shapes.VoxelShape;
++import org.jspecify.annotations.Nullable;
++
++/**
++ * Blütenranken (seit 2.0): hängen an einer Wand oder an der Ranke über ihnen herab, so lang man will; das unterste Stück läuft aus ({@link #END}). Man kann daran hinaufklettern.
++ * {@code FACING} zeigt von der Wand weg.
++ */
++public class BlossomVineBlock extends HorizontalDirectionalBlock {
++    public static final MapCodec<BlossomVineBlock> CODEC = simpleCodec(BlossomVineBlock::new);
++    /** Hängt darunter nichts mehr? */
++    public static final BooleanProperty END = BooleanProperty.create("end");
++    private static final VoxelShape NORTH = Block.box(0.0, 0.0, 12.0, 16.0, 16.0, 16.0);
++    private static final VoxelShape SOUTH = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 4.0);
++    private static final VoxelShape WEST = Block.box(12.0, 0.0, 0.0, 16.0, 16.0, 16.0);
++    private static final VoxelShape EAST = Block.box(0.0, 0.0, 0.0, 4.0, 16.0, 16.0);
++
++    public BlossomVineBlock(Properties properties) {
++        super(properties);
++        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(END, true));
++    }
++
++    @Override
++    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
++        return CODEC;
++    }
++
++    @Override
++    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
++        builder.add(FACING, END);
++    }
++
++    @Override
++    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
++        return switch (state.getValue(FACING)) {
++            case SOUTH -> SOUTH;
++            case WEST -> WEST;
++            case EAST -> EAST;
++            default -> NORTH;
++        };
++    }
++
++    private boolean goesOn(BlockState state, BlockState other) {
++        return other.is(this) && other.getValue(FACING) == state.getValue(FACING);
++    }
++
++    @Override
++    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
++        Direction facing = state.getValue(FACING);
++        BlockPos wall = pos.relative(facing.getOpposite());
++        return level.getBlockState(wall).isFaceSturdy(level, wall, facing) || this.goesOn(state, level.getBlockState(pos.above()));
++    }
++
++    @Override
++    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
++        LevelReader level = context.getLevel();
++        BlockPos pos = context.getClickedPos();
++        // an eine Ranke darüber schließt man einfach an
++        BlockState above = level.getBlockState(pos.above());
++        if (above.is(this)) {
++            return this.ended(above.setValue(END, true), level, pos);
++        }
++        for (Direction look : context.getNearestLookingDirections()) {
++            if (look.getAxis().isHorizontal()) {
++                BlockState state = this.defaultBlockState().setValue(FACING, look.getOpposite());
++                if (state.canSurvive(level, pos)) {
++                    return this.ended(state, level, pos);
++                }
++            }
++        }
++        return null;
++    }
++
++    private BlockState ended(BlockState state, LevelReader level, BlockPos pos) {
++        return state.setValue(END, !this.goesOn(state, level.getBlockState(pos.below())));
++    }
++
++    @Override
++    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighbor,
++            RandomSource random) {
++        if (!state.canSurvive(level, pos)) {
++            return Blocks.AIR.defaultBlockState();
++        }
++        return direction == Direction.DOWN ? this.ended(state, level, pos) : super.updateShape(state, level, ticks, pos, direction, neighborPos, neighbor, random);
++    }
++
++    @Override
++    protected boolean isPathfindable(BlockState state, PathComputationType type) {
++        return true;
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 1c8be1e2..90d61531 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -198,6 +198,7 @@ final class Showcase {
+                 case "arena_film1" -> GamesShowcase.duels(steps, 0, 5);
+                 case "arena_film2" -> GamesShowcase.duels(steps, 5, 9);
+                 case "arena_gesichter" -> GamesShowcase.faces(steps);
++                case "gaerten_bau" -> TerraceShowcase.building(steps);     // seit 2.0: die Hängenden Gärten
+                 case "arena_nacht" -> GamesShowcase.night(steps);
+                 case "elster_duell" -> MagpieShowcase.duel(steps);
+                 case "elster_bund" -> MagpieShowcase.pact(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
+new file mode 100644
+index 00000000..82c19c78
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
+@@ -0,0 +1,61 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import static io.github.sirschrolli.kingdomsatwar.client.dev.HonourShowcase.OX;
++import static io.github.sirschrolli.kingdomsatwar.client.dev.HonourShowcase.OZ;
++import static io.github.sirschrolli.kingdomsatwar.client.dev.HonourShowcase.mix;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.architect.WonderPlans;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import java.util.Deque;
++import java.util.function.DoubleFunction;
++import net.minecraft.core.BlockPos;
++import net.minecraft.world.entity.item.ItemEntity;
++import net.minecraft.world.level.block.Rotation;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++
++/** Die Hängenden Gärten, das zweite Wunder der Siedlung (seit 2.0). */
++final class TerraceShowcase {
++    private TerraceShowcase() {}
++
++    private static void film(Deque<Step> steps, int[] y, String name, int ticks, DoubleFunction<Vec3[]> path) {
++        HonourShowcase.film(steps, y, name, ticks, f -> { }, path);
++    }
++
++    /** Die Wiese und darauf die Gärten, mit der Treppe nach −z. */
++    static void gardens(Deque<Step> steps, int[] y, int time) {
++        HonourShowcase.land(steps, y, time, false);
++        steps.add(Step.server(level -> {
++            long start = System.nanoTime();
++            // (die Mitte der Grundfläche liegt nicht in der Mitte der Zeichnung: So steht die Mitte der Zeichnung auf OX/OZ)
++            BlockPos middle = WonderPlans.local(WonderPlans.GARDENS, 0, 0, 0);
++            WonderPlans.blueprint(WonderPlans.GARDENS).placeAll(level, new BlockPos(OX - middle.getX(), y[0], OZ - middle.getZ()), Rotation.NONE);
++            level.getEntitiesOfClass(ItemEntity.class, new AABB(new BlockPos(OX, y[0], OZ)).inflate(60.0)).forEach(ItemEntity::discard);
++            KingdomsAtWar.LOGGER.info("[Showcase] Gärten gebaut in {} ms, Mitte {} {} {}", (System.nanoTime() - start) / 1_000_000L, OX, y[0], OZ);
++        }));
++        steps.add(Step.waitTicks(80));
++        steps.add(Step.waitForChunks(1600));
++        steps.add(Step.server(level -> level.getEntitiesOfClass(ItemEntity.class, new AABB(new BlockPos(OX, y[0], OZ)).inflate(60.0)).forEach(ItemEntity::discard)));
++    }
++
++    /** Der Bau von allen Seiten. */
++    static void building(Deque<Step> steps) {
++        int[] y = new int[1];
++        gardens(steps, y, 8_400);
++        film(steps, y, "film_aussen", 180, t -> {
++            double a = -1.1 + 1.2 * t;
++            return new Vec3[] {new Vec3(Math.sin(a) * 54.0, 17.0 + 10.0 * t, -Math.cos(a) * 54.0), new Vec3(0.0, 11.0, 0.0)};
++        });
++        double[][] shots = {{-4, 7, -52, 0, 13, 0}, {-36, 24, -42, -1, 10, -2}, {-14, 2.2, -33, -2, 10, -6}, {-19, 6.9, -18.4, 2, 9, -12}, {13, 11.9, -11, -8, 13, 4}, {34, 20, 40, 0, 10, 0},
++                {-9, 27, -13, 0, 22, 8}, {11.6, 1.7, -11.5, -3, 1.3, -4}, {5, 22, -2.5, 1, 22.5, 9}, {-28, 4, -6, -20, 5, 6}};
++        for (int i = 0; i < shots.length; i++) {
++            double[] s = shots[i];
++            steps.add(HonourShowcase.look(y, s[0], s[1], s[2], s[3], s[4], s[5]));
++            steps.add(Step.waitTicks(10));
++            steps.add(Step.screenshot("g" + (i + 1)));
++        }
++        film(steps, y, "film_treppe", 150, t -> new Vec3[] {mix(0.0, 1.8, -36.0, 0.0, 22.5, -2.5, t), mix(0.0, 8.0, -12.0, 0.0, 23.5, 9.0, t)});
++        film(steps, y, "film_wasser", 100, t -> new Vec3[] {mix(-15.0, 2.2, -30.0, -11.0, 3.0, -31.0, t), new Vec3(-6.5, 5.5, -19.0)});
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenLang.java
+index 343d8003..7c907fa8 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenLang.java
+@@ -13,6 +13,16 @@ final class GardenLang {
+         text.add("block.kingdomsatwar.lion_statue", "Lion Statue", "Löwenstatue");
+         text.add("lore.kingdomsatwar.statue.1", "Carved from white calcite – finest on a pedestal",
+                 "Aus weißem Kalzit gehauen – am schönsten auf einem Sockel");
++        // die Hängenden Gärten (seit 2.0, Vorschau 36)
++        text.add("building.kingdomsatwar.hanging_gardens", "Hanging Gardens", "Hängende Gärten");
++        text.add("building.kingdomsatwar.hanging_gardens.description", "Four terraces full of flowers and water, and twenty beds for rare blooms. One per settlement",
++                "Vier Terrassen voller Blumen und Wasser, zwanzig Beete für seltene Blüten. Einer je Siedlung");
++        text.add("building.kingdomsatwar.hanging_gardens.design.0", "Terraces below a blue dome", "Terrassen unter blauer Kuppel");
++        text.add("block.kingdomsatwar.purple_blossom_vine", "Purple Blossom Vine", "Violette Blütenranke");
++        text.add("block.kingdomsatwar.pink_blossom_vine", "Pink Blossom Vine", "Rosa Blütenranke");
++        text.add("block.kingdomsatwar.white_blossom_vine", "White Blossom Vine", "Weiße Blütenranke");
++        text.add("block.kingdomsatwar.yellow_blossom_vine", "Yellow Blossom Vine", "Gelbe Blütenranke");
++        text.add("lore.kingdomsatwar.blossom_vine.1", "Hangs down a wall as far as you like, and you can climb it", "Hängt an einer Wand herab, so weit du willst, und du kannst daran klettern");
+         text.add("block.kingdomsatwar.rose_arch", "Rose Arch", "Rosenbogen");
+         text.add("lore.kingdomsatwar.rose_arch.1", "Three blocks high – you walk through between the posts",
+                 "Drei Blöcke hoch – man geht zwischen den Pfosten hindurch");
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenModels.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenModels.java
+index 437d25f9..5cabe39f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenModels.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenModels.java
+@@ -455,6 +455,24 @@ final class GardenModels {
+         tall(blocks, Gardens.TOPIARY_CONE.get(), topiaryCone(), green, greenEmpty);
+         tall(blocks, Gardens.TOPIARY_TIERS.get(), topiaryTiers(), green, greenEmpty);
+ 
++        // die Blütenranken (seit 2.0): je vier Fassungen, gewürfelt nach dem Ort; die Modelle rechnet tools/ranken.py
++        for (var holder : Gardens.BLOSSOM_VINES) {
++            Block vine = holder.get();
++            String name = holder.getId().getPath();
++            PropertyDispatch.C1<MultiVariant, Boolean> ends = PropertyDispatch.initial(io.github.sirschrolli.kingdomsatwar.block.garden.BlossomVineBlock.END);
++            for (boolean end : new boolean[] {false, true}) {
++                net.minecraft.client.renderer.block.dispatch.Variant[] some = new net.minecraft.client.renderer.block.dispatch.Variant[4];
++                for (int i = 0; i < some.length; i++) {
++                    some[i] = BlockModelGenerators.plainModel(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/garden/" + name + "_" + (end ? "end_" : "") + "abcd".charAt(i)));
++                }
++                ends.select(end, BlockModelGenerators.variants(some));
++            }
++            blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(vine).with(ends).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
++            String color = name.substring(0, name.indexOf('_'));
++            blocks.registerSimpleItemModel(vine, net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM.create(net.minecraft.client.data.models.model.ModelLocationUtils.getModelLocation(vine.asItem()),
++                    TextureMapping.layer0(new Material(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/garden/blossom_vine_" + color + "_end1"))), blocks.modelOutput));
++        }
++
+         Block arch = Gardens.ROSE_ARCH.get();
+         TextureMapping archTextures = new TextureMapping().put(WOOD, vanilla("stripped_dark_oak_log")).put(LEAVES, vanilla("flowering_azalea_leaves"))
+                 .put(ROSES, vanilla("rose_bush_top")).put(BLOSSOM, vanilla("red_wool")).put(TextureSlot.PARTICLE, vanilla("flowering_azalea_leaves"));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java
+index e610b118..c7fb2641 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockLootProvider.java
+@@ -477,6 +477,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
+         // Gärten und Statuen (3.2.1): hohe Stücke nur aus der unteren Hälfte, der Rosenbogen nur aus seinem Fuß
+         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.STATUE_PEDESTAL.get());
+         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL.get());
++        io.github.sirschrolli.kingdomsatwar.registry.Gardens.BLOSSOM_VINES.forEach(vine -> dropSelf(vine.get()));
+         for (DeferredBlock<? extends Block> tall : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.Gardens.KNIGHT_STATUE,
+                 io.github.sirschrolli.kingdomsatwar.registry.Gardens.KING_STATUE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.DRAGON_STATUE,
+                 io.github.sirschrolli.kingdomsatwar.registry.Gardens.LION_STATUE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE,
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockTagsProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockTagsProvider.java
+index 9b418877..1a26019f 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockTagsProvider.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModBlockTagsProvider.java
+@@ -543,6 +543,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
+         add(BlockTags.MINEABLE_WITH_HOE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL,
+                 io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_TIERS);
+         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.ROSE_ARCH);
++        // die Blütenranken der Hängenden Gärten (2.0): daran klettert man
++        for (var vine : io.github.sirschrolli.kingdomsatwar.registry.Gardens.BLOSSOM_VINES) {
++            add(BlockTags.CLIMBABLE, vine);
++            add(BlockTags.MINEABLE_WITH_HOE, vine);
++        }
+         // die Brauerei (2.2)
+         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE,
+                 io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModRecipeProvider.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModRecipeProvider.java
+index 67b92738..8579c0ab 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModRecipeProvider.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModRecipeProvider.java
+@@ -2324,6 +2324,12 @@ public class ModRecipeProvider extends RecipeProvider {
+                 .define('F', Items.DARK_OAK_FENCE)
+                 .unlockedBy("has_rose_bush", has(Items.ROSE_BUSH))
+                 .save(output, key("rose_arch"));
++        // die Blütenranken (2.0): gewöhnliche Ranken und die Farbe der Blüten
++        net.minecraft.world.item.Item[] dyes = {Items.PURPLE_DYE, Items.PINK_DYE, Items.WHITE_DYE, Items.YELLOW_DYE};
++        for (int i = 0; i < dyes.length; i++) {
++            var vine = io.github.sirschrolli.kingdomsatwar.registry.Gardens.BLOSSOM_VINES.get(i);
++            shapeless(RecipeCategory.DECORATIONS, vine.get(), 4).requires(Items.VINE, 4).requires(dyes[i]).unlockedBy("has_vine", has(Items.VINE)).save(output, key(vine.getId().getPath()));
++        }
+         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL.get())
+                 .pattern(" L ")
+                 .pattern("LLL")
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java
+index 361ca84f..a98eb0b6 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/Blueprints.java
+@@ -67,7 +67,7 @@ final class Blueprints {
+             case JAIL -> List.of(JailDesigns::jail, CivicDesigns::jailYard, CivicDesigns::jailYardBrown);
+             case INN -> List.of(InnDesigns::inn, CivicDesigns::galleryInn, CivicDesigns::galleryInnRed);
+             case GLASSWORKS -> List.of(WorkDesigns::glassworks, CivicDesigns::kilnHouse, CivicDesigns::kilnHouseSlate);
+-            case CUSTOM, GRAND_ARENA -> List.of(b -> {}); // eigene Pläne kommen aus dem Verzeichnis der Baupläne, die Wunder aus ihrer Zeichnung
++            case CUSTOM, GRAND_ARENA, HANGING_GARDENS -> List.of(b -> {}); // eigene Pläne kommen aus dem Verzeichnis der Baupläne, die Wunder aus ihrer Zeichnung
+         };
+         Blueprint[] plans = new Blueprint[designs.size()];
+         for (int i = 0; i < plans.length; i++) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/BuildingType.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/BuildingType.java
+index cae50775..95ee8554 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/BuildingType.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/town/BuildingType.java
+@@ -65,6 +65,8 @@ public enum BuildingType implements StringRepresentable {
+     MEMORIAL(TownTier.VILLAGE, 108, 0, 0),
+     /** Die Große Arena (seit 2.0), ein Wunder: Kämpfe und Turniere vor Zuschauern (siehe {@link io.github.sirschrolli.kingdomsatwar.games.Games}). */
+     GRAND_ARENA(TownTier.CITY, 972, 0, 0),
++    /** Die Hängenden Gärten (seit 2.0), das zweite Wunder: vier Terrassen voller Blumen und Wasser (siehe {@link io.github.sirschrolli.kingdomsatwar.garden.GardenSite}). */
++    HANGING_GARDENS(TownTier.CITY, 810, 0, 0),
+     /** Ein eigener Bauplan (Dragon Architect): Preis, Betten und Baustoffe stehen im Plan selbst ({@link io.github.sirschrolli.kingdomsatwar.architect.PlanInfo}). */
+     CUSTOM(TownTier.CAMP, 0, 0, 0);
+ 
+@@ -146,6 +148,7 @@ public enum BuildingType implements StringRepresentable {
+             case GLASSWORKS -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW_ITEM.get();
+             case MEMORIAL -> io.github.sirschrolli.kingdomsatwar.registry.Honour.GUARDIAN_STATUE.get().asItem();
+             case GRAND_ARENA -> io.github.sirschrolli.kingdomsatwar.registry.ArenaGames.LAUREL.get();
++            case HANGING_GARDENS -> io.github.sirschrolli.kingdomsatwar.registry.Gardens.PINK_BLOSSOM_VINE.get().asItem();
+             case CUSTOM -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SURVEYORS_ROD.get();
+         };
+     }
+@@ -157,7 +160,7 @@ public enum BuildingType implements StringRepresentable {
+     public int page() {
+         return switch (this) {
+             case CASTLE, HERB_GARDEN, ROSE_GARDEN, HEDGE_GARDEN, MEMORIAL -> 1;
+-            case GRAND_ARENA -> 2;
++            case GRAND_ARENA, HANGING_GARDENS -> 2;
+             default -> 0;
+         };
+     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Gardens.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Gardens.java
+index e3f9f79d..3beae3f5 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Gardens.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Gardens.java
+@@ -1,5 +1,6 @@
+ package io.github.sirschrolli.kingdomsatwar.registry;
+ 
++import io.github.sirschrolli.kingdomsatwar.block.garden.BlossomVineBlock;
+ import io.github.sirschrolli.kingdomsatwar.block.garden.GardenDecorBlock;
+ import io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock;
+ import io.github.sirschrolli.kingdomsatwar.block.garden.TallDecorBlock;
+@@ -65,6 +66,21 @@ public final class Gardens {
+     /** Die Formschnitte in fester Reihenfolge. */
+     public static final List<DeferredBlock<? extends Block>> TOPIARIES = List.of(TOPIARY_BALL, TOPIARY_CONE, TOPIARY_TIERS);
+ 
++    // ---------------------------------------------------------------- Blütenranken (seit 2.0, die Hängenden Gärten)
++
++    public static final DeferredBlock<BlossomVineBlock> PURPLE_BLOSSOM_VINE = vine("purple", MapColor.COLOR_PURPLE);
++    public static final DeferredBlock<BlossomVineBlock> PINK_BLOSSOM_VINE = vine("pink", MapColor.COLOR_PINK);
++    public static final DeferredBlock<BlossomVineBlock> WHITE_BLOSSOM_VINE = vine("white", MapColor.WOOL);
++    public static final DeferredBlock<BlossomVineBlock> YELLOW_BLOSSOM_VINE = vine("yellow", MapColor.COLOR_YELLOW);
++    /** Die Ranken in fester Reihenfolge; der Farbname steht vorn in der Kennung. */
++    public static final List<DeferredBlock<BlossomVineBlock>> BLOSSOM_VINES = List.of(PURPLE_BLOSSOM_VINE, PINK_BLOSSOM_VINE, WHITE_BLOSSOM_VINE, YELLOW_BLOSSOM_VINE);
++
++    private static DeferredBlock<BlossomVineBlock> vine(String color, MapColor map) {
++        return ModBlocks.blockWithItem(color + "_blossom_vine", BlossomVineBlock::new,
++                p -> p.mapColor(map).strength(0.2f).sound(SoundType.VINE).noCollision().noOcclusion().ignitedByLava().pushReaction(PushReaction.POPPED),
++                ip -> ip.component(DataComponents.LORE, ModItems.lore("blossom_vine", 1)), ModBlocks.BUILDING_TAB);
++    }
++
+     private static DeferredBlock<TallDecorBlock> statue(String name, VoxelShape lower, VoxelShape upper) {
+         return ModBlocks.blockWithItem(name, p -> new TallDecorBlock(lower, upper, p),
+                 p -> p.mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5f, 6.0f)
+diff --git a/src/main/resources/assets/kingdomsatwar/creator/wunder_gaerten.stage b/src/main/resources/assets/kingdomsatwar/creator/wunder_gaerten.stage
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f8c9a40a63d9710c0c3d0586abaa50e415b3f6e
+GIT binary patch
+literal 6272
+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
+OXMPix$$`{iV)#D-l9o3B
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/blossom_vine.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/blossom_vine.json
+new file mode 100644
+index 00000000..891963a1
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/blossom_vine.json
+@@ -0,0 +1,72 @@
++{
++ "ambientocclusion": false,
++ "textures": {
++  "particle": "#front"
++ },
++ "elements": [
++  {
++   "from": [
++    0,
++    0,
++    15.3
++   ],
++   "to": [
++    16,
++    16,
++    15.3
++   ],
++   "faces": {
++    "north": {
++     "uv": [
++      0,
++      0,
++      16,
++      16
++     ],
++     "texture": "#back"
++    },
++    "south": {
++     "uv": [
++      16,
++      0,
++      0,
++      16
++     ],
++     "texture": "#back"
++    }
++   }
++  },
++  {
++   "from": [
++    0,
++    0,
++    13.5
++   ],
++   "to": [
++    16,
++    16,
++    13.5
++   ],
++   "faces": {
++    "north": {
++     "uv": [
++      0,
++      0,
++      16,
++      16
++     ],
++     "texture": "#front"
++    },
++    "south": {
++     "uv": [
++      16,
++      0,
++      0,
++      16
++     ],
++     "texture": "#front"
++    }
++   }
++  }
++ ]
++}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/blossom_vine_mirrored.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/blossom_vine_mirrored.json
+new file mode 100644
+index 00000000..eccef661
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/blossom_vine_mirrored.json
+@@ -0,0 +1,72 @@
++{
++ "ambientocclusion": false,
++ "textures": {
++  "particle": "#front"
++ },
++ "elements": [
++  {
++   "from": [
++    0,
++    0,
++    15.3
++   ],
++   "to": [
++    16,
++    16,
++    15.3
++   ],
++   "faces": {
++    "north": {
++     "uv": [
++      16,
++      0,
++      0,
++      16
++     ],
++     "texture": "#back"
++    },
++    "south": {
++     "uv": [
++      0,
++      0,
++      16,
++      16
++     ],
++     "texture": "#back"
++    }
++   }
++  },
++  {
++   "from": [
++    0,
++    0,
++    13.5
++   ],
++   "to": [
++    16,
++    16,
++    13.5
++   ],
++   "faces": {
++    "north": {
++     "uv": [
++      16,
++      0,
++      0,
++      16
++     ],
++     "texture": "#front"
++    },
++    "south": {
++     "uv": [
++      0,
++      0,
++      16,
++      16
++     ],
++     "texture": "#front"
++    }
++   }
++  }
++ ]
++}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_a.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_a.json
+new file mode 100644
+index 00000000..4c52381e
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_a.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_pink_1", "back": "kingdomsatwar:block/garden/blossom_vine_pink_2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_b.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_b.json
+new file mode 100644
+index 00000000..6380f048
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_b.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_pink_2", "back": "kingdomsatwar:block/garden/blossom_vine_pink_1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_c.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_c.json
+new file mode 100644
+index 00000000..5cf46711
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_c.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_pink_1", "back": "kingdomsatwar:block/garden/blossom_vine_pink_2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_d.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_d.json
+new file mode 100644
+index 00000000..8bc12254
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_d.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_pink_2", "back": "kingdomsatwar:block/garden/blossom_vine_pink_1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_a.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_a.json
+new file mode 100644
+index 00000000..0ccc72a3
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_a.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_pink_end1", "back": "kingdomsatwar:block/garden/blossom_vine_pink_end2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_b.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_b.json
+new file mode 100644
+index 00000000..94e9477f
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_b.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_pink_end2", "back": "kingdomsatwar:block/garden/blossom_vine_pink_end1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_c.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_c.json
+new file mode 100644
+index 00000000..08bac890
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_c.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_pink_end1", "back": "kingdomsatwar:block/garden/blossom_vine_pink_end2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_d.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_d.json
+new file mode 100644
+index 00000000..12fd082a
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/pink_blossom_vine_end_d.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_pink_end2", "back": "kingdomsatwar:block/garden/blossom_vine_pink_end1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_a.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_a.json
+new file mode 100644
+index 00000000..336549f2
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_a.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_purple_1", "back": "kingdomsatwar:block/garden/blossom_vine_purple_2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_b.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_b.json
+new file mode 100644
+index 00000000..6947d40b
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_b.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_purple_2", "back": "kingdomsatwar:block/garden/blossom_vine_purple_1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_c.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_c.json
+new file mode 100644
+index 00000000..74cc0282
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_c.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_purple_1", "back": "kingdomsatwar:block/garden/blossom_vine_purple_2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_d.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_d.json
+new file mode 100644
+index 00000000..da76b0d2
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_d.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_purple_2", "back": "kingdomsatwar:block/garden/blossom_vine_purple_1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_a.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_a.json
+new file mode 100644
+index 00000000..ac8bb599
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_a.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_purple_end1", "back": "kingdomsatwar:block/garden/blossom_vine_purple_end2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_b.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_b.json
+new file mode 100644
+index 00000000..bd77f50f
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_b.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_purple_end2", "back": "kingdomsatwar:block/garden/blossom_vine_purple_end1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_c.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_c.json
+new file mode 100644
+index 00000000..ec570a51
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_c.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_purple_end1", "back": "kingdomsatwar:block/garden/blossom_vine_purple_end2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_d.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_d.json
+new file mode 100644
+index 00000000..38796ba8
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/purple_blossom_vine_end_d.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_purple_end2", "back": "kingdomsatwar:block/garden/blossom_vine_purple_end1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_a.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_a.json
+new file mode 100644
+index 00000000..22b9b68f
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_a.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_white_1", "back": "kingdomsatwar:block/garden/blossom_vine_white_2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_b.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_b.json
+new file mode 100644
+index 00000000..f1a7a64c
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_b.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_white_2", "back": "kingdomsatwar:block/garden/blossom_vine_white_1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_c.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_c.json
+new file mode 100644
+index 00000000..06f5e98b
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_c.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_white_1", "back": "kingdomsatwar:block/garden/blossom_vine_white_2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_d.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_d.json
+new file mode 100644
+index 00000000..6ba4dab9
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_d.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_white_2", "back": "kingdomsatwar:block/garden/blossom_vine_white_1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_a.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_a.json
+new file mode 100644
+index 00000000..e4b7b3b4
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_a.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_white_end1", "back": "kingdomsatwar:block/garden/blossom_vine_white_end2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_b.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_b.json
+new file mode 100644
+index 00000000..783f31bc
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_b.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_white_end2", "back": "kingdomsatwar:block/garden/blossom_vine_white_end1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_c.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_c.json
+new file mode 100644
+index 00000000..62826431
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_c.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_white_end1", "back": "kingdomsatwar:block/garden/blossom_vine_white_end2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_d.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_d.json
+new file mode 100644
+index 00000000..4ba563f7
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/white_blossom_vine_end_d.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_white_end2", "back": "kingdomsatwar:block/garden/blossom_vine_white_end1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_a.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_a.json
+new file mode 100644
+index 00000000..fec83e6d
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_a.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_yellow_1", "back": "kingdomsatwar:block/garden/blossom_vine_yellow_2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_b.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_b.json
+new file mode 100644
+index 00000000..c27e0d3c
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_b.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_yellow_2", "back": "kingdomsatwar:block/garden/blossom_vine_yellow_1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_c.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_c.json
+new file mode 100644
+index 00000000..b0464a62
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_c.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_yellow_1", "back": "kingdomsatwar:block/garden/blossom_vine_yellow_2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_d.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_d.json
+new file mode 100644
+index 00000000..20fc1d30
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_d.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_yellow_2", "back": "kingdomsatwar:block/garden/blossom_vine_yellow_1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_a.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_a.json
+new file mode 100644
+index 00000000..a9ffc531
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_a.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_yellow_end1", "back": "kingdomsatwar:block/garden/blossom_vine_yellow_end2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_b.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_b.json
+new file mode 100644
+index 00000000..f3f985f3
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_b.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_yellow_end2", "back": "kingdomsatwar:block/garden/blossom_vine_yellow_end1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_c.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_c.json
+new file mode 100644
+index 00000000..e3eb6748
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_c.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_yellow_end1", "back": "kingdomsatwar:block/garden/blossom_vine_yellow_end2"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_d.json b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_d.json
+new file mode 100644
+index 00000000..200efdf3
+--- /dev/null
++++ b/src/main/resources/assets/kingdomsatwar/models/block/garden/yellow_blossom_vine_end_d.json
+@@ -0,0 +1 @@
++{"parent": "kingdomsatwar:block/garden/blossom_vine_mirrored", "textures": {"front": "kingdomsatwar:block/garden/blossom_vine_yellow_end2", "back": "kingdomsatwar:block/garden/blossom_vine_yellow_end1"}}
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_pink_1.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_pink_1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c484e7e80527ffaa69bc8a7adf3f39c94eda137f
+GIT binary patch
+literal 560
+zcmV-00?+-4P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005^Nkl<ZcwSvo
+zK`4V^7=Hgh2X@eMke0O8-;^BIlEhknJIX=Q4q6V<k|g0E$w7{img2ONq(3L*;IOoo
+zMp_P1)>=!8KL;&`ar^YVyr1#Z+S~WP&-Xs>^S+-kve>JNw{KL;J{v?t{qcZm@AM#~
+z*J_<^oHCyWqdtWk<Tsu-;iI>sneYMe>Et<+Us4xjyXzbaB&X(n(oAYlRV(jg{>k{k
+zN3O(Cu&<4_PR96R6cJSt1FQhB?I106?J&7kDD&CM?I`8#2U2%WO3n`x=Txe=`Z5#!
+z#1kPt=$;>7a=BFD-xQ^FvcR+a?GNMwMlQOhBH2v?J!Ot7Y-W8oqe4!CrCzUIvZ{iU
+zVZu-<sapihfaT`^Wa$~nv2i~ugDM~#k7<=H5sPEwH9;x>GT<EC(E#<(Ui643F<}jB
+zPtek1Dz6owxQRmmy8vKBfJ_2F5pOuaEr}xW%9I5X1^7pwLKKA{gd-j7k!LQ(%f%+b
+zF!ThuK+?OzYA&q}t_q@E`duhpFzQoi#{?O2WpthXR+j2ZPa7}^WT;wjzfBaN0AMyQ
+z4*V$OT#~mS6T+^{77w&+ycZNOLS4q6RTdvWkiCawJSdRlF^LN7j){eVd@PepK@^CA
+y0$h5web0G__vfz+{Zt#POGS)SOcV0|=l%srCo&Wnz(1k@0000<MNUMnLSTZzf&3l-
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_pink_2.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_pink_2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..600cae86c8b46d33b9c11535cb9fbc94d2f9497a
+GIT binary patch
+literal 582
+zcmV-M0=fN(P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0006FNkl<ZcwTK&
+zJxE(o6#nwaP{lzyl!tT(A*4$Yks?xp1m{j74yAO+P>M(f+p#!^qZD~Kh)AYR!9lDz
+zh7cYirG!wrG&~-U5F|L1;Go@J`95<l20ZY%Hz)U=^ZlHg0f2?IeEOpvXSm-zT}jt_
+z8<;2+a2G}xwqvHTJy+Ap=qEQg`}$kwvo1S|!`(}K3iig*<!B3tfIq>d@^@Z@VI@xE
+zD1rCz<j3H3T72~sFRF`U-9LO@1oOHaMp~!m^C-1;GD0w4^7*CQcYprHwEx6GXEd8#
+ztt{MG`-XPC;reFT)p*tO0VaZR?u5^R7N$wQkONwy?CpLdy{a6kP}=EfA1-~-#|CdU
+zU+O;!TwI!QXBi$Za6>`3Cr9$LpyH%uNS9Z0Ld9Zi>_j9a6NoT>4HAh|E*B+WA?G_S
+zC@N#F{tljbeG)b?xv?y78MA&)D{VC)S*#rnl#7yq3TJtVocH_&a4)v#Fvy+ozrR1f
+zN7n=1PQ{3kpj6#aGf~i>j6`BV(y5>(?u1MGIGK-y3e-@MRrH%;v0%4#m9ZSXXHXkM
+zX9zvM19lUV5yxg>Tfd(@pHz-wk%C>OxMpp3IQS=POejue`FP9mzwUS3{~8_uMa;<h
+z>;5e~LTwx;?uAihn|o5=E9EQ@#Y4S#na%YUc+j3F5%7YALA7zFsI>5)dLbA712)k$
+U2GG&e2LJ#707*qoM6N<$f)`Z>$p8QV
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_pink_end1.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_pink_end1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..9967434163678f4b59b505867272b3ad3a48e7b9
+GIT binary patch
+literal 505
+zcmV<V0S5kwP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005NNkl<ZcwVJa
+zF-SsD6un;@N+QG|BqBt_sX;^{LPY)?5fOiqhKPueh;oXiXp9JHXb7ihkcg;gXb_Q4
+zLxe~)iF`gHCJiAC+V<jHd7r0{O9%dc@7;Iqz31NhG$Nu|BPfhi1Y4@vEjr(R*04Xm
+zTNXG24f~r{;Iq-8m%POsH-7Eb4;715nhK0Nq=nrX0UH2&_4SLYrKW~t4vC0d_=RIW
+zww28m6|QY|MizWBsN_scc{rg2D*zEt%Xm0>XNg8CA~K6NoEd>(^ZG}e089!eCI#e4
+zE6y@wG8uMy6AJhV!BoBrhmFjfT9zXh$X`~tvC?@nJKx^}DM!6P!%#a)i^lyN2n|IE
+z2&BS&JGM`UcCK$s`bvN^s$`52<!sf{w3j`lu2~c9vPFIM0G+b}OT^{X(j(hYw`}13
+zYR~qOeIl!7lY6J7(_7XOcs!y~7hSW)&MIKX8Fz4$2!;YZ1&|Dh7@brw8V@mVFd(u5
+zaApM<UpVFya_&;TL^)q@98^bdG)VE>y2dY2b@rrn=RE*XL+4dy2I8e7O$Htc)ZSdX
+v5N6_ldw~6*11tCoT4Y*7W@H@3`xkxz2kh>0k|Tq600000NkvXXu0mjf#+uOT
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_pink_end2.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_pink_end2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e890e6fe6a894583b91f29325f6487faae0a29a
+GIT binary patch
+literal 457
+zcmV;)0XF`LP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004yNkl<ZcwW^~
+zF-XHe6#Z8^SO+N%Qc96fLR}oBh=_zxoJB;WlT#59hYs3NoE$}@iw@GMgOnm7P7Xy%
+z5OF9$#G!-|q}1S49BjA9`}K|rQD+|{m;dkn`|te=5fRO0lm61qw2$wU8Rr!^yju0Q
+ziVOVUjLgYzAcWUMVw3~90WuUhuE%*@i&59>Ga=%%5tBVAjDsiUxk~gbhq{dxkxi6w
+z_Gz;)&wGn&8n2QRKyA3~zEdycP{hzViQ-G^mR5`mMPnnhJ9*5c5mV>2QLWK^;hEJG
+zmM=u;`shi_RMzRWctcb9LAUK@S)jYL1}J4jR4Lo61Xg(l&3Z?~OB(`f%W=6NH9JlT
+zZA_6u8TN8i;&}jQ&IEvE?(u*gy#WD=YgLztpimYg9)|c9eZjY1d{~O6ld5x4*9a;x
+zxQ6Aiy|?xUg@Xt%3p-m@TSomrP<=3U9<<k|hf0f^D+|Mr#nQL5cbdNwxHa64M4$yZ
+z6UYW2JxJ-F=;Y4SZ~YSjEl9{K{SCho{11ErGP=Fahe*&i00000NkvXXu0mjfR5!@?
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_purple_1.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_purple_1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c987ef005821b96aaf4772e14fb6eb24ec0b4516
+GIT binary patch
+literal 542
+zcmV+(0^$9MP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005yNkl<ZcwSwT
+z&qu>?7{@=~uVkkr9VQ(n^ObbSB$H&44l|P^9XfSLl9}1DLw`UrlXOZtW|CxwB-0^D
+zcFN>yvO^{vG99u*eDiwrd|JKv?z7L2=lyv<&-4B`>&3~y{NSbWVFn{TGUNYT>)1p`
+z24r6IHe{?fUd?r>Vf>q>!`#)w(MVVhut_i=xL#|@*L}7n!MX>y++`t=@JyxR%cv+W
+zRPBFNage!nP}my|$sTi&0h21wTl|N2vl+dxD)#Cr<Bj)8;M>cmxj%W9SozsGUkFD0
+zeS4$iT5H<i)at0LJ>9*_`g6lKLlI9#mtZ!B<9+g7mMijcqawSuZAl3NI*I~sdLSsI
+zt3q&b_-F$mNp|g;xn#l;fUCQbnT;>XC|y{~$4xRHc95tbm|`K7J?#o07zI!LN53gh
+zNDivBnZ<~SO@*!0?0HO5QzD4*g7aU#613-w)-aHV&N33D$Q;Igjr2eF@>fm_Luv}v
+zAnz<L4RDdFxpSa!y)4XXD)k8GAi)ceX!l&K+lk_8HK2Gn6H|#NenvWi!N@(IK6O}^
+z{2;+~DvtvbOG5!gRPPfA*rRTL9uu<gyDoyIl`$zIz`ELQpl<=lW8#6(rc`d!K5YfT
+gt=G0KXy@|>-(4vsMyq~RNB{r;07*qoM6N<$f|+>yivR!s
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_purple_2.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_purple_2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ad7c62785261625f9cb5c0c41f3b20fde8c35fd
+GIT binary patch
+literal 615
+zcmV-t0+{`YP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0006mNkl<ZcwTK&
+zPh?wh9RK{Dcc_`EsClA?ry^#0sF<mli5#jTVxnq?o^qJlA*OPw*=c%;s%MAUp=zh9
+zh>EJ2s+gD@CTgnUiFk*IXNQU%CVF}E`EK7QwtYx`f8OW&{eHgR@9&FE?@{z{eIddh
+za9?Yd<XqTVl$CesC&`Fs^10{AZ#Mt#&fgMq60+H}`hx%U8iV$Y5Ks0mfiW;R_K{oj
+zV!mCxX#hzem1{+~0FH*+$UJsH74K^uA@(}gNZn7Oe>K7&{D!a{N>H!Vg>`Q^A*7Xj
+zR@QMiLCSSdEjCPU&5hO2xKLiiX1Rim+jXQaUcr0afKBh8PFq5xcg#VInPaydVzusK
+zuh@+pDHhzcI1~ju@YlTBF|*E$aNbqEnDvb%Jg+X}Wi#`SgF)bn0^^mtQlz*20%&|#
+z=}FF%T-ncvl40;e3QBz338bKOuy_8<*fb;<sgyVr<7v>C$lJS^JoVy&DlA6j$9@oE
+zb=#H5iql#cy-1#6W&A->Bs3icraFu5pcF=8)wNv;bx6tNq#q>YPHSb6s1Jx$*9d<*
+zVu!vDe`4OfBhDC@g|>OYzUv!cEpQCvtBzp`s-QP_0RL!Y#^EFawlF)Kk-!#>TP<H|
+zKx4jvvrheY;i`_A?hxUB9vP-V1ym#i9U7ejK4I45ydH=V_ssuf_tGerh#hdc7+v2!
+z4VWMAr9(?^<Q*`w8fwY{9q0dzwsu3uncV5|{{_S9Fe4m-pnw1X002ovPDHLkV1k66
+BDDwaS
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_purple_end1.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_purple_end1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..d28506fdf6fb705d3c680220be409d75d87ed5e9
+GIT binary patch
+literal 504
+zcmV<U0SEqxP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005MNkl<ZcwUuL
+zF-SsD6un;}nj)k@J`Eoc326|CkO&EfXb^{nXlQB(hY%5`riN$=32A7OXo?7jkcbBP
+zL_{=1M1;ua^9K=W2x*9r;K#XoADTgUK)mn0d(J)gz58kZV#Q4r=3VL{7}MQEc81r8
+zafTma<jOw&vGxd23Cwz_oPW{gR{flGl)lsI&IfJgqGXyi5^;eBbtFs~<GfcncWA;l
+zMv(;{$F-Y=hW%dRTm6$(*Ta-cmNZYYU81Gd35A{xSpW_m&TJ+j7Tdt$Vo;GSr%5QT
+z*|%-CTznzhsd3WfcUDyuGLqpEl_4&7hP@Gx10kIbt;Fx^PzV@46-z;IcIxxgu^Q9e
+z-piBzdfma<)t*Du`*#+*zBI`S@6resTY)mA^AQ#U8GubBqY@XH@Y3?O!MOsw77L_{
+z9Wp9{WW6>hges0nej~{D<7p--o-!%W*7;n}HwXTOQEfWvRfj?bs*}fjX_<=%3m#O~
+zxM-h%IAAy3SAhun$85kd<^p>I4lpR_Q5@LKXKoEbAh()diX<%$0ON}n$;409w^7)5
+uRPkTvYXL(dqbrbBhQfbUdol1e4vQae()2?XY&=B(0000<MNUMnLSTaIZraZP
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_purple_end2.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_purple_end2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..51bbad98efac1bda8aa3c39e42d34a974b622d9b
+GIT binary patch
+literal 502
+zcmV<S0SW$zP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005KNkl<ZcwVhj
+zKS%;$6#q^fA|gT}4sj3>326w4h=>r!5DAHBXmXN<L&T|}DVice8k(e0LL5XSLPR1$
+zA{;_O4v`x~js}T_hzN||%lCCx(bNOE_r3S~z5j~CQhd0$=^KiXKu>0u=@(7U+3dgq
+z1|Q=cP(mvzze)FdRnaq^g?={>OnNe3MJ85MK!zW7=+2H|idw;t0pNsqyptjv4v-EY
+zV@|ajC9vuq>Q{Y5RtSTPFd~2iJA=5*?^tR9!lgnuTVTOOZ;)p^<D^fiW7b?>0qS*K
+zaJI;XSArgUFVsH=V%;`G&Qv~X(U91=<F1O^^R9AnV358&QTS0U5t`Q~Ir3VYzU{_9
+z%r3d;%hGx1OZ{zqUv9*SbwN;?m5|*l3ZM6L3)MzJBomsrtkgx<ych0yliI~b9NBo2
+zN<*2*3PCmi{XsXqL52+h+tX)sBeod;SkASm0xp$FC!MIYbq$>cj03}+Kpad$5Xx-m
+zL`s!H1i-;)xsU?A@}4Fef?#gA3CCJSRjlOW+LnS{^D3?X2Lwa;Amc7<H<3*=X??Na
+sE?ppBBKHcrZ2UJ#Me=_FIKjWm2Yht>W(^kS4*&oF07*qoM6N<$f`1>?egFUf
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_white_1.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_white_1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..39c5ea817a64165653bf3080ffc10afce8df63f3
+GIT binary patch
+literal 565
+zcmV-50?Pe~P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005}Nkl<ZcwTLj
+zKS*0~5XbL59ExC(ASFn!Pm$L}ii99Rf(;!cL+DV7Q<2g^oE#)m2S*2q4o;H6L7akQ
+zXgh>bN{}ET5{ftlvCk4p5D5}NN|#qY7w)0x!7ulF_q%`JyKfv3k*T?{Fqw%<E9lB)
+z>sF4+=T3fkBFtueISbmj=o{aKHx<YHx0VhZmq!c!x^e38ZNcT;pAUi;H>b6jiBtUi
+zHnb{@dav5t`$^T<se(_bcqp&mc~O_o68+k(RwOGeepzqG%}qyxuR2$%D<><eNzmN?
+zqtNcc>;n%D3GZptmdWo{OEDWPKNVA7#Ge@sf$Uzl|H`-*kJ`8DL$M(lNhGv8Y|Z0d
+zXH*B`VEl;=-(4uA^?|{>c;)GxU?8B^K2(GmJZMiuw<TftFFX%U^<YGIyX~-6ud22?
+zejNKYe_f*qLAm)^txo$k$mGjO9WKXg%m;CQT{QKAfgo1Jee}7n_Qpw%3y%pMx!|;H
+zREG;BvUy}PIVY7*%D_M@s?NLlxI7{YpFWD8is^(&#FWwO9Xst)?5^PB@<TA&fa}IM
+zCS2Y5rvAne;8efYBFL~&Ny6}sJ0*QE`m+BYdqG5Bcu-p1R!D4M%$v|y-2xqGqFVDF
+zp=ce7n}FK}ZUpNkD5NzQftmK-K%gt^1FBWEM9k+ubo5Hdl~Tb*00000NkvXXu0mjf
+D=M4sQ
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_white_2.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_white_2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..af758e3fabf5a98bfd6f963c9d7917f0c5fc80a6
+GIT binary patch
+literal 556
+zcmV+{0@MA8P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005=Nkl<ZcwS|b
+zKS&#K6vyB1$WRJ~5=4Ron}(7uMI?xWl^Pr*L&+fGR5~~W7dweVCvhy&p@WK}gGdJl
+zaVVvfw6qQ)hlofCqEUhz5`si1ZdX1peMgdh;qLdlcklE5-S6DW?o@bI4P^c8z7rA2
+zzU&XP!wK11`YJs=3AwneV3w;|O}71I-Pfv3+52$fU}L5Hsu~xI^^mpjW>TMl@9rA9
+zM+2#ph%d4>UvAl#B*Z6X4rJ(7y-}AZkF$|^vA7}Me|>8O`<KMSiOY<pXX9zz(gGQ+
+zn(-GC8nidjtM9b}vRi<|JwNIldv0(@69DksZbM!s{oDc5JI=_mo&G)(|M;k*v(md+
+z4M-qX*K7u%IavVI4g!7N{1Ocq@l0|r9#1;J{8+&azshyMfZckOd?1w{*REsee0y_b
+ze_lNa^*nT4`0(x9gX-Y{pd53U8eEq5yCpp^H?=>K8%rwlG~HS`c!>A0k(o>cqjI?-
+z8!MB-X$0;|J&c?IQt5a{SKe)K|6iZL2soe5Du@W^{|vMetInI4ZXKApkE7ZfPA1@m
+z;*Mj*-kyv~W?m0Tj7YQr#ER3wr*oZ0<**Uj(3k_633waa>ko%KZa@U0WImHs#2$d5
+uQM%c!Y8a2-(x7hH0QuEPLLeZU3G828Bpd@O&nk!j0000<MNUMnLSTYI4gOpJ
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_white_end1.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_white_end1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..8cdac756dc6b9f97b6d98902a1736329fbabc229
+GIT binary patch
+literal 454
+zcmV;%0XhDOP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004vNkl<ZcwWs>
+zK}!Nb82x6EZh8<25veU=i--t`h!9&M!b5b5j-4VRqC@yQI&|s>bdu=Q!9&O<)*&Jy
+zBw`VfSVTf35+u4zyidNx%<9@ZEHkt7-uK=cMMPw!VtQ%a#FD(~8`-u+j^k3?4AJra
+zwZi$%(Snx$?roE{GxL;LJ5$E$!IZ{EF1~nepL|!WvnYTy#PJ{ZMN~lmhd0@Z()vTU
+zTFnmO;hr9!%G4grQ@Pp^>gUD)`L+Je7RMJ&3I@Z}Xf|jl9;fuO?UOORpBn>{kss>T
+zY?vVO?0I}Qy}80f>1A$XlzT`dqjY{);%@kZ5<!+Im1;?k3|lO6d6lQc^bD`z4CfN_
+zBzsB$kljK}xrLf<5e_2Z2**JbA$J2}lM`bd2e5`HazV<Ji2$Zz4?r9x1N@9%q>)Pv
+z_+lW6W$8wQ>||OQz2t6yfSlbCFdYCH!+#VAg`x`icenO@HvrCa7Y?uS5`Q`n65L=a
+w_9)K>KVd5Nt%qJX#a!Pz0X*SvJ^X)s0xaI)9bSXNCIA2c07*qoM6N<$f(OIMF8}}l
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_white_end2.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_white_end2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..df8ea776848e67ba1e175fe8d3e6057cb7c0d2a4
+GIT binary patch
+literal 513
+zcmV+c0{;DpP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005VNkl<ZcwTLj
+z&nrYx6vxkdSxAv2O`0@mnxsjxus}?+mW5<xWg#0DvhpX$%7(11BnvAG=@F7NNj4_&
+zXwsx<(o9J<PoFb$p6AE6UiaQJ=X<{2bM75SL}YD$GGM*;i!72%#B|+SyO8|Ji!;AI
+z6y#2ea=G*15KoPE2E^IBkaxDPmAtul?id+lrxF60ct^ZR#+TA66ot!SU?e65zoKyp
+zd0t-Eqg`KPM$BYVGC18G7D3#NCPsl}92oLfW!)my8f(=3^2DCwVwu2e;a%+-VS1)t
+zTf!N?k%JidZ^e(Wu(m*e0YTtwY7~TQ!?XFAGg@#em13w`Dwkw+e@^ESPqgStF(z)4
+zrzo?b$i{*v4JblvZ)=x>Loc+3o7(l}iRrZk!DmpdmZdaN(!Ardqgo4)b2r!0+mj4$
+z18^JQ?${T|?3<h0LXolItY`~30NshS&H!K;B8n6r=<8RqI;iJA7YgD=4^h}lGey?N
+zr<x-igRXd7TvVwvw=%0!jb0@%lC8Kw6ds?>fJ%USwig*Cn<~n*f}nSL@cpbg(DRQT
+z>aav+#oj*hf4lt`5B_af*xn2=$p8Jh{@{nzU#`Fxbwn%d!bKV!00000NkvXXu0mjf
+D{|D_h
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_yellow_1.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_yellow_1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5f9468fdb5f4a678d6642813cee2121229d8af26
+GIT binary patch
+literal 585
+zcmV-P0=E5$P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0006INkl<ZcwTLj
+zF-Tic6o$`xeUy?Rqz)yN3?WFAAf*kZ1PLNeMM4G<aVQQQL^^aR8A6B78A69Hl}rv9
+zL_|sm86}7WDH26QBuK~*N^sDSL5k46@*OyjwDe!zedpZ&KmR@VTt`IY)k?yD5(}}E
+zSUfD7?_18smsx)@9+j)!K;!-1Na~-@9oEUYr+(+)hpt`Cj-h=x5Xgj@%}$WH?%zqd
+zwxn^8`!J(xRl$KJhJ&Ayd^r)g`MS2Q>tFr4jJoH#UTb>#Mbx{gP5ZB__ws$Gt74{1
+za(+G;I52YWVkqC<W;IUCBOnqIf4Jpam2hH4&gzG<|4(JZgIG>(4@&y$UR>Tw>r+}S
+zLV}EPJQdLfrrxzQW_Ynt(!Ine?yeRV0y~hvIDu{>0y5>1OyxfY`?ZN?o$3IQ$8*KM
+z8rRsnmelk^se}@Got@(wIVyy8pKI2^vs_kf{ST`RSIIOMGC0{Ric3Qvri%l|It>su
+zP(2cTq`&lqqX0NA-Nb&o6!j<amwJ@|VH2b}^TE~b@AhQ9kO{<H)HpY4Hfb~pVVX&v
+z>I=(pofRV!XJ$N-cJ4xc&tcAq*-dOO{+4vH>!h<$9|Ge|6Kz_RfFG21s;6p=hh?2M
+z2je47j_c(K=$Xwr4dMkFD&-^HXho>Xi-frH=D9l7*T_c5ToY?R68iuVj%8%r0AB4M
+XKxH!g95`iG00000NkvXXu0mjf>1YUa
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_yellow_2.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_yellow_2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..cab22724b33140e828dbb46d316a01e1d8f44c4d
+GIT binary patch
+literal 549
+zcmV+=0^0qFP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005(Nkl<ZcwSYL
+zKPZH87{{OYb%P8S23@-0l8&y+AnB4MqplkynT(Rbpc`Z`7-W#aLIxS7%Wz#rNxG0I
+zUE<Pp!zCHGZjb@5K98Qa*HgcKzxVh2`F_98?|Gf{V$zGo!m_habT;x6-c$8Ouv)bt
+zueA@kI;=Q+&utBPc27M1(b2d#UVY#Dt`($FDaoEBgaSA*3UowU{+%t^{4NKQ!(B-k
+zyD!Q~uBuJ~vBGA_Vf7D3{5!MD-4zLej@=c`b#IL{`+<fI{q31q^}nC3ODflp_&~dU
+zD+ADDiB_3Dc74srC||#65dC2XjM#(mAC=dWS(cDVz{+RO8W=>AY}jiXSyDez&8)ea
+z@RslOgFtDDrv1R%oxkM1^sp}#rUs@Gs`quJ6Ew84%s^)$^&%UV!Kp5NR);x2>tlXR
+z(TyrvNjN@wmDNhKA{tYBc7R=;2xpK1j!-hE@+{c~DcB37xJG3*o6;m}6jMndo;5zw
+z>Dh3ZEPUj+3<yP-Kq%rs=jmzL*AGL+Hnq`^_RNEWJkWIxs7w)z0Fv36M1txspUNhi
+zIdaA(V;Toj&;ivRaM>M;_|s*9HXE>krOEgzP3j9M153uN*v<Lh4~2d+n3z8?U;Ove
+nX?42HqG6U~4Q9797Cip~;Sx7y%mw<G00000NkvXXu0mjffzJSa
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_yellow_end1.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_yellow_end1.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e9608a5202e73f434af5dafa3eab98cfc375606
+GIT binary patch
+literal 450
+zcmV;z0X_bSP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0004rNkl<ZcwWtt
+zF-QVo6vy9pI5jvph=ju-VIU155#i9_7;!_0Q#3|2M1(^$Hi&~XG*mQ1bA*H3+#n(n
+z;SeGvAvZ|e5Oz2<6kq&byyLE{xgQ+f_ul)z@4f%2h=>-8DSdl2P<T%-PwRZaq!}|o
+z=hZg#8_yg^O*}b8Ni#~Frb|+9AnCbpRIRURJUBxP&?pGR0F8u*_Ad2nqe9V?LHBl(
+z@+(AHtERS&bNc4m@e7OV^Py&f!pOao9E}HEjxANkeDmqXCVdQTj!Eu<GJKZRaEXy#
+zh*4&{MNZG-BzDG*v(|xs3vy^I$ZA7pOuljLQj}uWgMtrFj?1-WbHu+A$NO%|@Fzl?
+zO%$ggE?G4ty9aLtXe{f1P9>pvf*{yS&KU79{zBP(m%VzdmwjJgI0!WmF@*L}H<ZKI
+zf&j*13iyJ?yn=AH(^3%k??$0X1bl803qMu>lO}oZ7Ibib7>L@)cMkwe6k~;;cp|HN
+sa~co+^OGyST>mY{Kn%D4Ec$nR0vNZ>Ms$9bj{pDw07*qoM6N<$g2Xezr~m)}
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_yellow_end2.png b/src/main/resources/assets/kingdomsatwar/textures/block/garden/blossom_vine_yellow_end2.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..d521121cd91924c60cf88ac7457b441233c4150f
+GIT binary patch
+literal 505
+zcmV<V0S5kwP)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV0005NNkl<ZcwU`T
+zF-SsD6unOxq9M#7L>xX57U2*Q5fKtj4dD<X4h>Gx)DRBh;1~|l5Dn7Q;1CfGCXOK@
+z5)lURk&=)<NQi@d93sScao+EJzG6Wg_`dh<edpYB@BcC)B9Gt210jXx6(^1YFIt;w
+zl{STUm(4Tsv0#qjexv-#kg(xLl92=vPfP0wB4VXd!xY~?S?6XIB4P;KTxsN4agbY?
+zChYfOYi8BVL6vPEdU>byPQDGpp%h1KLbUKrMgn_O<@z}%KhbHx#UBe5Qa0_B(2UxR
+z`!3m?lccvlj22MYstPOw6JiCq{?w;pu47h5k-N(#gHz!EwlNe8XQ)4Wly&oqJW@2~
+z;c*x%tjj@*Nv?+HIHrA;z7;}N5eRH$`!wsGqU&T#q&`~(>NQo;>bl_oWK8-we}toO
+z@sNp=vSb&8YSJgxw{nVR{Bf}dIa0J40w7C39RL}ZeDO9Ls9qrovaF8$1?k2R3&$!$
+zU#I}Uo&??o&N61rLEPG|_#y{th@<ap)L{-(#t_FHtV2XAa2by^1{abn_qCMsXOVFL
+vA)Vh54zM46<wF=}5wX$#!N2kA4E~BQz^n*#P=|){00000NkvXXu0mjfI~&;W
+
+literal 0
+HcmV?d00001
+
