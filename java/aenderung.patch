@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MagpieShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MagpieShowcase.java
-index 0c2825f2..309d2999 100644
+index 0c2825f2..baf0e5f8 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MagpieShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MagpieShowcase.java
 @@ -80,7 +80,7 @@ final class MagpieShowcase {
@@ -11,7 +11,56 @@ index 0c2825f2..309d2999 100644
          steps.add(Step.command("kill @e[type=item]"));
          BlockPos[] chest = {null};
          steps.add(Step.server(level -> {
-@@ -173,12 +173,21 @@ final class MagpieShowcase {
+@@ -110,7 +110,7 @@ final class MagpieShowcase {
+         });
+         steps.add(Step.screenshot("schleicht"));
+         steps.add((minecraft, t) -> t > 1_200 || Heists.stage(CourtShowcase.LORD[0].getUUID()).equals("WORKS"));
+-        film(steps, y, "film_truhe", 128, t -> new Vec3[] {mix(5.6, 1.9, 0.9, 1.0, 1.6, 0.2, t), new Vec3(3.3, 0.7, -2.6)});
++        film(steps, y, "film_truhe", 128, t -> new Vec3[] {mix(6.9, 1.9, 0.4, 6.1, 1.4, -1.0, t), new Vec3(3.1, 0.75, -2.0)});
+         steps.add(Step.screenshot("truhe"));
+         film(steps, y, "film_sack", 130, t -> {
+             at[0] = first(y, at[0]);
+@@ -129,16 +129,32 @@ final class MagpieShowcase {
+             Heists.send(level, CourtShowcase.LORD[0].getUUID(), "", chest[0], new Vec3(OX + 1.5, y[0], OZ + 5.5));
+         }));
+         steps.add((minecraft, t) -> t > 700 || Heists.stage(CourtShowcase.LORD[0].getUUID()).equals("WORKS"));
+-        steps.add(Step.waitTicks(82));
++        steps.add(Step.waitTicks(30));
++        ThiefEntity[] caught = {null};
+         steps.add(Step.server(level -> {
++            // er steht hinter dem, der nicht an der Truhe kniet, und tippt ihm gleich auf die Schulter
+             ServerPlayer lord = CourtShowcase.LORD[0];
+-            lord.snapTo(OX - 2.0, y[0], OZ + 1.5, -120.0f, 0.0f);
+-            lord.setYHeadRot(-120.0f);
+-            lord.setYBodyRot(-120.0f);
+-            Heists.blind = false;
++            List<ThiefEntity> crew = crew();
++            caught[0] = crew.get(Math.min(1, crew.size() - 1));
++            Vec3 back = Vec3.directionFromRotation(0.0f, caught[0].yBodyRot).scale(-1.35);
++            float yaw = caught[0].yBodyRot;
++            lord.snapTo(caught[0].getX() + back.x, y[0], caught[0].getZ() + back.z, yaw, 20.0f);
++            lord.setYHeadRot(yaw);
++            lord.setYBodyRot(yaw);
+         }));
+-        film(steps, y, "film_flucht", 110, t -> new Vec3[] {mix(8.4, 2.6, 3.2, 9.6, 3.8, 4.6, t), new Vec3(3.0, 1.0, -1.4)});
+-        steps.add(Step.screenshot("flucht"));
++        steps.add(Step.waitTicks(4));
++        HonourShowcase.film(steps, y, "film_erwischt", 190, f -> server().execute(() -> {
++            if (f == 24) {
++                CourtShowcase.LORD[0].swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
++            }
++            if (f == 27 && caught[0] != null) {
++                caught[0].interact(CourtShowcase.LORD[0], InteractionHand.MAIN_HAND, Vec3.ZERO);
++            }
++        }), t -> {
++            Vec3 at = caught[0] == null ? new Vec3(2.0, 0.0, -1.0) : rel(y, caught[0].position());
++            return new Vec3[] {at.add(mix(4.4, 1.9, 2.6, 3.0, 1.5, 3.1, t)), at.add(mix(0.3, 1.1, -0.4, 0.0, 1.2, 0.3, t))};
++        });
++        steps.add(Step.screenshot("erwischt"));
+         steps.add(Step.server(level -> {
+             MagpieTestAccess.reset(level.getServer());
+             ShowcaseGuest.leave(level, CourtShowcase.LORD[0]);
+@@ -173,12 +189,21 @@ final class MagpieShowcase {
  
      static void nest(Deque<Step> steps) {
          int[] y = new int[1];
@@ -34,7 +83,7 @@ index 0c2825f2..309d2999 100644
          film(steps, y, "film_tand", 90, t -> new Vec3[] {mix(6.0, 6.4, 15.0, 9.5, 7.6, 13.0, t), mix(3.0, 12.0, 6.0, 5.0, 12.6, 5.0, t)});
          film(steps, y, "film_tor", 90, t -> new Vec3[] {mix(2.0, 1.8, 15.0, 0.2, 1.5, 7.2, t), mix(0.0, 3.0, 0.0, 0.0, 0.4, 0.0, t)});
          steps.add(Step.screenshot("tor"));
-@@ -196,7 +205,10 @@ final class MagpieShowcase {
+@@ -196,7 +221,10 @@ final class MagpieShowcase {
          steps.add(Step.screenshot("schlaeft"));
          film(steps, y, "film_thron", 150, t -> new Vec3[] {mix(1.9, F + 2.9, -20.2, -0.9, F + 2.6, -21.3, t), new Vec3(0.0, F + 2.15, -24.2)});
          steps.add(Step.screenshot("thron"));
@@ -46,7 +95,45 @@ index 0c2825f2..309d2999 100644
      }
  
      // =====================================================================================
-@@ -221,7 +233,7 @@ final class MagpieShowcase {
+@@ -207,6 +235,37 @@ final class MagpieShowcase {
+         return Nest.magpie(root(y));
+     }
+ 
++    private static Vec3 seen(int[] y, net.minecraft.world.entity.Entity who, Vec3 last) {
++        Minecraft minecraft = Minecraft.getInstance();
++        if (who == null || minecraft.level == null || minecraft.level.getEntity(who.getId()) == null) {
++            return last;
++        }
++        return rel(y, minecraft.level.getEntity(who.getId()).getPosition(minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
++    }
++
++    /** Am Rand des Kampfs: immer seitlich von den beiden, ruhig nachgeführt. */
++    private static DoubleFunction<Vec3[]> ringside(int[] y, ServerPlayer[] guest, double far, double high, int start) {
++        Vec3[] at = {null, null, new Vec3(0.5, F + 1.0, -12.5), new Vec3(0.0, F + 1.0, -16.0)};
++        return t -> {
++            at[2] = seen(y, guest[0], at[2]);
++            MagpieEntity magpie = magpie(y);
++            if (magpie != null && !magpie.duel().hidden()) {
++                at[3] = seen(y, magpie, at[3]);
++            }
++            Vec3 middle = at[2].add(at[3]).scale(0.5);
++            Vec3 d = at[3].subtract(at[2]).multiply(1.0, 0.0, 1.0);
++            Vec3 side = d.lengthSqr() < 0.3 ? new Vec3(start, 0.0, 0.0) : new Vec3(-d.z, 0.0, d.x).normalize();
++            Vec3 had = at[0] == null ? new Vec3(start, 0.0, 0.4) : at[0].subtract(middle);
++            if (side.dot(had) < 0.0) {
++                side = side.scale(-1.0);
++            }
++            Vec3 want = middle.add(side.scale(far + d.length() * 0.3)).add(0.0, high, 0.0);
++            at[0] = at[0] == null ? want : at[0].lerp(want, 0.03);
++            at[1] = at[1] == null ? middle.add(0.0, 1.05, 0.0) : at[1].lerp(middle.add(0.0, 1.05, 0.0), 0.07);
++            return new Vec3[] {at[0], at[1]};
++        };
++    }
++
+     private static void say(Deque<Step> steps, String shot) {
+         steps.add(Step.hud(true));
+         steps.add(Step.waitTicks(16));
+@@ -221,7 +280,7 @@ final class MagpieShowcase {
          tree(steps, y, 14_000);
          steps.add(HonourShowcase.look(y, 4.0, F + 2.4, -10.0, 0.0, F + 1.4, -15.0));
          steps.add(Step.server(level -> {
@@ -55,40 +142,100 @@ index 0c2825f2..309d2999 100644
                  who.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
                  who.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
                  who.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
-@@ -249,12 +261,12 @@ final class MagpieShowcase {
+@@ -249,22 +308,18 @@ final class MagpieShowcase {
                  magpie.hurtServer(who.level(), who.damageSources().playerAttack(who), 9.0f);
              }
          });
 -        HonourShowcase.film(steps, y, "film_duell", 260, fights, t -> new Vec3[] {mix(5.6, F + 2.6, -9.6, -5.0, F + 2.4, -10.2, t), new Vec3(0.2, F + 1.5, -13.6)});
-+        HonourShowcase.film(steps, y, "film_duell", 260, fights, t -> new Vec3[] {mix(5.0, F + 2.5, -11.4, -4.6, F + 2.3, -11.8, t), new Vec3(0.2, F + 1.4, -14.2)});
++        HonourShowcase.film(steps, y, "film_duell", 260, fights, ringside(y, guest, 3.9, 1.5, 1));
          steps.add(Step.screenshot("duell"));
          steps.add(Step.server(level -> magpie(y).duel().start(level, guest[0], "schwarm")));
 -        HonourShowcase.film(steps, y, "film_schwarm", 96, fights, t -> new Vec3[] {mix(5.4, F + 2.3, -11.0, 4.2, F + 2.5, -8.8, t), new Vec3(0.2, F + 1.6, -13.0)});
 +        HonourShowcase.film(steps, y, "film_schwarm", 96, fights, t -> new Vec3[] {mix(5.2, F + 2.3, -12.0, 4.4, F + 2.5, -10.6, t), new Vec3(0.2, F + 1.6, -13.8)});
          steps.add(Step.screenshot("schwarm"));
 -        HonourShowcase.film(steps, y, "film_duell2", 200, fights, t -> new Vec3[] {mix(-3.6, F + 1.9, -9.2, -5.4, F + 2.2, -14.6, t), new Vec3(0.2, F + 1.4, -13.2)});
-+        HonourShowcase.film(steps, y, "film_duell2", 200, fights, t -> new Vec3[] {mix(-4.8, F + 1.9, -11.6, -4.9, F + 2.2, -17.0, t), new Vec3(0.2, F + 1.4, -13.8)});
++        HonourShowcase.film(steps, y, "film_duell2", 200, fights, ringside(y, guest, 3.4, 1.2, -1));
          steps.add(Step.hud(true));
          steps.add(Step.waitTicks(10));
          steps.add(Step.screenshot("leiste"));
+         steps.add(Step.hud(false));
+         steps.add(Step.server(level -> magpie(y).hurtServer(level, guest[0].damageSources().playerAttack(guest[0]), 9_000.0f)));
+-        film(steps, y, "film_kniet", 90, t -> {
+-            MagpieEntity magpie = magpie(y);
+-            Vec3 at = magpie == null ? new Vec3(0.0, F + 1.0, -13.0) : rel(y, magpie.position());
+-            return new Vec3[] {at.add(HonourShowcase.mix(new Vec3(2.4, 1.7, 2.2), new Vec3(1.2, 1.4, 2.6), t)), at.add(0.0, 0.9, 0.0)};
+-        });
++        film(steps, y, "film_kniet", 90, ringside(y, guest, 2.5, 1.0, 1));
+         steps.add(Step.screenshot("kniet"));
+         steps.add(Step.server(level -> {
+             MagpieTestAccess.reset(level.getServer());
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/magpie/FeatherFlightRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/magpie/FeatherFlightRenderer.java
+index 8209c735..0618ec9a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/magpie/FeatherFlightRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/magpie/FeatherFlightRenderer.java
+@@ -59,8 +59,9 @@ public class FeatherFlightRenderer extends EntityRenderer<FeatherFlightEntity, F
+         state.yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0f;
+         state.lean = Mth.lerp(Mth.clamp((u - 0.66f) / 0.2f, 0.0f, 1.0f), 62.0f, 14.0f);
+         state.spin = (u > 0.66f ? (u - 0.66f) * 1_400.0f : 0.0f) + Mth.sin(u * 26.0f) * 24.0f;
+-        state.size = 0.62f * Mth.clamp(Math.min(u / 0.05f, (1.0f - u) / 0.06f), 0.0f, 1.0f);
+-        state.light = LightCoordsUtil.getLightCoords(entity.level(), BlockPos.containing(at));
++        state.size = (0.6f + 0.5f * Mth.clamp(u / 0.5f, 0.0f, 1.0f)) * Mth.clamp(Math.min(u / 0.05f, (1.0f - u) / 0.06f), 0.0f, 1.0f);
++        int light = LightCoordsUtil.getLightCoords(entity.level(), BlockPos.containing(at));
++        state.light = LightCoordsUtil.pack(Math.max(13, LightCoordsUtil.block(light)), LightCoordsUtil.sky(light));                                  // sie schimmert, auch bei Nacht
+         this.items.updateForTopItem(state.item, new ItemStack(MagpieGuild.FEATHER.get()), ItemDisplayContext.NONE, entity.level(), null, 0);
+     }
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
-index 1852d41b..9b0e1922 100644
+index 1852d41b..891ee256 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
-@@ -190,8 +190,11 @@ final class MagpieGameTests {
-         helper.assertTrue(zombie.getTarget() == player, "Er jagt ihn gar nicht");
-         Smoke.burst(level, player.position());
-         helper.runAfterDelay(12, () -> {
+@@ -65,7 +65,7 @@ final class MagpieGameTests {
+     static void register(RegisterGameTestsEvent event) {
+         TownGameTests.own(event, HEIST, "magpie_heist", 2400);
+         TownGameTests.own(event, CAUGHT, "magpie_caught", 600);
+-        TownGameTests.own(event, SMOKE, "magpie_smoke", 200);
++        TownGameTests.own(event, SMOKE, "magpie_smoke", 300);
+         TownGameTests.own(event, NEST, "magpie_nest", 900);
+         TownGameTests.own(event, DUEL, "magpie_duel", 1600);
+         TownGameTests.own(event, JOBS, "magpie_jobs", 500);
+@@ -185,18 +185,24 @@ final class MagpieGameTests {
+         Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(33, ground, 24)));
+         zombie.snapTo(at.x, at.y, at.z, 90.0f, 0.0f);
+         zombie.setNoAi(true);
+-        level.addFreshEntity(zombie);
+-        zombie.setTarget(player);
+-        helper.assertTrue(zombie.getTarget() == player, "Er jagt ihn gar nicht");
+-        Smoke.burst(level, player.position());
+-        helper.runAfterDelay(12, () -> {
 -            helper.assertTrue(zombie.getTarget() == null, "Er sieht ihn im Rauch");
-+            helper.assertTrue(zombie.getTarget() == null, "Er sieht ihn im Rauch: " + Smoke.count() + " Wolken, unsichtbar " + player.isInvisible() + ", "
-+                    + level.players().contains(player) + ", " + level.getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(20.0)).contains(zombie) + ", " + zombie.distanceTo(player));
-             helper.assertTrue(player.isInvisible(), "Man sieht ihn im Rauch");
+-            helper.assertTrue(player.isInvisible(), "Man sieht ihn im Rauch");
+-            helper.runAfterDelay(90, () -> {
+-                helper.assertValueEqual(Smoke.count(), 0, "Rauchwolken");
+-                zombie.discard();
+-                TownGameTests.leave(helper, player);
+-                helper.succeed();
++        zombie.setPersistenceRequired();
++        helper.assertTrue(level.addFreshEntity(zombie), "Er kommt gar nicht erst");
++        // (erst nach ein paar Ticks finden sich die Wesen hier im Umkreis)
++        ModGameTests.await(helper, () -> level.getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(20.0)).contains(zombie), 80, () -> "Er ist weg: " + zombie.getRemovalReason(), () -> {
 +            zombie.setTarget(player);
-+            helper.assertTrue(zombie.getTarget() == null, "Er findet ihn im Rauch wieder");
-             helper.runAfterDelay(90, () -> {
-                 helper.assertValueEqual(Smoke.count(), 0, "Rauchwolken");
-                 zombie.discard();
-@@ -267,11 +270,12 @@ final class MagpieGameTests {
++            helper.assertTrue(zombie.getTarget() == player, "Er jagt ihn gar nicht");
++            Smoke.burst(level, player.position());
++            helper.runAfterDelay(12, () -> {
++                helper.assertTrue(zombie.getTarget() == null, "Er sieht ihn im Rauch");
++                helper.assertTrue(player.isInvisible(), "Man sieht ihn im Rauch");
++                zombie.setTarget(player);
++                helper.assertTrue(zombie.getTarget() == null, "Er findet ihn im Rauch wieder");
++                helper.runAfterDelay(90, () -> {
++                    helper.assertValueEqual(Smoke.count(), 0, "Rauchwolken");
++                    zombie.discard();
++                    TownGameTests.leave(helper, player);
++                    helper.succeed();
++                });
+             });
+         });
+     }
+@@ -267,11 +273,12 @@ final class MagpieGameTests {
              }
              Nest.blind = false;
              // geduckt unter der Schnur hindurch: Nichts läutet
@@ -103,7 +250,7 @@ index 1852d41b..9b0e1922 100644
              helper.runAfterDelay(4, () -> {
                  helper.assertTrue(Nest.mode(root).equals("CALM"), "Geduckt hat es geläutet: " + Nest.mode(root));
                  // vor die Elster, und niemand hat ihn gesehen
-@@ -314,6 +318,12 @@ final class MagpieGameTests {
+@@ -314,6 +321,12 @@ final class MagpieGameTests {
          Nest.open(level, root);
          Vec3 middle = at(root, 0.0, -11, -13.0);
          player.teleportTo(middle.x, middle.y, middle.z);
@@ -116,7 +263,7 @@ index 1852d41b..9b0e1922 100644
          player.setHealth(player.getMaxHealth());
          player.damageCooldownTime = 0;
          Nest.challenge(root, player);
-@@ -322,12 +332,11 @@ final class MagpieGameTests {
+@@ -322,12 +335,11 @@ final class MagpieGameTests {
          boolean[] struck = {false};
          for (int t = 2; t < 900; t += 2) {
              helper.runAfterDelay(t, () -> {
@@ -131,7 +278,7 @@ index 1852d41b..9b0e1922 100644
                      if (!swarmed[0]) {
                          player.setHealth(player.getMaxHealth());                              // (bis er den Schwarm gesehen hat)
                      }
-@@ -339,9 +348,15 @@ final class MagpieGameTests {
+@@ -339,9 +351,15 @@ final class MagpieGameTests {
          ModGameTests.await(helper, () -> Nest.mode(root).startsWith("CALM"), 1000, () -> "Der Zweikampf endet nicht: " + Nest.mode(root) + " " + magpie.duel().doing() + " " + player.getHealth(), () -> {
              helper.assertTrue(struck[0] && swarmed[0], "Sie trifft nicht (" + struck[0] + ") oder wird nicht zum Schwarm (" + swarmed[0] + ")");
              helper.assertTrue(player.isAlive() && player.getHealth() <= 5.5f, "Der Zweikampf war zu früh aus: " + player.getHealth());
@@ -161,8 +308,34 @@ index 77dea43b..aea1b92a 100644
          TARGET("den_target", 1.0f, 0.0, 0.0, 0.0);
  
          public final String model;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/FeatherFlightEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/FeatherFlightEntity.java
+index 47001db8..8c9c386c 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/FeatherFlightEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/FeatherFlightEntity.java
+@@ -23,7 +23,8 @@ public class FeatherFlightEntity extends Entity {
+     public static final int LASTS = 74;
+     private static final EntityDataAccessor<Vector3fc> DATA_WAY = SynchedEntityData.defineId(FeatherFlightEntity.class, EntityDataSerializers.VECTOR3);
+     private static final EntityDataAccessor<Long> DATA_START = SynchedEntityData.defineId(FeatherFlightEntity.class, EntityDataSerializers.LONG);
+-    private static final DustParticleOptions GLEAM = new DustParticleOptions(0x7FD2F0, 0.5f);
++    private static final DustParticleOptions GLEAM = new DustParticleOptions(0x7FD2F0, 0.9f);
++    private static final DustParticleOptions WHITE = new DustParticleOptions(0xF2FAFF, 0.6f);
+ 
+     public FeatherFlightEntity(EntityType<? extends FeatherFlightEntity> type, Level level) {
+         super(type, level);
+@@ -76,9 +77,9 @@ public class FeatherFlightEntity extends Entity {
+     public void tick() {
+         super.tick();
+         if (this.level().isClientSide()) {
+-            if (this.done(0.0f) < 0.97f && this.tickCount % 2 == 0) {
++            if (this.done(0.0f) < 0.97f) {
+                 Vec3 at = this.place(0.0f);
+-                this.level().addParticle(GLEAM, at.x + (this.random.nextDouble() - 0.5) * 0.2, at.y + 0.1 + this.random.nextDouble() * 0.2, at.z + (this.random.nextDouble() - 0.5) * 0.2, 0.0, -0.01, 0.0);
++                this.level().addParticle(this.tickCount % 3 == 0 ? WHITE : GLEAM, at.x + (this.random.nextDouble() - 0.5) * 0.2, at.y + 0.1 + this.random.nextDouble() * 0.2, at.z + (this.random.nextDouble() - 0.5) * 0.2, 0.0, -0.01, 0.0);
+             }
+         } else if (this.tickCount > LASTS + 4) {
+             this.discard();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/Nest.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/Nest.java
-index 4c7e70e7..6e4207d4 100644
+index 4c7e70e7..e3d5f77b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/Nest.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/Nest.java
 @@ -312,7 +312,7 @@ public final class Nest {
@@ -187,6 +360,17 @@ index 4c7e70e7..6e4207d4 100644
      /** Alle gegen einen. */
      private static void fight(Den den, ServerPlayer player) {
          if (friend(den, player.getUUID())) {
+@@ -736,6 +742,10 @@ public final class Nest {
+             Achievements.grant(player, "kingdoms/magpie_beaten");
+         }
+         magpie.rests();
++        magpie.setTarget(null);
++        if (player != null) {
++            magpie.eyes(player.getEyePosition());                                              // sie kniet vor ihm, nicht irgendwohin
++        }
+         magpie.act("kniet_nieder");
+         magpie.stay("kniet");
+         for (ThiefEntity thief : den.crew.values()) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/NestSite.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/NestSite.java
 index aa663fd6..2f352c6b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/NestSite.java
@@ -307,164 +491,164 @@ index 03fab7da..844494b3 100644
              Nest.struck(level, this, source.getEntity());
          }
 diff --git a/src/main/resources/assets/kingdomsatwar/creator/nest.stage b/src/main/resources/assets/kingdomsatwar/creator/nest.stage
-index d82f53699384c75a41aa17ac1fd81d245e81b32f..1c207c3a515ee44c081e45ae62777cf394ae87b5 100644
+index d82f53699384c75a41aa17ac1fd81d245e81b32f..5b4d16ac5c9ac8f70d16abeeb7ffb6b3b4f6552e 100644
 GIT binary patch
-literal 8068
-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
+literal 8071
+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
 
 literal 6700
 zcmYkAWmFW5)`bZfnh~VCQ3QtuNkI`6aint?Qo1Cih6be@1Vli(k&dBWy1Qq9p}U40
