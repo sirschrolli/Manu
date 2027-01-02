@@ -213,6 +213,21 @@ for _n, _f in (("lila", "#a678e0"), ("rosa", "#f08ac0"), ("weiss", "#f4f2ea"), (
         for _e, _ee in (("", "false"), ("_e", "true")):
             _b(f"ranke_{_n}_{_d}{_e}", "kingdomsatwar:" + {"lila": "purple", "rosa": "pink", "weiss": "white", "gelb": "yellow"}[_n] + f"_blossom_vine[facing={_z},end={_ee}]", _f, 0.0, 0.6)
 
+# für die Riesenwiese des Schmetterlings-Bosses (riesenwiese.py)
+for _n, _z, _f in (("limettenbeton", "lime_concrete", "#5ea918"), ("gruenbeton", "green_concrete", "#495b24"), ("limettenwolle", "lime_wool", "#70b919"), ("gruenwolle", "green_wool", "#546d1b"),
+                   ("terra_limette", "lime_terracotta", "#677535"), ("terra_gruen", "green_terracotta", "#4c532a"), ("rosabeton", "pink_concrete", "#d5658e"), ("rosawolle", "pink_wool", "#ed8dac"),
+                   ("magentawolle", "magenta_wool", "#bd44b3"), ("violettwolle", "purple_wool", "#792aac"), ("hellblauwolle", "light_blue_wool", "#3aafd9"), ("orangewolle", "orange_wool", "#f07613"),
+                   ("warzenblock", "nether_wart_block", "#730302"), ("wirrwarze", "warped_wart_block", "#167e79"), ("wabe", "honeycomb_block", "#e5941d"), ("podsol", "podzol[snowy=false]", "#5b3f18"),
+                   ("eisen", "iron_block", "#dcdcdc"), ("graubeton", "light_gray_concrete", "#7d7d73"), ("pilzhut", "red_mushroom_block", "#c82e2d"), ("pilzstiel", "mushroom_stem", "#cbc4b9"),
+                   ("cyanbeton", "cyan_concrete", "#157788"), ("terra_weiss", "white_terracotta", "#d2b2a1"), ("schlammziegel", "packed_mud", "#8e6b50"), ("moosstein", "mossy_cobblestone", "#6e765e"),
+                   ("redstein", "redstone_block", "#af1805"), ("schwarzwolle", "black_wool", "#15151a")):
+    _b(_n, _z, _f)
+_b("gruenlicht_y", "verdant_froglight[axis=y]", "#d6f4c8", 1.0)
+_b("glas_limette", "lime_stained_glass", "#7fcc19", 0.1, 0.42)
+_b("glas_rosa", "pink_stained_glass", "#f27fa5", 0.1, 0.42)
+_b("glas_tau", "light_blue_stained_glass", "#a8dcff", 0.12, 0.30)
+_b("glas_klar", "glass", "#f4fcff", 0.15, 0.22)
+
 _b("stufe_u", "smooth_quartz_slab[type=bottom]", "#ece6df")
 _b("stufe_o", "smooth_quartz_slab[type=top]", "#ece6df")
 

@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "kueche"))
 import form  # noqa: E402
 from form import V, _v  # noqa: E402
 from szene import GRUND, STUFEN, Szene, Teil, farben  # noqa: E402
+from scipy.ndimage import binary_dilation  # noqa: E402
 from voxel import _nachbarn, _rechtecke  # noqa: E402
 
 LICHT = _v((0.0, 0.93, 0.36))
@@ -128,6 +129,7 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
     da = [r for r in raeume.values() if r is not None]
     lo = np.floor(np.min([a for a, _ in da], axis=0) / fein) * fein
     hi = np.max([b for _, b in da], axis=0)
+    hohl = w.info.get("hohl")
     spiegel = w.info.get("spiegel", {})                                               # Knochen, die nur das Spiegelbild eines anderen sind (rechte Beine, rechter Flügel)
     if spiegel:
         lo[0] = -math.ceil(max(abs(lo[0]), abs(hi[0])) / fein) * fein
@@ -220,6 +222,8 @@ def netz(w: Wesen, fein: float = 0.5, dick: float = 0.07, kontrast: float = 1.0,
                 if not sicht.any():
                     continue
                 darf = sicht | np.take(innen, c, axis=achse)
+                if hohl:                                                            # große, runde Leiber: ein Rechteck deckt nur den Rand ab, nicht das ganze Innere (sonst wird das Bild zu groß)
+                    darf &= binary_dilation(sicht, np.ones((2 * hohl + 1, 2 * hohl + 1), bool))
                 fl, gt = np.take(bild, c, axis=achse), np.take(glut, c, axis=achse)
                 quer = [q for q in range(3) if q != achse]
                 ebene = float(lo[achse] + (a[achse] + c + (1 if r > 0 else 0)) * fein)

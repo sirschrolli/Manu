@@ -186,6 +186,48 @@ def _bild(vol, grob, farbe, glanz, dicht, auge, vorn, rechts, oben, w, h, tan, s
     return aus, leuchtet
 
 
+@njit(cache=True, parallel=True, fastmath=True)
+def _tiefe(vol, grob, dicht, auge, vorn, rechts, oben, w, h, tan, g):
+    """Wie weit es in jedem Bildpunkt bis zum ersten undurchsichtigen Block ist (längs der Blickrichtung) und die Richtung des Strahls."""
+    aus = np.full((h, w), 1e9)
+    dirs = np.zeros((h, w, 3))
+    for j in prange(h):
+        for i in range(w):
+            u = (2.0 * (i + 0.5) / w - 1.0) * tan * w / h
+            v = (1.0 - 2.0 * (j + 0.5) / h) * tan
+            dx = vorn[0] + rechts[0] * u + oben[0] * v
+            dy = vorn[1] + rechts[1] * u + oben[1] * v
+            dz = vorn[2] + rechts[2] * u + oben[2] * v
+            dirs[j, i, 0], dirs[j, i, 1], dirs[j, i, 2] = dx, dy, dz
+            n = math.sqrt(dx * dx + dy * dy + dz * dz)
+            ox, oy, oz = auge[0], auge[1], auge[2]
+            weg = 0.0
+            for _ in range(40):
+                da, x, y, z, achse, t = _strahl(vol, grob, dicht, ox, oy, oz, dx / n, dy / n, dz / n, 900.0, g)
+                if not da:
+                    break
+                if dicht[vol[x, y, z]] > 0.6:
+                    aus[j, i] = (weg + t) / n
+                    break
+                t += 0.5
+                weg += t
+                ox, oy, oz = ox + dx / n * t, oy + dy / n * t, oz + dz / n * t
+    return aus, dirs
+
+
+def tiefe(vol, auge, ziel, w, h, feld, nullpunkt):
+    """Zu ``sehen``: (Tiefe längs der Blickrichtung in Blöcken, Strahlrichtungen mit Vorwärtsanteil 1, (vorn, rechts, oben))."""
+    _, _, dicht = bloecke.tafeln()
+    o = np.array(auge, float) + np.array(nullpunkt, float)
+    vorn = np.array(ziel, float) - np.array(auge, float)
+    vorn /= np.linalg.norm(vorn)
+    rechts = np.cross(vorn, [0.0, 1.0, 0.0])
+    rechts /= np.linalg.norm(rechts)
+    oben = np.cross(rechts, vorn)
+    t, d = _tiefe(vol, _grob(vol, GROB), dicht, o, vorn, rechts, oben, w, h, math.tan(math.radians(feld / 2)), GROB)
+    return t, d, (vorn, rechts, oben)
+
+
 def himmel_malen(oben, mitte, unten, sterne=0.0, saat=3, h=512) -> np.ndarray:
     """Ein einfacher Himmel: drei Farben übereinander, Sterne, weiche Nebel."""
     w = h * 2
