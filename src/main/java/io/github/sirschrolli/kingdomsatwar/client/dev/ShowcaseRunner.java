@@ -78,6 +78,11 @@ public final class ShowcaseRunner {
         }
         worldRequested = true;
         Minecraft minecraft = Minecraft.getInstance();
+        if (!MovedWorldShowcase.FOLDER.isBlank()) {
+            LOGGER.info("[Showcase] Öffne die alte Welt '{}'", MovedWorldShowcase.FOLDER);
+            minecraft.execute(() -> minecraft.createWorldOpenFlows().openWorld(MovedWorldShowcase.FOLDER, () -> LOGGER.error("[Showcase] Die alte Welt ging nicht auf")));
+            return;
+        }
         boolean flat = !(SCENES.contains("dorf_ruine") || SCENES.contains("wale_meer") || SCENES.contains("wale_tiefe") || SCENES.contains("terrain") || SCENES.contains("lair") || SCENES.contains("seal") || SCENES.contains("tower")
                 || SCENES.contains("magefight") || SCENES.contains("biome") || SCENES.contains("villages") || SCENES.contains("worldsite")
                 || SCENES.contains("wonder_") || SCENES.contains("endbiome")

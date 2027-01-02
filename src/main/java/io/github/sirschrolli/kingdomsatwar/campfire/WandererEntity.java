@@ -277,7 +277,7 @@ public class WandererEntity extends PathfinderMob implements io.github.sirschrol
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("Variant", this.getVariant());
-        output.storeNullable("Fire", BlockPos.CODEC, this.fire);
+        output.storeNullable("Hearth", BlockPos.CODEC, this.fire);          // (nicht „Fire“: So heißt bei Minecraft, wie lange ein Wesen brennt)
         output.storeNullable("Seat", Vec3.CODEC, this.seat);
         output.store("Placed", BlockPos.CODEC.listOf(), List.copyOf(this.placed));
         output.store("Told", UUIDUtil.CODEC.listOf(), List.copyOf(this.told));
@@ -288,8 +288,9 @@ public class WandererEntity extends PathfinderMob implements io.github.sirschrol
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         this.entityData.set(DATA_VARIANT, (byte) Mth.clamp(input.getIntOr("Variant", 0), 0, VARIANTS - 1));
-        this.fire = input.read("Fire", BlockPos.CODEC).orElse(null);
         this.seat = input.read("Seat", Vec3.CODEC).orElse(null);
+        // bis zur Vorschau 36 stand sein Feuer unter „Fire“; wer schon an einem saß, findet es dort noch
+        this.fire = input.read("Hearth", BlockPos.CODEC).or(() -> this.seat == null ? java.util.Optional.empty() : input.read("Fire", BlockPos.CODEC)).orElse(null);
         this.placed.clear();
         this.placed.addAll(input.read("Placed", BlockPos.CODEC.listOf()).orElse(List.of()));
         this.told.clear();

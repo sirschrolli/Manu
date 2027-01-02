@@ -84,6 +84,7 @@ final class Showcase {
         steps.add(Step.waitTicks(20));
         for (String scene : scenes.split(",")) {
             switch (scene.trim()) {
+                case "umzug_terrain" -> MovedWorldShowcase.check(steps);   // (eine Welt aus einer früheren Fassung: tools/werkstatt/umzug)
                 case "bedrock" -> BedrockExport.export(steps, "");
                 case "bedrock_modelle" -> BedrockExport.export(steps, "modelle");
                 case "bedrock_werte" -> BedrockExport.export(steps, "werte");

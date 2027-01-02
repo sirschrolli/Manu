@@ -170,7 +170,7 @@ final class TroopData {
         CIVIL_FACES = pieces(civil.getAsJsonObject("faces"));
         ARENA = pieces(arena.getAsJsonObject("arena"));
         ARENA_SHOWN = strings(arena.getAsJsonArray("shown"));
-        ARENA_BONES = bones(ARENA, ARENA_SHOWN);
+        ARENA_BONES = bones(ARENA, List.of());
         ARENA_FINE = strings(arena.getAsJsonArray("fine"));
         Map<String, Chief> fighters = new LinkedHashMap<>();
         arena.getAsJsonObject("fighters").entrySet().forEach(e -> {

@@ -5,7 +5,7 @@
 import sys
 sys.path.insert(0, '/home/claude/manu/tools/werkstatt/filme'); sys.dont_write_bytecode = True
 from filmbau import baue
-Q = dict(stadt='hg10', bau='hg3', leben='hg6', pflanzen='hg7', fenster='hg8', geschenk='hg12')
+Q = dict(stadt='hg25', bau='hg23', leben='hg26', pflanzen='hg24', fenster='hg16', geschenk='hg27')
 for a in sys.argv[2:]:
     k, v = a.split('=')
     Q[k] = v
@@ -27,15 +27,15 @@ def voegel(a, b):
 
 
 S = [(f('stadt', 'film_stadt'), 4, 130, 'Hängende Gärten', 'Ein Wunder für deine Stadt', voegel),
-     (f"{Q['fenster']}/wunder_gaerten.jpg#fenster", 0, 70, '', '', None),
+     (f"{Q['stadt']}/wunder_gaerten.jpg#fenster", 0, 70, '', '', None),
      (f('bau', 'film_treppe'), 6, 146, 'Vier Terrassen voller Blumen und Wasser', '', voegel),
-     (f('bau', 'film_grotte'), 10, 166, 'Und hinter dem Wasserfall eine Grotte', '', None),
+     (f('bau', 'film_grotte'), 6, 82, 'Neben dem Wasserfall geht es hinein', '', None),
+     (f('bau', 'film_grotte'), 108, 178, 'Darunter liegt eine Grotte', '', None),
      (f"{Q['fenster']}/fenster_leer.jpg#fenster", 0, 84, 'Das ist Rosalinde', 'Sie sucht zwanzig seltene Blumen', None),
-     (f('pflanzen', 'film_pflanzt'), 130, 250, 'Bring ihr eine mit', 'Dann pflanzt sie ein ganzes Beet davon',
-      toene((159, 'entity/troop/swing1', .0, 1.0), (430, G + 'erbluehen1', .9, 1.0))),
-     (f('pflanzen', 'film_pflanzt'), 372, 466, '', '', toene((374, G + 'giessen1', .7, 1.0), (424, G + 'erbluehen1', .9, 1.0))),
+     (f('pflanzen', 'film_pflanzt'), 138, 258, 'Bring ihr eine mit', 'Dann pflanzt sie ein ganzes Beet davon', voegel),
+     (f('pflanzen', 'film_pflanzt'), 342, 452, '', '', toene((344, G + 'giessen1', .7, 1.0), (401, G + 'erbluehen1', .9, 1.0))),
      (f"{Q['fenster']}/herbarium_halb.jpg#fenster", 0, 96, 'Ihr Herbarium', 'Hier steht, wer was gebracht hat und was noch fehlt', None),
-     (f('pflanzen', 'film_pflanzt2'), 190, 376, 'Die seltensten wachsen weit weg', 'Im Feenreich, im Ende, im Reich der Leere', toene((262, G + 'giessen2', .6, 1.0), (306, G + 'giessen3', .6, 1.0), (343, G + 'erbluehen1', .9, 1.0))),
+     (f('pflanzen', 'film_pflanzt2'), 196, 356, 'Die seltensten wachsen weit weg', 'Im Feenreich, im Ende, im Reich der Leere', toene((222, G + 'giessen2', .6, 1.0), (264, G + 'giessen3', .6, 1.0), (311, G + 'erbluehen1', .9, 1.0))),
      (f('leben', 'film_falter'), 4, 156, 'Je mehr blüht, desto mehr Falter kommen', 'Und der Duft heilt langsam deine Wunden', voegel),
      (f('leben', 'film_giesst'), 4, 96, '', '', toene((8, G + 'giessen1', .6, 1.0), (52, G + 'giessen2', .6, 1.0))),
      (f('geschenk', 'film_strauss'), 2, 84, 'Jeden Tag ein Blumenstrauß', 'Da wird der strengste Gesandte weich', None),
@@ -45,7 +45,7 @@ S = [(f('stadt', 'film_stadt'), 4, 130, 'Hängende Gärten', 'Ein Wunder für de
      (f('leben', 'film_rund'), 10, 190, 'Hängende Gärten', 'Java 2.0 Vorschau 36', voegel)]
 
 if __name__ == '__main__':
-    baue(sys.argv[1], S, 'film36', crf=26, hell={14: 1.5}, hart=(6, 10),
-         betten=[('ambient/loop/birds_far', .22, 0, 2), ('ambient/loop/waterfall', .20, 2, 3), ('ambient/loop/stream', .22, 3, 3), ('ambient/loop/bees', .16, 5, 13), ('ambient/loop/stream', .12, 5, 13),
-                 ('ambient/loop/crickets_night', .28, 14, 14), ('ambient/loop/birds_far', .20, 15, None)],
-         musik=[('music/overworld_day', .9, 4.0, 0, 7, .8, 1.2), ('music/fae_realm', .8, 10.0, 8, 13, 1.0, 1.4), ('music/overworld_night', .8, 6.0, 14, 14, .8, 1.2), ('music/overworld_day', .9, 60.0, 15, None, .8, 2.5)])
+    baue(sys.argv[1], S, 'film36', crf=26, hell={15: 1.5}, hart=(7, 11),
+         betten=[('ambient/loop/birds_far', .22, 0, 3), ('ambient/loop/waterfall', .20, 2, 5), ('ambient/loop/stream', .22, 3, 5), ('ambient/loop/bees', .16, 6, 15), ('ambient/loop/stream', .12, 6, 15),
+                 ('ambient/loop/crickets_night', .28, 15, 16), ('ambient/loop/birds_far', .20, 16, None)],
+         musik=[('music/overworld_day', .9, 4.0, 0, 9, .8, 1.2), ('music/fae_realm', .8, 10.0, 9, 15, 1.0, 1.4), ('music/overworld_night', .8, 6.0, 15, 16, .8, 1.2), ('music/overworld_day', .9, 36.0, 16, None, .8, 2.5)])

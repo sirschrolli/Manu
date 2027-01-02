@@ -131,6 +131,15 @@ def dimension(pfad, wurzel):
     return t.replace('dimensions/', '') or 'overworld'
 
 
+def marke(v, i):
+    """Woran man einen Eintrag einer Liste wiedererkennt (sonst an seinem Platz)."""
+    if isinstance(v, dict):
+        for k in ('id', 'Slot', 'slot', 'uuid', 'UUID', 'type', 'name'):
+            if isinstance(v.get(k), (str, int, tuple)):
+                return f'{k}={v[k]}'
+    return str(i)
+
+
 def flach(w, vor=''):
     if isinstance(w, dict):
         for k, v in w.items():
@@ -138,8 +147,11 @@ def flach(w, vor=''):
         if not w:
             yield vor, '{}'
     elif isinstance(w, list):
+        gesehen = collections.Counter()
         for i, v in enumerate(w):
-            yield from flach(v, f'{vor}[{i}]')
+            m = marke(v, i)
+            gesehen[m] += 1
+            yield from flach(v, f'{vor}[{m}{"" if gesehen[m] == 1 else "#" + str(gesehen[m])}]')
         if not w:
             yield vor, '[]'
     else:
@@ -176,8 +188,11 @@ def main():
     alt, neu = welt(Path(sys.argv[1])), welt(Path(sys.argv[2]))
     print(f"Chunks {len(alt['chunks'])} -> {len(neu['chunks'])}")
     # Blöcke
-    weg = collections.Counter(); gleich = 0; fehlende = 0; beispiele = {}
+    weg = collections.Counter(); gleich = 0; fehlende = 0; beispiele = {}; halb = 0
     for k, c in alt['chunks'].items():
+        if c.get('Status') != 'minecraft:full':
+            halb += 1                                                  # (erst angefangen: Dort war noch niemand, das Spiel baut ihn beim nächsten Mal zu Ende)
+            continue
         da = dict(bloecke(c))
         if not da:
             continue
@@ -194,7 +209,7 @@ def main():
             else:
                 weg[k[0], was, nun] += 1
                 beispiele.setdefault((k[0], was, nun), ort)
-    print(f'Blöcke der Mod: {gleich} unverändert, {sum(weg.values())} anders, {fehlende} Chunks fehlen')
+    print(f'Blöcke der Mod: {gleich} unverändert, {sum(weg.values())} anders, {fehlende} Chunks fehlen ({halb} waren noch gar nicht fertig)')
     for (d, was, nun), n in weg.most_common(60):
         print(f'  BLOCK {d}: {was} -> {nun}: {n} (z. B. {beispiele.get((d, was, nun))})')
     # Blockwesen und Inhalte
@@ -209,6 +224,8 @@ def main():
     fort = collections.Counter(); stuecke = heil = 0; anders = collections.Counter(); bsp = {}
     for ort, b in a.items():
         m = n.get(ort)
+        if b.get('id') == 'DUMMY':
+            continue                                                   # (so merkt sich das Spiel Blockwesen, die es erst beim Betreten anlegt)
         if m is None:
             fort[ort[0], b.get('id')] += 1
             continue
@@ -248,25 +265,27 @@ def main():
             print(f'  WESEN anders: {k}: {i} -> {wn[k][0]}')
     za = collections.Counter((d, e.get('id')) for d, l in alt['wesen'].items() for e in l if str(e.get('id')).startswith(MOD))
     zn = collections.Counter((d, e.get('id')) for d, l in neu['wesen'].items() for e in l if str(e.get('id')).startswith(MOD))
-    for k in sorted(za):
-        if zn.get(k, 0) < za[k] and not any(v[0] == k[1] and v[1] == k[0] and za[k] == 1 for v in wa.values()):
-            print(f'  WESEN weniger: {k}: {za[k]} -> {zn.get(k, 0)}')
+    for k in sorted(set(za) | set(zn)):
+        if zn.get(k, 0) != za.get(k, 0) and not any(v[0] == k[1] and v[1] == k[0] and za.get(k) == 1 for v in wa.values()):
+            print(f'  WESEN {"weniger" if zn.get(k, 0) < za.get(k, 0) else "mehr"}: {k}: {za.get(k, 0)} -> {zn.get(k, 0)}')
     # Dateien der Welt und des Spielers
     for f, w in sorted(alt['dateien'].items()):
         m = neu['dateien'].get(f)
         if m is None:
             print('  DATEI fort:', f)
             continue
+        if f.endswith('raids.dat') or f.endswith('chunk_tickets.dat'):
+            continue
         fa, fn = dict(flach(w)), dict(flach(m))
-        v = [k for k in fa if k not in fn]
+        v = [k for k in fa if k not in fn and not (fa[k] in ('{}', '[]') and any(j.startswith(k) for j in fn))]
         g = [k for k in fa if k in fn and fa[k] != fn[k]]
         if v or g:
             print(f'  DATEI {f}: {len(fa)} Werte, {len(v)} fort, {len(g)} anders')
-            oben = collections.Counter('/'.join(k.split('/')[:5])[:110] for k in v)
-            for k, z in oben.most_common(14):
-                print(f'      fort {k}: {z}')
-            for k in [k for k in g if MOD in k][:16]:
-                print(f'      anders {k[:120]}: {str(fa[k])[:50]} -> {str(fn[k])[:50]}')
+            oben = collections.Counter('/'.join(k.split('/')[:6])[:150] for k in v)
+            for k, z in oben.most_common(40):
+                print(f'      fort {k}: {z}   {str(next(fa[j] for j in v if j.startswith(k[:140])))[:60]}')
+            for k in [k for k in g if MOD in k and 'army_roster' not in k][:60]:
+                print(f'      anders {k[:150]}: {str(fa[k])[:50]} -> {str(fn[k])[:50]}')
 
 
 if __name__ == '__main__':
