@@ -48,5 +48,19 @@ Gebaut ist: Zweikampf (Leiter mit neun), Bestienhatz (fünf Runden), eigenes Tur
 
 **Neue Blöcke:** Blütenranken in vier Farben, die lang herabhängen (auch für die eigene Burg zu haben).
 
+### Stand (2.1.2027)
+- **Bau:** `tools/schoepfung/wunder_gaerten.py` (24 708 Blöcke; Ansichten `vorn, schraeg, nah, terrasse, hinten, oben, grotte, drauf`; ausgeben mit `python3 -B -m tools.schoepfung wunder_gaerten`, danach die Zeichnung `tools/wunder_zeichnung.py wunder_gaerten`). Über die Rinnen führen Stege, auf den Wangen der Treppe stehen Töpfe und Laternen. Ranken hängen nie vor einem Bogen: Beim Setzen von unten nach oben fehlt ihnen dort der Halt, und sie fallen ab.
+- **Rechnen zwischen Zeichnung und Welt:** `architect/WonderSite` (auch die Arena nutzt es jetzt).
+- **Paket `gardens`:** `Bloom` (die zwanzig Blumen, gleiche Reihenfolge wie die Beete), `GardenPlan` (Beete, Bänke, Wasserfälle), `GardenSites` (welche Gärten leben; `way` führt von draußen erst auf den Platz vor der Treppe), `Garden` (was die Gärtnerin tut: `Tending`, `Planting`, `Meeting`, `Resting`, `Standing`; Duft; Nachwachsen), `GardenBook` (Herbarium, Anhang `gardens` an der Oberwelt), `GardenerEntity`, `ButterfliesEntity`, `GardenTalk`, `GardenGifts` (Strauß, Krone), `GardenCommand` (`/kaw gaerten`, `… blume NAME`, `… alle`, `… leer`), `GardenTestAccess`.
+- **Gärtnerin Rosalinde:** Kleider `gardener` in `truppen_volk.py` (Hut mit Blüten `x_blossoms`, Kanne `wt_can`, Blumenkorb `k_flowers`), Bewegungen `garten()` in `truppen_alltag.py` (giesst, pflanzt, riecht, steht_kanne, geht_kanne); gezeichnet von `GardenerRenderer`.
+- **Schwarm:** `client/renderer/gardens/ButterfliesRenderer` (Tafel `tools/falterschwarm.py`): drei Falter je Beet, sieben an der Hecke; nachts acht Glühwürmchen je Beet. Alles folgt aus Zeit und Nummer, der Server schickt nur die Bits der Blumen.
+- **Herbarium:** `client/gardens/HerbariumScreen`, gezeichnet von `tools/herbarium.py` (doppelte Auflösung).
+- **Blütenduft:** `gardens/ScentEffect`: halbes Herz alle fünf Sekunden (alle zwanzig Blumen: alle drei), nicht bis fünf Sekunden nach einem Treffer; hält je nach Zahl der Blumen 1 bis 15 Minuten.
+- **Strauß** (ab drei Arten, einmal am Tag): Gesandter oder Herrscher +5 Gunst (je Reich einmal am Tag), Leute +4 Ansehen, Freund: beide duften zehn Minuten. **Blütenkrone**, wenn alle blühen, für jeden, der etwas beigetragen hat: zwei Herzen, Duft, Bienen lassen einen in Ruhe. Modelle `tools/kueche/gaerten.py`.
+- **Leute:** am Feierabend geht gut die Hälfte in den Gärten spazieren und setzt sich dort auf die Bänke (`CitizenGoals.Gather`).
+- **Klänge:** `tools/audio/garten_klang.py`. Das Rauschen der Wasserfälle kommt von selbst aus der Umgebung (`world/ambience`).
+- **Prüfungen:** `TerraceGameTests` (terrace_build, _bloom, _talk, _gifts, _town). **Szenen:** gaerten_bau, _leben, _pflanzen, _fenster, _dinge, _stadt, _riecht, _geschenk.
+- **Nebenbei gefunden:** Gesten der Leute (nicken, sich verbeugen …) gingen manchmal verloren, weil dasselbe Bild zweimal ausgerechnet wird, das zweite Mal für einen Augenblick davor. `CivilRenderer.BACK` fängt das ab.
+
 ## Regeln, die hier gelten
 Mittelalterlich; keine Ansagen im Chat; niemand spricht mit Stimme (Jubel ohne Worte ist erlaubt, wie bei Ventor); keine Kreuze, auch nicht im Sand; jedes Wesen genau eine besondere Attacke; nie zu `c:bosses`; bestehende Welten bleiben heil.

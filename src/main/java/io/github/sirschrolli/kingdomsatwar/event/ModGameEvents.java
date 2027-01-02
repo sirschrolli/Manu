@@ -115,6 +115,7 @@ public final class ModGameEvents {
                 .then(io.github.sirschrolli.kingdomsatwar.war.fall.FallCommand.command())
                 .then(io.github.sirschrolli.kingdomsatwar.magpie.MagpieCommand.command())
                 .then(io.github.sirschrolli.kingdomsatwar.games.ArenaCommand.command())
+                .then(io.github.sirschrolli.kingdomsatwar.gardens.GardenCommand.command())
                 .then(fishingContestCommand())
                 .then(campfireCommand()));
     }

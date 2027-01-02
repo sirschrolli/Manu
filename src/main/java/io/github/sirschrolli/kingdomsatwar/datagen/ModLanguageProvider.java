@@ -52,6 +52,7 @@ public class ModLanguageProvider extends LanguageProvider {
         FallLang.register(this::text);
         MagpieLang.register(this::text);
         GamesLang.register(this::text);
+        HangingGardensLang.register(this::text);
         WhaleLang.register(this::text);
         DeepLang.register(this::text);
         CreeperLang.register(this::text);

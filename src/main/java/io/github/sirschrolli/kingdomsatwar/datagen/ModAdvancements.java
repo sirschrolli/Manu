@@ -727,6 +727,15 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Third Time's the Charm", "Aller guten Dinge sind drei", "Win a tournament in the Grand Arena", "Gewinne ein Turnier in der Großen Arena");
         node("kingdoms/arena_bet", "kingdoms/arena_duel", () -> ModItems.GOLD_COIN.get()).when("won", p -> granted())
                 .text("I Knew It!", "Ich hab's gewusst!", "Win a bet in the Grand Arena", "Gewinne eine Wette in der Großen Arena");
+        // die Hängenden Gärten (seit 2.0)
+        node("kingdoms/garden_first", "kingdoms/court", () -> ModBlocks.LAVENDER.get().asItem()).when("bloomed", p -> granted())
+                .text("Green Thumb", "Grüner Daumen", "Bring the gardener of the Hanging Gardens a rare flower", "Bring der Gärtnerin der Hängenden Gärten eine seltene Blume");
+        node("kingdoms/garden_half", "kingdoms/garden_first", () -> ModBlocks.MOONFLOWER.get().asItem()).when("bloomed", p -> granted())
+                .text("Ten Kinds of Spring", "Zehnerlei Frühling", "Let ten rare flowers bloom in the Hanging Gardens", "Lass in den Hängenden Gärten zehn seltene Blumen blühen");
+        node("kingdoms/garden_full", "kingdoms/garden_half", () -> io.github.sirschrolli.kingdomsatwar.registry.HangingGardens.CROWN.get()).challenge().when("bloomed", p -> granted())
+                .text("In Full Bloom", "Alles blüht", "Complete the herbarium with all twenty rare flowers", "Vervollständige das Herbarium mit allen zwanzig seltenen Blumen");
+        node("kingdoms/garden_gift", "kingdoms/garden_first", () -> io.github.sirschrolli.kingdomsatwar.registry.HangingGardens.BOUQUET.get()).when("given", p -> granted())
+                .text("Say It with Flowers", "Sag's mit Blumen", "Give an envoy a bouquet from the Hanging Gardens", "Schenke einem Gesandten einen Strauß aus den Hängenden Gärten");
         node("kingdoms/judge", "kingdoms/court", vanilla(Items.WRITABLE_BOOK)).challenge().when("judged", p -> granted())
                 .text("In the Name of the People", "Im Namen des Volkes", "Judge rightly five times at court", "Urteile fünfmal richtig vor Gericht");
         node("kingdoms/cat_knight", "kingdoms/court", vanilla(Items.COD)).when("knighted", p -> granted())

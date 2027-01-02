@@ -99,9 +99,18 @@ public final class Seating {
             }
             this.known = found;
         }
+        return this.choose(this.known, allowed);
+    }
+
+    /** Dasselbe unter Plätzen, die man schon kennt (die Bänke in den Hängenden Gärten). */
+    public boolean choose(List<BlockPos> seats, Predicate<BlockPos> allowed) {
+        if (this.seat != null || this.mob.isPassenger()) {
+            return this.seat != null;
+        }
+        Level level = this.mob.level();
         RandomSource random = this.mob.getRandom();
-        for (int attempt = 0; attempt < 8 && !this.known.isEmpty(); attempt++) {
-            BlockPos pos = this.known.get(random.nextInt(this.known.size()));
+        for (int attempt = 0; attempt < 8 && !seats.isEmpty(); attempt++) {
+            BlockPos pos = seats.get(random.nextInt(seats.size()));
             BlockPos next = free(level, pos) && allowed.test(pos) && !this.taken(level, pos) ? this.step(level, pos) : null;
             if (next != null) {
                 this.seat = pos;

@@ -15,8 +15,8 @@ final class GardenLang {
                 "Aus weißem Kalzit gehauen – am schönsten auf einem Sockel");
         // die Hängenden Gärten (seit 2.0, Vorschau 36)
         text.add("building.kingdomsatwar.hanging_gardens", "Hanging Gardens", "Hängende Gärten");
-        text.add("building.kingdomsatwar.hanging_gardens.description", "Four terraces full of flowers and water, and twenty beds for rare blooms. One per settlement",
-                "Vier Terrassen voller Blumen und Wasser, zwanzig Beete für seltene Blüten. Einer je Siedlung");
+        text.add("building.kingdomsatwar.hanging_gardens.description", "Terraces, waterfalls and twenty beds for rare flowers. Only one per settlement",
+                "Terrassen, Wasserfälle und zwanzig Beete für seltene Blumen. Nur einmal je Siedlung");
         text.add("building.kingdomsatwar.hanging_gardens.design.0", "Terraces below a blue dome", "Terrassen unter blauer Kuppel");
         text.add("block.kingdomsatwar.purple_blossom_vine", "Purple Blossom Vine", "Violette Blütenranke");
         text.add("block.kingdomsatwar.pink_blossom_vine", "Pink Blossom Vine", "Rosa Blütenranke");

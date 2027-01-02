@@ -1,8 +1,9 @@
 package io.github.sirschrolli.kingdomsatwar.games;
 
 import io.github.sirschrolli.kingdomsatwar.architect.WonderPlans;
+import io.github.sirschrolli.kingdomsatwar.architect.WonderSite;
 import io.github.sirschrolli.kingdomsatwar.arena.StagePlan;
-import io.github.sirschrolli.kingdomsatwar.economy.town.Blueprint;
+
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
 import java.util.ArrayList;
@@ -90,48 +91,29 @@ public final class ArenaPlan {
 
     /** Eine Stelle der Zeichnung in der Welt. */
     public static BlockPos block(Town.Building arena, int x, int y, int z) {
-        return Blueprint.world(arena.origin(), arena.rotation(), WonderPlans.local(WonderPlans.ARENA, x, y, z));
+        return new WonderSite(arena).block(x, y, z);
     }
 
     /** Dasselbe auf den Punkt genau ({@code 0/0/0} ist die Mitte des mittleren Blocks auf dem Sand). */
     public static Vec3 at(Town.Building arena, double x, double y, double z) {
-        Vec3 off = turn(arena.rotation(), x, z);
-        BlockPos middle = block(arena, 0, 0, 0);
-        return new Vec3(middle.getX() + 0.5 + off.x, middle.getY() + y, middle.getZ() + 0.5 + off.z);
+        return new WonderSite(arena).at(x, y, z);
     }
 
     /** Von der Welt zurück in die Zeichnung. */
     public static Vec3 from(Town.Building arena, Vec3 world) {
-        BlockPos middle = block(arena, 0, 0, 0);
-        Rotation back = switch (arena.rotation()) {
-            case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
-            case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
-            default -> arena.rotation();
-        };
-        Vec3 off = turn(back, world.x - middle.getX() - 0.5, world.z - middle.getZ() - 0.5);
-        return new Vec3(off.x, world.y - middle.getY(), off.z);
+        return new WonderSite(arena).from(world);
     }
 
     /** Wohin eine Blickrichtung der Zeichnung in der Welt zeigt. */
     public static float yaw(Town.Building arena, float yaw) {
-        return Mth.wrapDegrees(yaw + 90.0f * quarters(arena.rotation()));
+        return new WonderSite(arena).yaw(yaw);
     }
 
     public static int quarters(Rotation rotation) {
-        return switch (rotation) {
-            case NONE -> 0;
-            case CLOCKWISE_90 -> 1;
-            case CLOCKWISE_180 -> 2;
-            case COUNTERCLOCKWISE_90 -> 3;
-        };
+        return WonderSite.quarters(rotation);
     }
 
     public static Vec3 turn(Rotation rotation, double x, double z) {
-        return switch (rotation) {
-            case NONE -> new Vec3(x, 0.0, z);
-            case CLOCKWISE_90 -> new Vec3(-z, 0.0, x);
-            case CLOCKWISE_180 -> new Vec3(-x, 0.0, -z);
-            case COUNTERCLOCKWISE_90 -> new Vec3(z, 0.0, -x);
-        };
+        return WonderSite.turn(rotation, x, z);
     }
 }

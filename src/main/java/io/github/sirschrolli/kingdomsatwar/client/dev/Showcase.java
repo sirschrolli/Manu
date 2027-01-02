@@ -199,6 +199,13 @@ final class Showcase {
                 case "arena_film2" -> GamesShowcase.duels(steps, 5, 9);
                 case "arena_gesichter" -> GamesShowcase.faces(steps);
                 case "gaerten_bau" -> TerraceShowcase.building(steps);     // seit 2.0: die Hängenden Gärten
+                case "gaerten_leben" -> TerraceShowcase.life(steps);
+                case "gaerten_pflanzen" -> TerraceShowcase.planting(steps);
+                case "gaerten_fenster" -> TerraceShowcase.windows(steps);
+                case "gaerten_dinge" -> TerraceShowcase.things(steps);
+                case "gaerten_stadt" -> TerraceShowcase.city(steps);
+                case "gaerten_riecht" -> TerraceShowcase.smelling(steps);
+                case "gaerten_geschenk" -> TerraceShowcase.presents(steps);
                 case "arena_nacht" -> GamesShowcase.night(steps);
                 case "elster_duell" -> MagpieShowcase.duel(steps);
                 case "elster_bund" -> MagpieShowcase.pact(steps);

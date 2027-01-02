@@ -375,6 +375,7 @@ public final class ModGameTests {
         FallGameTests.init();       // seit 2.0: Reiche zerfallen, neue entstehen
         MagpieGameTests.init();     // seit 2.0: die Diebesgilde
         GamesGameTests.init();      // seit 2.0: die Große Arena
+        TerraceGameTests.init();    // seit 2.0: die Hängenden Gärten
         RuinGameTests.init();       // seit 2.0, Teil 10: Flüchtlinge und geplünderte Dörfer
         OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten
         RogueGameTests.init();      // seit 2.0: Räuber und Piraten in 3D
@@ -690,6 +691,7 @@ public final class ModGameTests {
         FallGameTests.register(event);
         MagpieGameTests.register(event);
         GamesGameTests.register(event);
+        TerraceGameTests.register(event);
         OwnTroopGameTests.register(event);
         RogueGameTests.register(event);
         CivilGameTests.register(event);

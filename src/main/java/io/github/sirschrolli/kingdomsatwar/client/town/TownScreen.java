@@ -177,6 +177,13 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         buildPage = Mth.clamp(page, 0, BUILDINGS_PAGE);
     }
 
+    /** Für Vorführungen: auf der Seite der Wunder die Zeichnung dieses Wunders zeigen. */
+    public static void showWonder(BuildingType type) {
+        if (net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof TownScreen screen) {
+            screen.shownWonder = type;
+        }
+    }
+
     /** Für Vorführungen: im Reiter Bauen die eigenen Baupläne zeigen. */
     public void showPlans() {
         this.tab = Tab.BUILD;

@@ -544,6 +544,8 @@ public class ModModelProvider extends ModelProvider {
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.GINGERBREAD_HEART.get(), false);
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.FLOWER_WREATH.get(), true);
         laurel(items, io.github.sirschrolli.kingdomsatwar.registry.ArenaGames.LAUREL.get());
+        grown(items, io.github.sirschrolli.kingdomsatwar.registry.HangingGardens.CROWN.get(), true);
+        grown(items, io.github.sirschrolli.kingdomsatwar.registry.HangingGardens.BOUQUET.get(), false);
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Crowning.ROYAL_MANTLE.get());
         solid(items, ModItems.POWDER_KEG.get());
         // Bauplan: die eigenen Pläne (Dragon Architect) als Blaupause, die der Siedlung auf Pergament
@@ -1150,6 +1152,17 @@ public class ModModelProvider extends ModelProvider {
         var flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
         var head = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/fair/arena_laurel_kopf"));
         var hand = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/fair/arena_laurel"));
+        items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(new net.minecraft.client.renderer.item.properties.select.DisplayContext(), hand,
+                net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat),
+                net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.HEAD), head)));
+    }
+
+    /** Strauß und Krone aus den Hängenden Gärten: im Inventar das gezeichnete Bild, sonst räumlich; die Krone liegt auf dem Kopf ({@code worn}) noch einmal anders. */
+    private static void grown(ItemModelGenerators items, Item item, boolean worn) {
+        var flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
+        String name = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+        var hand = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/gardens/" + name));
+        var head = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/gardens/" + name + (worn ? "_kopf" : "")));
         items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(new net.minecraft.client.renderer.item.properties.select.DisplayContext(), hand,
                 net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat),
                 net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.HEAD), head)));

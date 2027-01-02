@@ -53,7 +53,7 @@ public interface Townsfolk {
 
     /** Gesten, die der Server auslösen kann ({@link #act()}). */
     java.util.List<String> ACTS = java.util.List.of("-", "verneigt", "nickt", "lacht", "redet_a", "redet_b", "redet_c", "kratzt", "winkt", "schaut", "blaest", "knickst", "speit_feuer",
-            "stoesst_an", "bietet_an", "fordert_auf", "staunt");
+            "stoesst_an", "bietet_an", "fordert_auf", "staunt", "riecht");
     int ACT_BITS = 5;
 
     /** Die letzte Geste, die er machen sollte: unten {@link #ACT_BITS} Bits die Nummer in {@link #ACTS}, darüber ein Zähler (0: noch keine). Sie gilt auch in einer besonderen Haltung. */

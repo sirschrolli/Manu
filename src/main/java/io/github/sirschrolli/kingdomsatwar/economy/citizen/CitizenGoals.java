@@ -522,6 +522,14 @@ final class CitizenGoals {
                     tavern = b.bounds();
                 }
             }
+            // seit 2.0: Wer schon in den Hängenden Gärten ist, sitzt dort zwischen den Blumen
+            if (!rain && io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.inside(town, this.citizen.position())) {
+                this.citizen.seating().choose(io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.benches(town), level::isLoaded);
+                return;
+            }
+            if (this.spot != null && io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.inside(town, Vec3.atBottomCenterOf(this.spot))) {
+                return;                                                                        // (er ist auf dem Weg dorthin)
+            }
             if (tavern != null && (rain || this.citizen.getRandom().nextInt(3) > 0) && this.citizen.seating().choose(tavern, pos -> true)) {
                 return;
             }
@@ -539,6 +547,10 @@ final class CitizenGoals {
             }
             Vec3 at = Vec3.atBottomCenterOf(this.spot);
             if (this.citizen.position().distanceToSqr(at) > 1.5 * 1.5) {
+                Town home = this.citizen.town();
+                if (home != null) {
+                    at = Vec3.atBottomCenterOf(io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.way(home, this.citizen.position(), this.spot));
+                }
                 if (--this.repath <= 0 || this.citizen.getNavigation().isDone()) {
                     this.repath = 40;
                     this.citizen.getNavigation().moveTo(at.x, at.y, at.z, 0.55);
@@ -610,6 +622,11 @@ final class CitizenGoals {
             }
             BlockPos banner = town.banner();
             net.minecraft.world.level.Level level = this.citizen.level();
+            // ein Spaziergang durch die Hängenden Gärten
+            BlockPos bed = !rain && this.citizen.getRandom().nextInt(5) < 3 ? io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.stroll(town, this.citizen.getRandom()) : null;
+            if (bed != null && level.isLoaded(bed) && io.github.sirschrolli.kingdomsatwar.entity.villager.VillagerGoals.standable(level, bed)) {
+                return bed;
+            }
             for (int attempt = 0; attempt < 16; attempt++) {
                 double angle = this.citizen.getRandom().nextDouble() * Math.PI * 2.0;
                 double r = 3.0 + this.citizen.getRandom().nextDouble() * 4.0;

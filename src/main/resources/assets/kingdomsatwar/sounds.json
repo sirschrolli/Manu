@@ -23950,6 +23950,32 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.games.gong"
   },
+  "gardens.bloomed": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:gardens/erbluehen1",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.gardens.bloomed"
+  },
+  "gardens.pour": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:gardens/giessen1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:gardens/giessen2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "kingdomsatwar:gardens/giessen3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.gardens.pour"
+  },
   "hero.pat": {
     "subtitle": "subtitles.kingdomsatwar.hero.pat",
     "sounds": [

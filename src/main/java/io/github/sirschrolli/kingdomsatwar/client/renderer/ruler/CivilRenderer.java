@@ -48,6 +48,8 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
     /** So nah (Blöcke) stehen zwei, die miteinander reden, und so nah muss ein Spieler kommen, damit man ihn grüßt. */
     private static final double CHAT = 3.2;
     private static final double GREET = 5.0;
+    /** Dasselbe Bild wird manchmal zweimal ausgerechnet, das zweite Mal für einen Augenblick davor: So weit (Ticks) darf die Zeit zurückgehen, ohne dass eine Geste verloren geht. */
+    private static final float BACK = 2.0f;
     /** So lange (Ticks) rennt er noch kopflos, nachdem ihm jemand wehgetan hat. */
     private static final float SCARED = 160.0f;
     /** So hoch über seinen Füßen sitzt er (Blöcke): in tools/entitygen/rulers/truppen_alltag.py die Haltung „sitzt_da“. */
@@ -297,6 +299,7 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
             boolean first = habit.act == Integer.MIN_VALUE;
             habit.act = act;
             int number = act & (1 << Townsfolk.ACT_BITS) - 1;
+
             if (!first && number > 0 && number < Townsfolk.ACTS.size()) {
                 habit.gesture = null;
                 habit.told = Townsfolk.ACTS.get(number);
@@ -305,8 +308,8 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         }
         if (habit.told != null) {
             float ticks = TroopTimes.of("alltag").get(habit.told).ticks();
-            if (time >= habit.from && time < habit.from + ticks) {
-                at[0] = (time - habit.from) / ticks;
+            if (time >= habit.from - BACK && time < habit.from + ticks) {
+                at[0] = Math.max(0.0f, time - habit.from) / ticks;
                 habit.next = Math.max(habit.next, time + 30.0f);
                 return habit.told;
             }
@@ -323,8 +326,8 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
         }
         if (habit.gesture != null) {
             float ticks = TroopTimes.of("alltag").get(habit.gesture).ticks();
-            if (time < habit.from + ticks && time >= habit.from) {
-                at[0] = (time - habit.from) / ticks;
+            if (time < habit.from + ticks && time >= habit.from - BACK) {
+                at[0] = Math.max(0.0f, time - habit.from) / ticks;
                 return habit.gesture;
             }
             habit.gesture = null;

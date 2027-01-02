@@ -111,6 +111,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.Embassy.init();         // seit 2.0: Geschenke, Gesandtschaften und Mündel
         io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.init();     // seit 2.0: die Diebesgilde „Die Elstern“
         io.github.sirschrolli.kingdomsatwar.registry.ArenaGames.init();      // seit 2.0: die Spiele in der Großen Arena
+        io.github.sirschrolli.kingdomsatwar.registry.HangingGardens.init();  // seit 2.0: die Hängenden Gärten
         io.github.sirschrolli.kingdomsatwar.registry.Gardens.init();         // seit 3.2.1: Gärten und Statuen
         io.github.sirschrolli.kingdomsatwar.registry.Mirrors.init();         // seit 3.2.2: die Spiegelwelt
         io.github.sirschrolli.kingdomsatwar.registry.Secrets.init();         // seit 3.2.3: Geheimgänge

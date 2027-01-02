@@ -48,7 +48,7 @@ public final class SessionState {
             "war.feud.RealmChart: JOBS",
             "war.fall.Successions: NOW", "war.fall.Takeover: RUNNING",
             "magpie.Heists: RUNNING", "magpie.Smoke: CLOUDS", "magpie.Nest: DENS WORKS PATIENCE", "magpie.Contacts: ASKS VISITS TOLD",
-            "games.Arenas: OPEN", "games.ArenaTalk: ASKED",
+            "games.Arenas: OPEN", "games.ArenaTalk: ASKED", "gardens.GardenSites: OPEN", "gardens.GardenTalk: ASKED",
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",
             "voidrealm.VoidGate: OPENINGS",
@@ -166,6 +166,7 @@ public final class SessionState {
             "arena.StagePlan#PLANS",             // die Baupläne von Schrollis vier Bühnen (Dateien der Mod)
             "magpie.FlockEntity#perches",        // wo man auf dem Baum der Elstern sitzen kann (aus dem Bauplan)
             "games.ArenaPlan#seats",             // die Plätze auf den Rängen der Großen Arena (aus dem Bauplan)
+            "gardens.GardenPlan#beds", "gardens.GardenPlan#benches", "gardens.Bloom#ALL",   // die Beete, die Bänke und die zwanzig Blumen der Hängenden Gärten
             "architect.WonderPlans#PLANS",       // die Baupläne der Wunder
             "abyss.AbyssFeatures#ENTRIES", "army.Formation#OFFSETS", "command.DimensionCommand#NAMES", "command.KawPlaces#SITES",
             "command.KawPlaces#BOSSES", "dungeon.DungeonPlan#CACHE", "economy.town.BuildingType#PLANS", "end.EndRealms#ENTRIES",

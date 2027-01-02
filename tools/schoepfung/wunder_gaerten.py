@@ -104,7 +104,9 @@ def treppe(b: Buehne):
         for seite in (-1, 1):
             for s in range(HOCH):
                 zz = zv - HOCH + s
-                if s % 2 == 0:
+                if s == 2:
+                    b.block(3 * seite, y0 + s + 2, zz, "laterne")                                  # (abends leuchtet die ganze Treppe)
+                elif s % 2 == 0:
                     b.block(3 * seite, y0 + s + 2, zz, ("topf_rot", "topf_lavendel", "topf_rose", "topf_weiss")[(s // 2 + i) % 4])
                 farbe = RANKEN[(i + (seite > 0) * 2) % 4]
                 lang = (2, 3, 1, 3, 2)[s]
@@ -128,6 +130,9 @@ def wasser(b: Buehne):
         b.flach(lauf & rinne, y, "wasser")
         b.flach(lauf & rinne, y - 1, "andesit")
         b.flach(lauf & (z == zv), y - 1, "blaukachel")
+    for i in range(3, -1, -1):                                                                     # (erst alle Rinnen, dann die Becken: Sonst deckten die Rinnen sie wieder zu)
+        hx, zv, zh = STUFEN[i]
+        y = boden(i + 1) - 1
         # der Fall vor der Wand
         b.flach(lauf & (z == zv - 1), boden(i), "wasserfall", y)
         # das Becken darunter (das unterste steht erhöht auf dem Platz)
@@ -143,6 +148,15 @@ def wasser(b: Buehne):
         # Seerosen, wo es ruhig ist
         u = b.wuerfel.random(x.shape)
         b.flach(becken & (z <= zv - 3) & (u < 0.30), yb + 1, "seerose")
+
+
+def bruecken(b: Buehne):
+    """Über jede Rinne führt vorn ein flacher Steg, damit man von der Treppe trockenen Fußes zu den Beeten kommt."""
+    x, z = b.x, b.z
+    ax = np.abs(x)
+    for i, reihen in ((1, (-19, -18)), (2, (-12, -11)), (3, (-5,))):
+        for zz in reihen:
+            b.flach((ax >= LAUF[0] - 1) & (ax <= LAUF[1] + 1) & (z == zz), boden(i), "kalkstufe_u")
 
 
 def pavillon(b: Buehne):
@@ -264,8 +278,8 @@ def gruen(b: Buehne):
                 lang = int(round(-0.9 + 4.6 * welle * w.uniform(0.55, 1.0)))
                 stellen = []
                 for t in range(lang):
-                    if b.v[xx + dx + WEIT, y - 1 - t - UNTEN, zz + dz + WEIT]:
-                        break
+                    if b.v[xx + dx + WEIT, y - 1 - t - UNTEN, zz + dz + WEIT] or b.v[xx + WEIT, y - 1 - t - UNTEN, zz + WEIT] in (0, NUMMER["hohl"]):
+                        break                                                                      # (vor den Bögen hängt nichts: Dort fehlt ihnen beim Bauen der Halt)
                     stellen.append(y - 1 - t)
                 for h in stellen:
                     b.block(xx + dx, h, zz + dz, f"ranke_{farbe}_{richtung}" + ("_e" if h == stellen[-1] else ""))
@@ -344,7 +358,7 @@ def beete(b: Buehne):
         b.flach(da, y - 1, "beet")
 
 
-BLUMEN_NR = [NUMMER[n] for n in ("margerite", "kornblume", "tulpe_rot", "tulpe_rosa", "tulpe_orange", "lauch", "mohn", "farn", "lavendel", "gartenrose", "maigloeckchen")]
+BLUMEN_NR = [NUMMER[n] for n in ("margerite", "kornblume", "tulpe_rot", "tulpe_rosa", "tulpe_orange", "lauch", "mohn", "farn", "lavendel", "gartenrose", "maigloeckchen", "grasbueschel")]
 
 
 def bauen() -> Buehne:
@@ -357,6 +371,7 @@ def bauen() -> Buehne:
     pavillon(b)
     gruen(b)
     beete(b)
+    bruecken(b)
     zier(b)
     for s in (-1, 1):
         kirsche(b, s * 20, boden(1), -16)

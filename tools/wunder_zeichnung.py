@@ -23,7 +23,7 @@ ZIEL = Path(__file__).resolve().parents[1] / "src/main/resources/assets/kingdoms
 W, H = 472, 220
 TINTE = np.array([62, 40, 26], float)
 #: Auge, Blickpunkt, Öffnung (Grad), so weit ist das Bild nach oben gerückt
-BLICKE = {"wunder_arena": ((-40.0, 33.0, -66.0), (-1.0, 4.0, -4.0), 59.0)}
+BLICKE = {"wunder_arena": ((-40.0, 33.0, -66.0), (-1.0, 4.0, -4.0), 59.0), "wunder_gaerten": ((-52.0, 34.0, -78.0), (1.0, 12.3, -4.0), 62.0)}
 SONNE = np.array([-0.62, 0.66, -0.42])
 
 
