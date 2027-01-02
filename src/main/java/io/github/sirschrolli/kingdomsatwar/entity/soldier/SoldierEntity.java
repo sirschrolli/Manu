@@ -1,6 +1,7 @@
 package io.github.sirschrolli.kingdomsatwar.entity.soldier;
 
 import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.entity.Owners;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import io.github.sirschrolli.kingdomsatwar.registry.ModItems;
 import io.github.sirschrolli.kingdomsatwar.registry.ModSounds;
@@ -504,7 +505,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
             this.eatRation(day, true);
         } else if (!this.isHungry()) {
             this.entityData.set(DATA_HUNGRY, true);
-            if (this.getOwner() instanceof ServerPlayer player && player.distanceToSqr(this) < 64.0 * 64.0) {
+            if (Owners.here(this) instanceof ServerPlayer player && player.distanceToSqr(this) < 64.0 * 64.0) {
                 player.sendOverlayMessage(Component.translatable("message.kingdomsatwar.soldier_hungry", this.getDisplayName())
                         .withStyle(ChatFormatting.RED));
             }
@@ -2230,8 +2231,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
             if (SoldierEntity.this.getMode() != MODE_FOLLOW || SiegeCrew.isCrew(SoldierEntity.this)) {
                 return false;
             }
-            LivingEntity owner = SoldierEntity.this.getOwner();
-            if (owner == null || owner.isSpectator() || SoldierEntity.this.distanceToSqr(owner) < 5.0 * 5.0) {
+            LivingEntity owner = Owners.here(SoldierEntity.this);
+            if (owner == null || SoldierEntity.this.distanceToSqr(owner) < 5.0 * 5.0) {
                 return false;
             }
             this.owner = owner;
@@ -2240,8 +2241,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
 
         @Override
         public boolean canContinueToUse() {
-            // einem Zuschauer, der davonfliegt, läuft keiner mehr nach (sonst drängen sich alle an der nächsten Kante, bis einer fällt)
-            return this.owner != null && this.owner.isAlive() && !this.owner.isSpectator() && SoldierEntity.this.getMode() == MODE_FOLLOW
+            // geht er durch ein Tor oder fliegt als Zuschauer davon, läuft ihm keiner mehr nach
+            return this.owner != null && this.owner.isAlive() && Owners.here(SoldierEntity.this) == this.owner && SoldierEntity.this.getMode() == MODE_FOLLOW
                     && SoldierEntity.this.distanceToSqr(this.owner) > 3.0 * 3.0;
         }
 
@@ -2388,7 +2389,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
                 return false;
             }
             // wer dem Herrn folgt, legt sich hin, sobald er selbst schläft; daheim auch die Wachen auf Patrouille
-            LivingEntity owner = self.getOwner();
+            LivingEntity owner = Owners.here(self);
             boolean ownerAsleep = self.getMode() == MODE_FOLLOW && owner != null && owner.isSleeping() && self.distanceToSqr(owner) < 48.0 * 48.0;
             return ownerAsleep || !self.isOnCampaign() && self.getMode() == MODE_PATROL;
         }
@@ -2620,7 +2621,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
 
         @Override
         public boolean canUse() {
-            LivingEntity owner = SoldierEntity.this.getOwner();
+            LivingEntity owner = Owners.here(SoldierEntity.this);      // (was ihm in einer anderen Welt geschieht, geht die Leute hier nichts an)
             if (owner == null) {
                 return false;
             }
