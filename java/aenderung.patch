@@ -473,7 +473,7 @@ index d22452ef..21504431 100644
          text.add("ward.kingdomsatwar.wish.story.clever", "Tell me something about yourself. I always wonder how one begins with nothing and ends up with a town.",
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FallLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FallLang.java
 new file mode 100644
-index 00000000..c77c63fd
+index 00000000..31aed4e7
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FallLang.java
 @@ -0,0 +1,51 @@
@@ -499,7 +499,7 @@ index 00000000..c77c63fd
 +        // ---- was die Boten sagen
 +        text.add("fall.kingdomsatwar.plea.rebel", "Things cannot go on like this in %1$s! %2$s My lord will claim the throne.", "So kann es in %1$s nicht weitergehen! %2$s Mein Herr will auf den Thron.");
 +        text.add("fall.kingdomsatwar.plea.ruler", "A traitor from %1$s wants the crown! %2$s But that gives him no right to it.", "Ein Verräter aus %1$s will die Krone! %2$s Aber das gibt ihm kein Recht dazu.");
-+        text.add("fall.kingdomsatwar.accept", "Half at once, the rest after the victory. And a ruler who will not forget it.", "Die Hälfte sofort, der Rest nach dem Sieg. Und ein Herrscher, der es dir nicht vergisst.");
++        text.add("fall.kingdomsatwar.accept", "Half the pay now, the rest later – and a friend on the throne.", "Halber Lohn sofort, der Rest danach – und ein Freund auf dem Thron.");
 +        // ---- wie es ausging
 +        text.add("fall.kingdomsatwar.fallen", "%1$s is no more. %2$s has won the throne, and the land is now called %3$s.", "%1$s gibt es nicht mehr. %2$s hat den Thron gewonnen, und das Land heißt jetzt %3$s.");
 +        text.add("fall.kingdomsatwar.held", "%1$s has kept the throne. The rebels from %2$s are beaten, and %3$s breathes again.", "%1$s hat den Thron behalten. Die Aufständischen aus %2$s sind geschlagen, und %3$s atmet auf.");
@@ -744,7 +744,7 @@ index d62bee35..79f98721 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FallGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FallGameTests.java
 new file mode 100644
-index 00000000..76be198f
+index 00000000..1efcc2ba
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FallGameTests.java
 @@ -0,0 +1,264 @@
@@ -967,7 +967,7 @@ index 00000000..76be198f
 +        ServerLevel level = helper.getLevel();
 +        over(level);
 +        Realm old = RealmsGameTests.pick(Realm.Seat.KEEP, r -> !r.has(Realm.Trait.UNDERMANNED));
-+        RealmCastlePiece piece = WarGameTests.buildCastle(helper, old, Rotation.CLOCKWISE_90, 3400, 2600);
++        RealmCastlePiece piece = WarGameTests.buildCastle(helper, old, Rotation.CLOCKWISE_90, 3400, 2600, helper.absolutePos(BlockPos.ZERO).getY() + 4);   // (unter freiem Himmel)
 +        BoundingBox box = piece.getBoundingBox();
 +        for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
 +            for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
@@ -1032,6 +1032,26 @@ index 8f5ebd90..17f039af 100644
          OwnTroopGameTests.register(event);
          RogueGameTests.register(event);
          CivilGameTests.register(event);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarGameTests.java
+index 7fcfdb36..5ddf6d65 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/WarGameTests.java
+@@ -77,9 +77,14 @@ final class WarGameTests {
+      */
+     /** Eine Stammburg weit draußen bauen (Chunks laden, dann Chunk für Chunk errichten wie bei der Weltgenerierung). */
+     static RealmCastlePiece buildCastle(GameTestHelper helper, Realm realm, Rotation rotation, int dx, int dz) {
++        return buildCastle(helper, realm, rotation, dx, dz, helper.getLevel().getSeaLevel() + 20);
++    }
++
++    /** ({@code y}: die oberste Schicht des Hofs. Die Prüfwelt ist flach bis y = 3; was tiefer liegt, hat noch Erde über dem Hof.) */
++    static RealmCastlePiece buildCastle(GameTestHelper helper, Realm realm, Rotation rotation, int dx, int dz, int y) {
+         ServerLevel level = helper.getLevel();
+         BlockPos base = helper.absolutePos(BlockPos.ZERO);
+-        BlockPos center = new BlockPos(base.getX() + dx, level.getSeaLevel() + 20, base.getZ() + dz);
++        BlockPos center = new BlockPos(base.getX() + dx, y, base.getZ() + dz);
+         RealmCastlePiece piece = new RealmCastlePiece(realm, center, rotation, 4242L);
+         BoundingBox box = piece.getBoundingBox();
+         for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/inn/TravelerNews.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/inn/TravelerNews.java
 index bbde0d48..b2b1f6dd 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/inn/TravelerNews.java
