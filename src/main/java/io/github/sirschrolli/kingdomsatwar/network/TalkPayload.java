@@ -29,6 +29,11 @@ public record TalkPayload(int entity, Component title, ItemStack icon, Component
     public interface Partner {
         /** Der Spieler steht noch davor und hat Antwort {@code option} gewählt. */
         void answered(ServerPlayer player, int option);
+
+        /** So weit weg darf man stehen (Blöcke); der Arenameister nimmt Wetten von den Rängen an. */
+        default double reach() {
+            return 8.0;
+        }
     }
 
     /** Eine Antwort: was sie kostet (0: nichts) und ob sie gerade geht. */

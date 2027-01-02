@@ -45,6 +45,11 @@ public final class TroopGeometry {
         return load("civil");
     }
 
+    /** Was nur die Kämpfer der Großen Arena tragen (tools/entitygen/rulers/truppen_arena.py). */
+    public static LayerDefinition arena() {
+        return load("arena");
+    }
+
     private static LayerDefinition load(String name) {
         String path = "/assets/kingdomsatwar/troop/" + name + ".geo";
         try (InputStream raw = TroopGeometry.class.getResourceAsStream(path)) {

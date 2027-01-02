@@ -382,7 +382,7 @@ public final class Upkeep {
         if (!own || !project.type.costsMaterials()) {
             return null;
         }
-        Item precious = project.custom == null ? null : BuildRules.precious(step.state(), true);
+        Item precious = project.custom == null || project.type.wonder() ? null : BuildRules.precious(step.state(), true);
         if (precious != null) {
             ItemStack rest = TownStorage.storeElsewhere(level, town, new ItemStack(precious), pos);
             if (!rest.isEmpty()) {

@@ -135,6 +135,25 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         return assemble(wear, who.moves, folk, hair, random.nextInt(TroopData.PEOPLE.size()), TroopData.ROGUE_BONES, TroopData.ROGUE);
     }
 
+    private static final Map<String, TroopLook> FIGHTERS = new HashMap<>();
+
+    /** Ein Kämpfer der Großen Arena oder ihr Meister (seit 2.0, {@link TroopData#FIGHTERS}): jeder hat sein festes Aussehen. {@code bare}: ohne Waffen. */
+    public static TroopLook fighter(String id, String moves, boolean bare) {
+        return FIGHTERS.computeIfAbsent(id + "/" + moves + (bare ? "-" : "+"), key -> {
+            TroopData.Chief who = TroopData.FIGHTERS.getOrDefault(id, TroopData.FIGHTERS.values().iterator().next());
+            List<String> wear = new ArrayList<>(who.wear());
+            if (bare) {
+                wear.removeIf(piece -> piece.startsWith("wp_"));
+            }
+            List<String> folk = new ArrayList<>(List.of("face_" + who.face()));
+            if (!who.beard().isEmpty()) {
+                folk.add("beard_" + who.beard());
+            }
+            folk.addAll(who.scars());
+            return assemble(wear, moves, folk, who.hair(), who.people(), TroopData.ARENA_BONES, TroopData.ARENA);
+        });
+    }
+
     /** Jemand aus dem Alltag: sein Beruf, wer er ist, und was er gerade in der Hand hat ({@code null}: nichts aus dem Kleiderschrank); {@code asleep}: Hut und Gepäck liegen neben dem Bett. */
     private record Townsman(String role, boolean female, int number, @Nullable String tool, boolean asleep, String moves) {}
 

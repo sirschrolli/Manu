@@ -170,6 +170,14 @@ final class TroopTextures {
         }), "homespun " + palette);
     }
 
+    /** Was nur die Kämpfer der Großen Arena tragen: Kessel, Eberkopf, Löwenmähne … ({@code palette} aus troop/arena.json). */
+    static @Nullable Identifier arena(String palette) {
+        return texture(GEAR.computeIfAbsent("-" + palette + "+", id -> {
+            ResourceManager resources = Minecraft.getInstance().getResourceManager();
+            return new Entry(CompletableFuture.supplyAsync(() -> compose(resources, "arena", ramps(TroopData.PALETTES.get(palette)), new int[0][]), Util.backgroundExecutor()));
+        }), "arena " + palette);
+    }
+
     /** Festkleider in den Farben eines Reichs (auf dem Hofball, {@code name}: „gear“ oder „civil“): kein Wappen, weißer Pelz, und selbst ein armer Graf hat seinen Schmuck poliert. */
     static @Nullable Identifier festive(Realm realm, String name) {
         return texture(GEAR.computeIfAbsent(realm.id() + "~" + name, id -> {

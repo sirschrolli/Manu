@@ -32,6 +32,7 @@ public final class BattleThemes {
         put(BOSSES, "beast", "world_eater", "kraken", "reef", "quetzara", "moth", "star_weaver", "keeper", "anni", "anni2");
         put(BOSSES, "dark", "phasmor", "sordin", "soul_shepherd", "void", "magpie");
         put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden");
+        put(BOSSES, "warrior", "arena_baecker", "arena_kessel", "arena_netz", "arena_fuchs", "arena_eber", "arena_nord", "arena_turm", "arena_fecht", "arena_loewe");       // seit 2.0
         put(BOSSES, "royal", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar");       // seit 2.0: Krone und Klinge
         put(MINI_BOSSES, "beast", "brood_mother", "chorus_warden", "cyclops", "fungal_colossus", "jackal_warden", "keeper", "minotaur",
                 "moth", "mycelium_mother", "spider_queen", "star_weaver", "thorn_queen", "troll_father", "anni", "anni2", "urkriecher");

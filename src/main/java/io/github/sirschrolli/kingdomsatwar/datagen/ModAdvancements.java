@@ -716,6 +716,17 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Honour Among Thieves", "Ganovenehre", "Get the Magpies to work for you", "Bring die Elstern dazu, für dich zu arbeiten");
         node("kingdoms/magpie_job", "kingdoms/magpie_pact", () -> io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.SMOKE_BALL.get()).when("given", p -> granted())
                 .text("I Was Never Here", "Ich war nie hier", "Give the Magpies a job", "Gib den Elstern einen Auftrag");
+        // die Große Arena (seit 2.0)
+        node("kingdoms/arena_duel", "kingdoms/court", vanilla(Items.IRON_SWORD)).when("won", p -> granted())
+                .text("Bread and Games", "Brot und Spiele", "Win a duel in the Grand Arena", "Gewinne einen Zweikampf in der Großen Arena");
+        node("kingdoms/arena_champion", "kingdoms/arena_duel", () -> io.github.sirschrolli.kingdomsatwar.registry.ArenaGames.LAUREL.get()).challenge().when("won", p -> granted())
+                .text("Tame as a Kitten", "Zahm wie ein Kätzchen", "Defeat Leonard the Lion, the champion of the arena", "Besiege Leonhard den Löwen, den Champion der Arena");
+        node("kingdoms/arena_hunt", "kingdoms/arena_duel", vanilla(Items.BONE)).challenge().when("won", p -> granted())
+                .text("Animal Lover", "Tierfreund", "Survive all five rounds of the beast hunt", "Überstehe alle fünf Runden der Bestienhatz");
+        node("kingdoms/arena_cup", "kingdoms/arena_duel", vanilla(Items.GOLDEN_HELMET)).challenge().when("won", p -> granted())
+                .text("Third Time's the Charm", "Aller guten Dinge sind drei", "Win a tournament in the Grand Arena", "Gewinne ein Turnier in der Großen Arena");
+        node("kingdoms/arena_bet", "kingdoms/arena_duel", () -> ModItems.GOLD_COIN.get()).when("won", p -> granted())
+                .text("I Knew It!", "Ich hab's gewusst!", "Win a bet in the Grand Arena", "Gewinne eine Wette in der Großen Arena");
         node("kingdoms/judge", "kingdoms/court", vanilla(Items.WRITABLE_BOOK)).challenge().when("judged", p -> granted())
                 .text("In the Name of the People", "Im Namen des Volkes", "Judge rightly five times at court", "Urteile fünfmal richtig vor Gericht");
         node("kingdoms/cat_knight", "kingdoms/court", vanilla(Items.COD)).when("knighted", p -> granted())

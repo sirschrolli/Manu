@@ -423,13 +423,17 @@ public final class Town {
             if (!project.type.costsMaterials() || project.kind.tearsDown()) {
                 return null;
             }
+            // ein Wunder kostet nur jeden vierten Stein (seit 2.0)
+            if (project.type.wonder() && Math.floorMod(step.pos().getX() * 3 + step.pos().getY() * 5 + step.pos().getZ() * 7, io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.PAID) != 0) {
+                return null;
+            }
             return project.custom != null && !step.foundation() ? io.github.sirschrolli.kingdomsatwar.architect.BuildRules.material(step.state())
                     : Blueprint.cost(step);
         }
 
         /** Der kostbare Block, den ein Schritt eines eigenen Plans aus dem Lager braucht ({@code null}: keinen). */
         public static net.minecraft.world.item.@Nullable Item precious(Project project, Blueprint.Step step) {
-            return project.custom != null && !project.kind.tearsDown() && !step.foundation() && !step.state().isAir()
+            return project.custom != null && !project.type.wonder() && !project.kind.tearsDown() && !step.foundation() && !step.state().isAir()
                     ? io.github.sirschrolli.kingdomsatwar.architect.BuildRules.precious(step.state(), true) : null;
         }
 

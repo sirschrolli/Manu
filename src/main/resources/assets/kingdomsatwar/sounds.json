@@ -23849,6 +23849,107 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.fair.market"
   },
+  "games.crowd.boo": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:games/buh1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:games/buh2",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.games.crowd.boo"
+  },
+  "games.crowd.cheer": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:games/jubel1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:games/jubel2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:games/jubel3",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.games.crowd.cheer"
+  },
+  "games.crowd.clap": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:games/klatschen1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:games/klatschen2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.games.crowd.clap"
+  },
+  "games.crowd.gasp": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:games/staunen1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:games/staunen2",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.games.crowd.gasp"
+  },
+  "games.crowd.murmur": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:games/gemurmel1",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.games.crowd.murmur"
+  },
+  "games.crowd.stomp": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:games/stampfen1",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.games.crowd.stomp"
+  },
+  "games.gate_down": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:games/gitter_zu1",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.games.gate_down"
+  },
+  "games.gate_up": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:games/gitter1",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.games.gate_up"
+  },
+  "games.gong": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:games/gong1",
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.games.gong"
+  },
   "hero.pat": {
     "subtitle": "subtitles.kingdomsatwar.hero.pat",
     "sounds": [

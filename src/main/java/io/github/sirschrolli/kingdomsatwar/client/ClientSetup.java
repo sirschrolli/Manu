@@ -200,6 +200,7 @@ public final class ClientSetup {
         event.registerLayerDefinition(ModModelLayers.TROOP_FOLK, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::folk);
         event.registerLayerDefinition(ModModelLayers.TROOP_OWN, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::own);
         event.registerLayerDefinition(ModModelLayers.TROOP_ROGUE, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::rogue);
+        event.registerLayerDefinition(ModModelLayers.TROOP_ARENA, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::arena);
         event.registerLayerDefinition(ModModelLayers.TROOP_CIVIL, io.github.sirschrolli.kingdomsatwar.client.model.TroopGeometry::civil);
         event.registerLayerDefinition(ModModelLayers.ruler("harald"), io.github.sirschrolli.kingdomsatwar.client.model.geom.HaraldGeometry::createLayer);
         event.registerLayerDefinition(ModModelLayers.ruler("morwen"), io.github.sirschrolli.kingdomsatwar.client.model.geom.MorwenGeometry::createLayer);

@@ -206,6 +206,9 @@ public final class PlanLibrary {
 
     /** Die Vermessung eines eigenen Plans auf dem laufenden Server ({@code null}: unbekannt oder nicht ladbar). */
     public static @Nullable PlanScan scan(String id) {
+        if (WonderPlans.is(id)) {
+            return WonderPlans.scan(id);
+        }
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return null;
@@ -236,6 +239,9 @@ public final class PlanLibrary {
      * ({@link #scan}); für sie wird der ganze Bauplan nur gebaut, wenn ihn jemand ausdrücklich verlangt.
      */
     public static Blueprint blueprint(String id) {
+        if (WonderPlans.is(id)) {
+            return WonderPlans.blueprint(id);
+        }
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return EMPTY;
@@ -260,6 +266,9 @@ public final class PlanLibrary {
 
     /** Die Kurzfassung eines Plans auf dem laufenden Server ({@code null}: unbekannt). */
     public static @Nullable PlanInfo infoOf(String id) {
+        if (WonderPlans.is(id)) {
+            return WonderPlans.info(id);
+        }
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         return server == null ? null : of(server).info(id);
     }

@@ -88,6 +88,12 @@ final class TroopData {
     static final Set<String> YOUNG;
     /** Die Gesichter der Leute im Alltag ({@code m}, {@code f}). */
     static final Map<String, List<String>> CIVIL_FACES;
+    /** Was nur die Kämpfer der Großen Arena und ihr Meister tragen (arena.json), und wie jeder von ihnen aussieht. */
+    static final Map<String, List<String>> ARENA;
+    static final List<String> ARENA_BONES;
+    static final List<String> ARENA_FINE;
+    static final List<String> ARENA_SHOWN;
+    static final Map<String, Chief> FIGHTERS;
 
     /** Das Gerät ({@code null}: er hält den Gegenstand selbst; leer: nichts), die Haltung bei der Arbeit und der Handgriff. */
     record Work(@Nullable String tool, @Nullable String stance, String stroke) {}
@@ -119,9 +125,10 @@ final class TroopData {
         GUARDS = pieces(data.getAsJsonObject("guards"));
         JsonObject rogue = file("rogue");
         JsonObject civil = file("civil");
-        COVERS_TOP = all("coversTop", data, rogue, civil);
-        COVERS_HAIR = all("coversHair", data, rogue, civil);
-        COVERS_FACE = all("coversFace", data, rogue, civil);
+        JsonObject arena = file("arena");
+        COVERS_TOP = all("coversTop", data, rogue, civil, arena);
+        COVERS_HAIR = all("coversHair", data, rogue, civil, arena);
+        COVERS_FACE = all("coversFace", data, rogue, civil, arena);
         CLOSED = Set.copyOf(strings(data.getAsJsonArray("closed")));
         GEAR_BONES = bones(GEAR, List.of());
         FOLK_BONES = bones(FOLK, HAIR);
@@ -137,7 +144,7 @@ final class TroopData {
         ROGUE_FINE = strings(rogue.getAsJsonArray("fine"));
         ROGUES = roles(rogue.getAsJsonObject("roles"));
         Map<String, Map<String, String>> palettes = new HashMap<>();
-        for (JsonObject source : List.of(rogue, civil)) {
+        for (JsonObject source : List.of(rogue, civil, arena)) {
             source.getAsJsonObject("palettes").entrySet().forEach(e -> {
                 Map<String, String> palette = new HashMap<>();
                 e.getValue().getAsJsonObject().entrySet().forEach(c -> palette.put(c.getKey(), c.getValue().getAsString()));
@@ -161,6 +168,17 @@ final class TroopData {
         OLD = civil.has("old") ? Set.copyOf(strings(civil.getAsJsonArray("old"))) : Set.of();
         YOUNG = civil.has("young") ? Set.copyOf(strings(civil.getAsJsonArray("young"))) : Set.of();
         CIVIL_FACES = pieces(civil.getAsJsonObject("faces"));
+        ARENA = pieces(arena.getAsJsonObject("arena"));
+        ARENA_SHOWN = strings(arena.getAsJsonArray("shown"));
+        ARENA_BONES = bones(ARENA, ARENA_SHOWN);
+        ARENA_FINE = strings(arena.getAsJsonArray("fine"));
+        Map<String, Chief> fighters = new LinkedHashMap<>();
+        arena.getAsJsonObject("fighters").entrySet().forEach(e -> {
+            JsonObject c = e.getValue().getAsJsonObject();
+            fighters.put(e.getKey(), new Chief(strings(c.getAsJsonArray("wear")), c.get("face").getAsString(), c.get("hair").getAsString(), c.get("beard").getAsString(),
+                    strings(c.getAsJsonArray("scars")), c.get("people").getAsInt(), "arena_" + e.getKey()));
+        });
+        FIGHTERS = fighters;
         List<Chief> chiefs = new ArrayList<>();
         rogue.getAsJsonArray("captains").forEach(e -> {
             JsonObject c = e.getAsJsonObject();

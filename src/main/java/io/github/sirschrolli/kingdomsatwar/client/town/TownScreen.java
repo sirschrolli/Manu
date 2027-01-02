@@ -2217,24 +2217,31 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
         Component castle = Component.translatable("gui.kingdomsatwar.town.build.page.castle");
         // seit 1.0 Beta 17 als dritte Seite die fertigen Gebäude: wo sie stehen, wer sie nutzt, was fehlt – ausbessern und abreißen
         Component buildings = Component.translatable("gui.kingdomsatwar.town.build.page.buildings");
-        int w1 = this.font.width(settlement) + 12;
-        int w2 = this.font.width(castle) + 12;
-        int w3 = this.font.width(buildings) + 12;
+        // seit 2.0 die Wunder
+        Component wonders = Component.translatable("gui.kingdomsatwar.town.build.page.wonders");
+        int w1 = this.font.width(settlement) + 10;
+        int w2 = this.font.width(castle) + 10;
+        int w3 = this.font.width(wonders) + 10;
+        int w4 = this.font.width(buildings) + 10;
+        int all = w1 + w2 + w3 + w4 + 6;
         this.choice(g, x0 + 2, y0 + 1, w1, 13, settlement, buildPage == 0, mouseX, mouseY, () -> buildPage = 0);
         this.choice(g, x0 + 4 + w1, y0 + 1, w2, 13, castle, buildPage == 1, mouseX, mouseY, () -> buildPage = 1);
-        this.choice(g, x0 + 6 + w1 + w2, y0 + 1, w3, 13, buildings, buildPage == BUILDINGS_PAGE, mouseX, mouseY, () -> buildPage = BUILDINGS_PAGE);
+        this.choice(g, x0 + 6 + w1 + w2, y0 + 1, w3, 13, wonders, buildPage == 2, mouseX, mouseY, () -> buildPage = 2);
+        this.choice(g, x0 + 8 + w1 + w2 + w3, y0 + 1, w4, 13, buildings, buildPage == BUILDINGS_PAGE, mouseX, mouseY, () -> buildPage = BUILDINGS_PAGE);
         if (v.care().buildings().stream().anyMatch(b -> b.damaged() && b.busy() != 1)) {
             // ein rotes „!“, wenn etwas beschädigt ist (und noch niemand den Auftrag hat, es auszubessern)
-            g.fill(x0 + 3 + w1 + w2 + w3, y0, x0 + 9 + w1 + w2 + w3, y0 + 9, 0xFFB0453A);
-            g.text(this.font, "!", x0 + 5 + w1 + w2 + w3, y0 + 1, 0xFFF3E6C4, false);
+            g.fill(x0 - 1 + all, y0, x0 + 5 + all, y0 + 9, 0xFFB0453A);
+            g.text(this.font, "!", x0 + 1 + all, y0 + 1, 0xFFF3E6C4, false);
         }
         if (buildPage == BUILDINGS_PAGE) {
             this.drawBuildings(g, x0, y0 + 18, mouseX, mouseY);
             return;
         }
         Component hint = Component.translatable(v.isOwner() ? "gui.kingdomsatwar.town.build.take" : "gui.kingdomsatwar.town.build.foreign");
-        int room = CONTENT_W - 16 - w1 - w2 - w3;
-        this.centeredFit(g, hint, x0 + CONTENT_W - 4 - room / 2, y0 + 4, room, MUTED);
+        int room = CONTENT_W - 12 - all;
+        if (room > 70) {
+            this.centeredFit(g, hint, x0 + CONTENT_W - 4 - room / 2, y0 + 4, room, MUTED);
+        }
         int cw = 58;
         int cards = 0;
         for (BuildingType type : BuildingType.values()) {
@@ -2303,7 +2310,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
                 }
                 // seit 1.0 Beta 17: was die Bürger freut
                 if (type == BuildingType.WELL || type == BuildingType.HERB_GARDEN || type == BuildingType.ROSE_GARDEN || type == BuildingType.HEDGE_GARDEN
-                        || type == BuildingType.MEMORIAL) {
+                        || type == BuildingType.MEMORIAL || type.wonder()) {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.mood").withStyle(ChatFormatting.GREEN).getVisualOrderText());
                 } else if (type == BuildingType.TAVERN) {
                     tip.add(Component.translatable("gui.kingdomsatwar.town.build.mood.innkeeper").withStyle(ChatFormatting.GREEN).getVisualOrderText());
@@ -2345,7 +2352,7 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
     // ---------------------------------------------------------------- Die Gebäude der Siedlung (seit 1.0 Beta 17)
 
     /** Die dritte Seite im Reiter „Bauen“ (nach denen, auf die sich die Bauten verteilen). */
-    private static final int BUILDINGS_PAGE = 2;
+    private static final int BUILDINGS_PAGE = 3;
     private static final int BUILDING_ROWS = 7;
 
     /** Die Gebäude, so wie die Liste sie zeigt: Beschädigtes zuerst, dann nach Art und Entfernung vom Banner. */

@@ -136,7 +136,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
         static BuildingView of(ServerLevel level, Town town, Town.Building b) {
             Upkeep.State state = Upkeep.state(level, town, b);
             io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = b.info();
-            String name = info != null ? info.name() : b.type().castle() ? b.type().designKey(b.design()) : "";
+            String name = info != null && !b.type().wonder() ? info.name() : b.type().castle() ? b.type().designKey(b.design()) : "";
             int people = 0;
             int places = 0;
             if (b.type().jobs() > 0) {
@@ -716,7 +716,7 @@ public record TownView(String name, String owner, boolean isOwner, int tier, int
             java.util.Optional<SiteView> siteView = site == null ? java.util.Optional.empty()
                     : java.util.Optional.of(new SiteView(site.width(), site.map(now), site.builders(now)));
             // Name: der eigene Plan, beim Burgplan der Baustein (als Übersetzungsschlüssel)
-            String name = info != null ? info.name() : p.type.castle() ? p.type.designKey(p.design) : "";
+            String name = info != null && !p.type.wonder() ? info.name() : p.type.castle() ? p.type.designKey(p.design) : "";
             projects.add(new ProjectView(p.type.ordinal(), name, Math.round(p.fraction() * 1000),
                     p.waiting == null ? -1 : p.waiting.ordinal(),
                     p.waitingItem == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(p.waitingItem), p.fast,

@@ -543,6 +543,7 @@ public class ModModelProvider extends ModelProvider {
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.BELL_STRING.get().asItem(), false);
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.GINGERBREAD_HEART.get(), false);
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.FLOWER_WREATH.get(), true);
+        laurel(items, io.github.sirschrolli.kingdomsatwar.registry.ArenaGames.LAUREL.get());
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Crowning.ROYAL_MANTLE.get());
         solid(items, ModItems.POWDER_KEG.get());
         // Bauplan: die eigenen Pläne (Dragon Architect) als Blaupause, die der Siedlung auf Pergament
@@ -1142,6 +1143,16 @@ public class ModModelProvider extends ModelProvider {
         var when = java.util.List.of(worn ? net.minecraft.world.item.ItemDisplayContext.HEAD : net.minecraft.world.item.ItemDisplayContext.GUI);
         items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(new net.minecraft.client.renderer.item.properties.select.DisplayContext(),
                 worn ? flat : model, net.minecraft.client.data.models.model.ItemModelUtils.when(when, worn ? model : flat)));
+    }
+
+    /** Der Siegerkranz der Arena: im Inventar das gezeichnete Bild, auf dem Kopf liegend, sonst stehend. */
+    private static void laurel(ItemModelGenerators items, Item item) {
+        var flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
+        var head = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/fair/arena_laurel_kopf"));
+        var hand = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(KingdomsAtWar.id("item/fair/arena_laurel"));
+        items.itemModelOutput.accept(item, net.minecraft.client.data.models.model.ItemModelUtils.select(new net.minecraft.client.renderer.item.properties.select.DisplayContext(), hand,
+                net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.GUI), flat),
+                net.minecraft.client.data.models.model.ItemModelUtils.when(java.util.List.of(net.minecraft.world.item.ItemDisplayContext.HEAD), head)));
     }
 
     /** Im Inventar das gezeichnete Bild, überall sonst das fertige 3D-Modell {@code item/siege/<name>}. */

@@ -64,6 +64,8 @@ public final class PlanScan {
     private final Map<Integer, CompoundTag> blockEntities;
     /** Was beim Vermessen weggelassen wurde (nur zur Anzeige). */
     private final Map<Block, Integer> skipped;
+    /** Der Fußboden liegt unter der Bodenlinie (bei den Wundern): Unter ihm wird trotzdem bis zum Gelände aufgefüllt. */
+    private boolean floored;
 
     private PlanScan(int sizeX, int sizeY, int sizeZ, int ground, BlockState[] palette, char[] data, Map<Integer, CompoundTag> blockEntities,
             Map<Block, Integer> skipped) {
@@ -395,6 +397,46 @@ public final class PlanScan {
         }
     }
 
+    /**
+     * Die Vermessung eines gezeichneten Plans (die Wunder, siehe {@link WonderPlans}): {@code reach} Felder nach jeder Seite, {@code high} Lagen hoch; die Lage y = −1 ist der
+     * Fußboden. {@code middle} bekommt die Stelle des Plans, die jetzt in der Mitte der Grundfläche liegt.
+     */
+    static PlanScan stage(io.github.sirschrolli.kingdomsatwar.arena.StagePlan plan, int reach, int high, int[] middle) {
+        int n = 2 * reach + 1;
+        char[] grid = new char[n * n * (high + 2)];
+        List<BlockState> palette = new ArrayList<>();
+        palette.add(null);
+        Map<BlockState, Integer> known = new HashMap<>();
+        int minX = reach;
+        int minZ = reach;
+        int maxX = -reach;
+        int maxZ = -reach;
+        for (int y = -1; y <= high; y++) {
+            for (int z = -reach; z <= reach; z++) {
+                for (int x = -reach; x <= reach; x++) {
+                    BlockState state = plan.at(x, y, z);
+                    if (state.isAir()) {
+                        continue;                                                              // (über dem Boden räumt der Baumeister ohnehin alles frei)
+                    }
+                    int id = known.computeIfAbsent(state, s -> {
+                        palette.add(s);
+                        return palette.size() - 1;
+                    });
+                    grid[((y + 1) * n + (z + reach)) * n + (x + reach)] = (char) id;
+                    minX = Math.min(minX, x);
+                    maxX = Math.max(maxX, x);
+                    minZ = Math.min(minZ, z);
+                    maxZ = Math.max(maxZ, z);
+                }
+            }
+        }
+        PlanScan scan = trimmed(grid, palette, n, high + 2, n, 1, new HashMap<>(), Map.of());
+        scan.floored = true;
+        middle[0] = minX + (maxX - minX) / 2;
+        middle[1] = minZ + (maxZ - minZ) / 2;
+        return scan;
+    }
+
     /** Schneidet leere Ränder ab (Luft über der Bodenlinie, Unberührtes darunter) und baut die Palette neu (nur Benutztes). */
     private static PlanScan trimmed(char[] grid, List<BlockState> palette, int nx, int ny, int nz, int ground, Map<Integer, CompoundTag> data,
             Map<Block, Integer> skipped) {
@@ -496,6 +538,10 @@ public final class PlanScan {
     public boolean footprintColumn(int x, int z) {
         if (this.ground >= this.sizeY) {
             return false;
+        }
+        if (this.floored) {
+            BlockState floor = this.get(x, this.ground - 1, z);
+            return floor != null && floor.isSolidRender();
         }
         BlockState s = this.get(x, this.ground, z);
         if (s == null || s.isAir() || !s.isSolidRender()) {

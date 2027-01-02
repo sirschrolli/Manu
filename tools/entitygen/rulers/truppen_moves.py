@@ -7,7 +7,7 @@ Haken fasst, "roar" Gebrüll, "heal" der Verband sitzt, "horn" das Horn ertönt,
 """
 from __future__ import annotations
 
-from . import brute_moves, fox_moves, knight_moves, truppen_alltag, truppen_diebe_moves
+from . import brute_moves, fox_moves, knight_moves, truppen_alltag, truppen_arena_moves, truppen_diebe_moves
 from .ansgar_moves import CUT
 from .common_moves import common
 from .kasimir_moves import LIFT, left_hand
@@ -1007,11 +1007,13 @@ def robber() -> list[Clip]:
 
 SETS = {"alltag": truppen_alltag.everyday, "raub": robber, "sword": sword, "long": longsword, "great": greatsword, "halberd": halberd, "pike": pike, "axes": axes, "bow": bow, "xbow": crossbow, "pot": firepot, "heal": healer, "drum": drum, "banner": banner, "staff": staff, "knives": knives, "scout": scout,
         "rider": rider, "riderbow": riderbow, "reins": reins, "court": court, "dieb": truppen_diebe_moves.thief}
+#: seit es die Große Arena gibt: dazu die Künste ihrer Kämpfer
+SETS.update({art: truppen_arena_moves.dazu(art, SETS[art]) for art in truppen_arena_moves.KUENSTE})
 #: Kampfarten im Sattel: Der Boden liegt tiefer
 MOUNTED = ("rider", "riderbow")
 #: so tief darf die Waffe in den Boden (Einheiten)
 GROUND = {
     "alltag": truppen_alltag.GROUND,
-    "sword": {"faellt": 1.0}, "long": {"scheitelhau": 1.4, "unterhau": 0.8, "faellt": 1.0}, "great": {"scheitelhau": 1.6, "unterhau": 1.0, "stampfer": 1.0, "knieholz": 0.6}, "halberd": {"spalter": 2.0, "knieholz": 0.6},
+    "sword": {"faellt": 1.0}, "long": {"scheitelhau": 1.4, "unterhau": 0.8, "faellt": 1.0}, "great": {"scheitelhau": 1.6, "unterhau": 1.0, "stampfer": 1.0, "knieholz": 0.6, "baumfall": 3.0}, "halberd": {"spalter": 2.0, "knieholz": 0.6, "stabsprung": 2.0},
     "axes": {"sprung": 1.6}, "raub": {"hackt": 0.8, "wuehlt": 0.8, "faellt": 1.0, "faellt2": 1.0}, "pike": {"stemmt": 1.6, "stemmt_an": 1.6}, "banner": {"pflanzt": 2.4}, "staff": {"schutz": 0.8, "blitz": 0.8}, "knives": {"sprungschnitt": 2.0}, "bow": {"schlaegt": 0.6},
 }

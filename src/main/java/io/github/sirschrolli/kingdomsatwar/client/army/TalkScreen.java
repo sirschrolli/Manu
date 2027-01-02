@@ -114,7 +114,8 @@ public class TalkScreen extends Screen implements UiTheme.ParchmentStyle {
     @Override
     public void tick() {
         LivingEntity who = this.who();
-        if (who == null || this.minecraft.player == null || who.distanceToSqr(this.minecraft.player) > 8.0 * 8.0) {
+        double reach = who instanceof TalkPayload.Partner partner ? partner.reach() : 8.0;
+        if (who == null || this.minecraft.player == null || who.distanceToSqr(this.minecraft.player) > reach * reach) {
             this.onClose();
         }
     }

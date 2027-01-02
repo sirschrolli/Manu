@@ -185,6 +185,13 @@ final class Showcase {
                 case "thron_fenster" -> FallShowcase.windows(steps);
                 case "elster_zug" -> MagpieShowcase.heist(steps);           // seit 2.0: die Diebesgilde
                 case "elster_nest" -> MagpieShowcase.nest(steps);
+                case "arena_volk" -> GamesShowcase.crowd(steps);
+                case "arena_kaempfer" -> GamesShowcase.fighters(steps);
+                case "arena_kuenste" -> GamesShowcase.arts(steps, 0, 5);
+                case "arena_kuenste2" -> GamesShowcase.arts(steps, 5, 9);
+                case "arena_duell" -> GamesShowcase.duel(steps);
+                case "arena_turnier" -> GamesShowcase.tourney(steps);
+                case "arena_hatz" -> GamesShowcase.hunt(steps);
                 case "elster_duell" -> MagpieShowcase.duel(steps);
                 case "elster_bund" -> MagpieShowcase.pact(steps);
                 case "gesandte_geschenk" -> EmbassyShowcase.gift(steps);

@@ -699,7 +699,9 @@ public final class TownManager {
     public enum PlaceResult {
         PLACED, NOT_OWNER, NO_TOWN, OUTSIDE, OVERLAP, UNEVEN, WATER, TIER, NOT_ENOUGH, LIMIT, UNKNOWN, FOREIGN,
         /** Hier stehen die Truhen des Lagers (seit 1.0 Beta 17): Der Baumeister räumte sie sonst weg und wartete danach für immer auf Baustoffe. */
-        STORAGE;
+        STORAGE,
+        /** Ein solches Wunder hat die Siedlung schon (seit 2.0). */
+        ONLY_ONE;
 
         public String key() {
             return "message.kingdomsatwar.town.place." + this.name().toLowerCase(Locale.ROOT);
@@ -718,6 +720,11 @@ public final class TownManager {
     public static PlaceResult check(ServerLevel level, Town town, BuildingType type, int design, BlockPos origin, Rotation rotation) {
         if (town.tier().ordinal() < type.tier().ordinal()) {
             return PlaceResult.TIER;
+        }
+        String wonder = io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.id(type);
+        if (wonder != null) {
+            return town.count(type) > 0 || town.projects().stream().anyMatch(p -> p.type == type) ? PlaceResult.ONLY_ONE
+                    : check(level, town, io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.info(wonder), origin, rotation);
         }
         return check(level, town, type.blueprint(design), origin, rotation, type.castle());
     }
@@ -887,7 +894,10 @@ public final class TownManager {
         if (!Coins.pay(player, price)) {
             return PlaceResult.NOT_ENOUGH;
         }
-        town.addProject(new Town.Project(type, origin, rotation, 0, design));
+        String wonder = io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.id(type);
+        Town.Project project = wonder == null ? new Town.Project(type, origin, rotation, 0, design) : new Town.Project(type, origin, rotation, 0, 0, wonder);
+        project.fast = wonder != null;                                                         // (ein Wunder entsteht gleich abschnittsweise)
+        town.addProject(project);
         towns.save(level.getServer());
         level.playSound(null, origin, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0f, 0.8f);
         boolean builder = town.count(Profession.BUILDER) > 0;
@@ -921,7 +931,7 @@ public final class TownManager {
     /** Der Name einer Baustelle: der Name des eigenen Plans oder der Gebäudeart. */
     public static Component name(Town.Project project) {
         io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = project.info();
-        return info != null ? Component.literal(info.name()) : Component.translatable(project.type.translationKey());
+        return info != null && !project.type.wonder() ? Component.literal(info.name()) : Component.translatable(project.type.translationKey());
     }
 
     /**
@@ -1005,7 +1015,7 @@ public final class TownManager {
     /** Der Name eines Gebäudes: der Name des eigenen Plans, der Burgbaustein oder die Gebäudeart. */
     public static Component name(Town.Building building) {
         io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = building.info();
-        return info != null ? Component.literal(info.name())
+        return info != null && !building.type().wonder() ? Component.literal(info.name())
                 : Component.translatable(building.type().castle() ? building.type().designKey(building.design()) : building.type().translationKey());
     }
 
@@ -1145,7 +1155,9 @@ public final class TownManager {
     /** Baut einen Entwurf sofort. */
     public static void buildInstantly(ServerLevel level, Town town, BuildingType type, int design, BlockPos origin, Rotation rotation) {
         type.blueprint(design).placeAll(level, origin, rotation);
-        town.addBuilding(new Town.Building(type, origin, rotation, design).withPrint(Upkeep.print(type, design)));
+        String wonder = io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.id(type);
+        town.addBuilding(wonder == null ? new Town.Building(type, origin, rotation, design).withPrint(Upkeep.print(type, design))
+                : new Town.Building(type, origin, rotation, 0, java.util.Optional.of(wonder), 0));
         assignHomes(level, town);
         Towns.of(level.getServer()).save(level.getServer());
     }
@@ -1169,7 +1181,7 @@ public final class TownManager {
         }
         // halbe Rückzahlung, wenn noch nichts gebaut ist sogar ganz (vom Preis, den der Spieler heute zahlen würde)
         io.github.sirschrolli.kingdomsatwar.architect.PlanInfo info = project.info();
-        int price = info != null ? buildPrice(town, info, player) : project.custom != null ? 0 : buildPrice(town, project.type, player);
+        int price = info != null && !project.type.wonder() ? buildPrice(town, info, player) : project.custom != null && !project.type.wonder() ? 0 : buildPrice(town, project.type, player);
         boolean started = project.started();
         Coins.give(player, started ? price / 2 : price);
         if (started && !Upkeep.large(project.building())) {

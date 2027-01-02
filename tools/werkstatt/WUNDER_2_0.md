@@ -1,0 +1,31 @@
+# Wunder der Siedlung (Java 2.0, Vorschau 35 und 36)
+
+Gewählt am 22.12. (Runde 5, „Wunder“): **Große Arena** – „Kämpfe und Turniere vor Zuschauern“ · **Hängende Gärten** – „Terrassen voller Blumen und Wasser“. Beides sind Bauten der eigenen Siedlung (ab Stadt, je Siedlung einmal), so groß, dass man sie von weitem sieht.
+
+## Gemeinsam
+- Entworfen und angesehen in Python (`tools/schoepfung/wunder_arena.py`, `wunder_gaerten.py`), ausgegeben als `.stage`; `economy/town/WonderDesigns` macht daraus einen gewöhnlichen Bauplan. Damit gelten Baurahmen, Großbaustelle mit mehreren Baumeistern, Abreißen und Reparieren wie bei jedem Haus.
+- **Baustoffe:** Ein Wunder kostet nur jeden vierten Stein (sonst wären es über 10 000), dafür Gold. Das Innere der Ränge ist Erde und kostet nichts.
+- Ein eigener Reiter oder eine eigene Seite „Wunder“ im Stadtfenster (Seite 3).
+
+## Große Arena (Vorschau 35)
+**Der Bau:** steinernes Oval, 53 × 50 Blöcke, 18 hoch. Kampfplatz aus Sand, Mauer mit Gitter, zwei Ränge, Bogengang mit Laternen, Sonnensegel rot und weiß, Tor der Kämpfer vorn mit zwei Türmen, gegenüber der Zwinger der Bestien, darüber die Ehrenloge mit drei Thronen.
+
+**Die Zuschauer:** gut 300, gezeichnet in einem Rutsch (kein Wesen je Zuschauer). Sie sitzen, reden, klatschen, springen auf, buhen, eine Welle läuft ringsum. Wie voll es ist, hängt von Bewohnern und Ruhm ab. Nachts brennen Feuerschalen.
+
+**Der Arenameister** (eine Person in 3D, steht im Tor): Bei ihm sucht man aus, was gespielt wird.
+1. **Zweikampf** – gegen die Kämpfer der Arena, einen nach dem anderen (neun mit Namen, eigener Rüstung und eigener Waffe, jeder mit genau einer besonderen Attacke; am Ende der Champion).
+2. **Bestienhatz** – fünf Runden, jede kommt aus dem Zwinger; das Gitter hebt sich.
+3. **Große Schlacht** – die eigenen Soldaten gegen die Mannschaft eines Reichs.
+4. **Turnier** – acht Kämpfer aus den Reichen treten gegeneinander an; man sitzt in der Loge, setzt Münzen auf einen und jubelt mit, oder man tritt selbst an.
+
+**Gunst der Menge:** Wer abwechslungsreich kämpft, ausweicht, pariert und nahe dran bleibt, den liebt sie (Leiste mit Daumen? nein: mit Lorbeer). Bei voller Gunst fliegen Blumen, Münzen und Brot in die Arena. Wer wegläuft, wird ausgebuht.
+
+**Niemand stirbt:** Wer fast am Ende ist, dem schenkt die Menge das Leben. Keine Kämpfe Spieler gegen Spieler (abgelehnt), aber Freunde dürfen zusammen in die Arena.
+
+**Lohn:** Münzen (Eintrittsgeld der Zuschauer, auch für die Siedlung), Ruhm der Arena (mehr Zuschauer), Siegerkranz und die Waffen der besiegten Kämpfer, Erfolge.
+
+## Hängende Gärten (Vorschau 36)
+Terrassen auf Bögen, Wasser von Stufe zu Stufe, Blumen und Ranken, Schmetterlinge. Entwurf folgt, wenn die Arena steht.
+
+## Regeln, die hier gelten
+Mittelalterlich; keine Ansagen im Chat; niemand spricht mit Stimme (Jubel ohne Worte ist erlaubt, wie bei Ventor); keine Kreuze, auch nicht im Sand; jedes Wesen genau eine besondere Attacke; nie zu `c:bosses`; bestehende Welten bleiben heil.

@@ -63,6 +63,8 @@ public enum BuildingType implements StringRepresentable {
      * die Soldaten an diesem Tag mutiger in den Kampf (siehe {@link io.github.sirschrolli.kingdomsatwar.war.honour.FallenBook}).
      */
     MEMORIAL(TownTier.VILLAGE, 108, 0, 0),
+    /** Die Große Arena (seit 2.0), ein Wunder: Kämpfe und Turniere vor Zuschauern (siehe {@link io.github.sirschrolli.kingdomsatwar.games.Games}). */
+    GRAND_ARENA(TownTier.CITY, 972, 0, 0),
     /** Ein eigener Bauplan (Dragon Architect): Preis, Betten und Baustoffe stehen im Plan selbst ({@link io.github.sirschrolli.kingdomsatwar.architect.PlanInfo}). */
     CUSTOM(TownTier.CAMP, 0, 0, 0);
 
@@ -143,6 +145,7 @@ public enum BuildingType implements StringRepresentable {
             case INN -> io.github.sirschrolli.kingdomsatwar.registry.Inns.INN_REGISTER.get().asItem();
             case GLASSWORKS -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW_ITEM.get();
             case MEMORIAL -> io.github.sirschrolli.kingdomsatwar.registry.Honour.GUARDIAN_STATUE.get().asItem();
+            case GRAND_ARENA -> io.github.sirschrolli.kingdomsatwar.registry.ArenaGames.LAUREL.get();
             case CUSTOM -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SURVEYORS_ROD.get();
         };
     }
@@ -154,13 +157,19 @@ public enum BuildingType implements StringRepresentable {
     public int page() {
         return switch (this) {
             case CASTLE, HERB_GARDEN, ROSE_GARDEN, HEDGE_GARDEN, MEMORIAL -> 1;
+            case GRAND_ARENA -> 2;
             default -> 0;
         };
     }
 
     /** Wie viele Seiten der Reiter „Bauen“ hat. */
     public static int pages() {
-        return 2;
+        return 3;
+    }
+
+    /** Ein Wunder (seit 2.0): riesig, in Abschnitten gebaut, je Siedlung nur einmal. */
+    public boolean wonder() {
+        return this.page() == 2;
     }
 
     /** Ein eigener Bauplan (Dragon Architect)? Der steht nicht in der Liste der Baupläne der Siedlung. */
@@ -192,6 +201,10 @@ public enum BuildingType implements StringRepresentable {
 
     /** Was ein Entwurf an Baustoffen kostet. */
     public int[] costs(int design) {
+        String wonder = io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.id(this);
+        if (wonder != null) {
+            return io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.info(wonder).costs().unitArray();
+        }
         return this.costsMaterials() ? this.blueprint(design).costs() : new int[Material.values().length];
     }
 

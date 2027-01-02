@@ -338,6 +338,13 @@ public final class BossBarRenderer {
                 new Motes(Drift.TWINKLE, 1.2f, 0xFFF0C4, 0xFFB03A)));
         // die Elster (2.0, tools/elster_leiste.py): schwarze Federn treiben, Münzen blitzen
         STYLES.put("magpie", style("magpie", 0x9CCBFF, new float[] {0.5f}, new Motes(Drift.LEAF, 2.2f, 0x1A1E2A, 0xEEF2F8, 0x2F62C8), new Motes(Drift.GLITTER, 1.2f, 0xFFF0A8, 0xE6B43C)));
+        // die Kämpfer der Großen Arena (2.0, tools/arena_leiste.py): Sonnensegel und Lorbeer, Blütenblätter rieseln; beim Bäcker stäubt das Mehl, beim Fuchs fliegt Sand
+        Object[][] fighters = {{"baecker", 0xFFF0CC, Drift.DUST, 0xFFFFFF}, {"kessel", 0xFFB080, Drift.SPARK, 0xFFD0A0}, {"netz", 0x9CF0E0, Drift.BUBBLE, 0xD8FFF6}, {"fuchs", 0xFFB060, Drift.DUST, 0xE8CC90},
+                {"eber", 0xFF9C80, Drift.DUST, 0xB08C60}, {"nord", 0xB8DCFF, Drift.SNOW, 0xF0F8FF}, {"turm", 0xFFE080, Drift.LEAF, 0x6C8CF0}, {"fecht", 0xFF8890, Drift.GLITTER, 0xFFD8D8},
+                {"loewe", 0xFFE890, Drift.EMBER, 0xFFC83C}};
+        for (Object[] f : fighters) {
+            STYLES.put("arena_" + f[0], style("arena_" + f[0], (Integer) f[1], new float[] {0.45f}, new Motes(Drift.LEAF, 1.2f, 0xD8404C, 0xF8E8E0, 0xE8B43C), new Motes((Drift) f[2], 1.4f, (Integer) f[3])));
+        }
         // die Herrscher der Reiche (seit 2.0): Wappenschild, Krone, Waffen hinter dem Medaillon, dazu die Standfestigkeit (tools/ruler_bars.py)
         float[] armor = LORD_PHASES;
         STYLES.put("ruler_harald", style("ruler_harald", 0xE2CCFF, armor, new Motes(Drift.DUST, 2.0f, 0xC8CCD8, 0x7A7E8C, 0x9A62DC)));

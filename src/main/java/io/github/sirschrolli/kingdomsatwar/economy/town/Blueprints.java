@@ -32,6 +32,10 @@ final class Blueprints {
      * Nehmen des Bauplans.
      */
     static Blueprint[] createAll(BuildingType type) {
+        String wonder = io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.id(type);
+        if (wonder != null) {
+            return new Blueprint[] {io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.blueprint(wonder)};
+        }
         List<Consumer<PlanBuilder>> designs = switch (type) {
             case HOUSE -> List.of(Blueprints::house, HouseDesigns::cottage, HouseDesigns::gabledHouse, HouseDesigns::twoStoreyHouse,
                     CountryHouses::oriel, CountryHouses::veranda, CountryHouses::balcony, CountryHouses::turret, CountryHouses::logCabin,
@@ -63,7 +67,7 @@ final class Blueprints {
             case JAIL -> List.of(JailDesigns::jail, CivicDesigns::jailYard, CivicDesigns::jailYardBrown);
             case INN -> List.of(InnDesigns::inn, CivicDesigns::galleryInn, CivicDesigns::galleryInnRed);
             case GLASSWORKS -> List.of(WorkDesigns::glassworks, CivicDesigns::kilnHouse, CivicDesigns::kilnHouseSlate);
-            case CUSTOM -> List.of(b -> {}); // eigene Pläne kommen aus dem Verzeichnis der Baupläne
+            case CUSTOM, GRAND_ARENA -> List.of(b -> {}); // eigene Pläne kommen aus dem Verzeichnis der Baupläne, die Wunder aus ihrer Zeichnung
         };
         Blueprint[] plans = new Blueprint[designs.size()];
         for (int i = 0; i < plans.length; i++) {

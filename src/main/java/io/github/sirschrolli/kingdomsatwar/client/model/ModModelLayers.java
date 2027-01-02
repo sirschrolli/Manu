@@ -177,6 +177,7 @@ public final class ModModelLayers {
     public static final ModelLayerLocation TROOP_FOLK = new ModelLayerLocation(KingdomsAtWar.id("troop"), "folk");
     public static final ModelLayerLocation TROOP_OWN = new ModelLayerLocation(KingdomsAtWar.id("troop"), "own");
     public static final ModelLayerLocation TROOP_ROGUE = new ModelLayerLocation(KingdomsAtWar.id("troop"), "rogue");
+    public static final ModelLayerLocation TROOP_ARENA = new ModelLayerLocation(KingdomsAtWar.id("troop"), "arena");
     public static final ModelLayerLocation TROOP_CIVIL = new ModelLayerLocation(KingdomsAtWar.id("troop"), "civil");
 
     /** Ein Herrscher der Reiche (seit 2.0): harald, morwen, kasimir, ansgar. */
