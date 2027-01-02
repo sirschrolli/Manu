@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/GamesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/GamesShowcase.java
-index eddec131..8223af01 100644
+index eddec131..b9ed9967 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/GamesShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/GamesShowcase.java
 @@ -10,7 +10,10 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType;
@@ -13,7 +13,7 @@ index eddec131..8223af01 100644
  import io.github.sirschrolli.kingdomsatwar.games.ArenaTestAccess;
  import io.github.sirschrolli.kingdomsatwar.games.Arenas;
  import io.github.sirschrolli.kingdomsatwar.games.Fighter;
-@@ -282,4 +285,130 @@ final class GamesShowcase {
+@@ -282,4 +285,128 @@ final class GamesShowcase {
              steps.add(Step.waitTicks(92));
          }
      }
@@ -96,9 +96,7 @@ index eddec131..8223af01 100644
 +        steps.add(Step.server(level -> {
 +            Town town = io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(level.getServer()).byOwner(CourtShowcase.LORD[0].getUUID());
 +            for (int i = 0; i < 14; i++) {
-+                double a = i * 0.45;
-+                io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.spawnCitizen(level, town, io.github.sirschrolli.kingdomsatwar.economy.town.Profession.FARMER,
-+                        new Vec3(OX + 0.5 + Math.cos(a) * 15.0, y[0], OZ + 0.5 + Math.sin(a) * 9.0));
++                io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.spawnCitizen(level, town, io.github.sirschrolli.kingdomsatwar.economy.town.Profession.FARMER);
 +            }
 +            KingdomsAtWar.LOGGER.info("[Showcase] Stufe {} mit {} Leuten", town.tier(), town.residents().size());
 +            io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.appoint(CourtShowcase.LORD[0], town, me());
