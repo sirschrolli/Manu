@@ -5,7 +5,7 @@
 import sys
 sys.path.insert(0, '/home/claude/manu/tools/werkstatt/filme'); sys.dont_write_bytecode = True
 from filmbau import baue
-Q = dict(stadt='hg25', bau='hg23', leben='hg26', pflanzen='hg24', fenster='hg16', geschenk='hg27')
+Q = dict(stadt='hg30', bau='hg29', leben='hg31', pflanzen='hg24', fenster='hg16', geschenk='hg32')
 for a in sys.argv[2:]:
     k, v = a.split('=')
     Q[k] = v

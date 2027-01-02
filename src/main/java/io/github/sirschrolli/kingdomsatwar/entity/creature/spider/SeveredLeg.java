@@ -6,6 +6,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
@@ -35,12 +37,22 @@ public class SeveredLeg extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
     @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return LinearInterpolationHandler.create(this, 2);
+    }
+
+    @Override
     public void tick() {
         super.tick();
-        Vec3 speed = this.getDeltaMovement().add(0.0, -0.05, 0.0);
-        this.move(MoverType.SELF, speed);
-        this.setDeltaMovement(this.onGround() ? new Vec3(speed.x * 0.5, 0.0, speed.z * 0.5) : speed.scale(0.96));
-        if (!this.level().isClientSide() && this.tickCount > LIFE) {
+        if (this.level().isClientSide()) {
+            return;                                                    // wohin es fällt, rechnet allein der Server; bewegt es sich auch auf dem Bildschirm selbst, bricht Minecraft das Spiel ab
+        }
+        if (!this.onGround() || this.tickCount % 10 == 0) {
+            Vec3 speed = this.getDeltaMovement().add(0.0, -0.05, 0.0);
+            this.move(MoverType.SELF, speed);
+            this.setDeltaMovement(this.onGround() ? new Vec3(speed.x * 0.5, 0.0, speed.z * 0.5) : speed.scale(0.96));
+        }
+        if (this.tickCount > LIFE) {
             this.discard();
         }
     }

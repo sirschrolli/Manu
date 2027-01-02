@@ -43,7 +43,7 @@ public final class SpiderEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<SeveredLeg>> SEVERED_LEG = ModEntities.ENTITIES.registerEntityType(
             "severed_spider_leg", SeveredLeg::new, MobCategory.MISC,
-            builder -> builder.sized(0.6f, 0.15f).noLootTable().noSave().noSummon().clientTrackingRange(4).updateInterval(10));
+            builder -> builder.sized(0.6f, 0.15f).noLootTable().noSave().noSummon().clientTrackingRange(4).updateInterval(1));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Broodling>> BROODLING = ModEntities.ENTITIES.registerEntityType(
             "broodling", Broodling::new, MobCategory.MONSTER,

@@ -23,6 +23,10 @@ spiel() {   # ORDNER PROTOKOLL OPTIONEN: eine Runde Spiel; hängt es nach dem En
   ( cd "$1" && JAVA_TOOL_OPTIONS="-Dkingdomsatwar.showcase=umzug_terrain $3" LIBGL_ALWAYS_SOFTWARE=1 timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > "$2" 2>&1 )
   echo "SPIEL $1: $?"; kill "$ENDET" 2>/dev/null
   grep -a "\[Showcase\]" "$2" | grep -a "Umzug\|alte Welt\|Erzeuge\|Fertig" | sed -E 's/^\[([0-9:]+)\] \[[^]]*\] \[[^]]*\]: \[Showcase\] /\1 /' | cut -c1-260 | head -90
+  for f in "$1"/run/crash-reports/*.txt; do
+    [ -e "$f" ] || continue
+    echo "-- ABSTURZ $(basename "$f")"; grep -aE "^Description|Exception|^	at |Entity Type|Entity Name|Entity's Exact" "$f" | grep -avE "	at (java|com.mojang.datafixers|org.spongepowered)" | cut -c1-220 | head -34; mv "$f" /tmp/
+  done
   echo "-- Fehler und Warnungen in $1"
   grep -aE "ERROR|FATAL|Exception|Caused by|Unknown registry|Skipping|Missing|Failed to|unbekannt" "$2" | grep -avE "Showcase\] Übersetzung|narrator|OpenAL|libflite|Realms|authlib|oshi" | sed -E 's/^\[[0-9:]+\] //; s/[0-9a-f]{8}-[0-9a-f-]{27}/UUID/g; s/-?[0-9]+(\.[0-9]+)?/N/g' | cut -c1-230 | sort | uniq -c | sort -rn | head -40
 }
