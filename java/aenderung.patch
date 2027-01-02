@@ -1,8 +1,42 @@
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/entity/BorderStoneBlockEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/entity/BorderStoneBlockEntity.java
+index 44171070..d768a2e3 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/block/entity/BorderStoneBlockEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/block/entity/BorderStoneBlockEntity.java
+@@ -74,11 +74,17 @@ public class BorderStoneBlockEntity extends BlockEntity {
+         return TOWN_PREFIX + town;
+     }
+ 
++    /** Ist ein Reich untergegangen, trägt der Stein (beim nächsten Laden) das Wappen dessen, das heute dort herrscht. */
++    private static String today(String side) {
++        return side.isEmpty() || side.startsWith(TOWN_PREFIX) ? side
++                : io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(io.github.sirschrolli.kingdomsatwar.war.Realm.byId(side)).id();
++    }
++
+     @Override
+     protected void loadAdditional(ValueInput input) {
+         super.loadAdditional(input);
+-        this.front = input.getStringOr("Front", "");
+-        this.back = input.getStringOr("Back", "");
++        this.front = today(input.getStringOr("Front", ""));
++        this.back = today(input.getStringOr("Back", ""));
+         this.town = input.read("Town", UUIDUtil.CODEC).orElse(null);
+     }
+ 
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
-index e1d89347..8561a81a 100644
+index e1d89347..fd84a6a7 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/EnvoyScreen.java
-@@ -284,7 +284,12 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
+@@ -247,7 +247,8 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
+             Component note = line.price() < 0 ? Component.translatable("gui.kingdomsatwar.envoy.receive", Coins.format(-line.price()))
+                     .append(line.note().getString().isEmpty() ? Component.empty() : Component.literal(" · ").append(line.note())) : line.note();
+             if (!note.getString().isEmpty()) {
+-                Parchment.fitted(g, this.font, note, ix + 20, ry + 11, textW, line.enabled() ? ArmyWidgets.MUTED : ArmyWidgets.BAD);
++                // (ohne die Farben der Münzen: Silber ist auf Pergament nicht zu lesen)
++                Parchment.fitted(g, this.font, Component.literal(note.getString()), ix + 20, ry + 11, textW, line.enabled() ? ArmyWidgets.MUTED : ArmyWidgets.BAD);
+             }
+         }
+         if (offers.size() > VISIBLE) {
+@@ -284,7 +285,12 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
              return Component.translatable("gui.kingdomsatwar.envoy.situation.war", this.view.losses());
          }
          Component base = Component.translatable("gui.kingdomsatwar.envoy.situation." + standing);
@@ -17,10 +51,20 @@ index e1d89347..8561a81a 100644
  
      private int standingColor() {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/FeudOfferScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/FeudOfferScreen.java
-index 72c0765e..91c7e199 100644
+index 72c0765e..cd246928 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/FeudOfferScreen.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/army/FeudOfferScreen.java
-@@ -173,7 +173,7 @@ public class FeudOfferScreen extends Screen implements UiTheme.ParchmentStyle {
+@@ -109,7 +109,8 @@ public class FeudOfferScreen extends Screen implements UiTheme.ParchmentStyle {
+             }
+             Component text = switch (this.way) {
+                 case 0 -> screen.view.both() ? Component.translatable("gui.kingdomsatwar.feud.accept.both", screen.foe.shortName())
+-                        : Component.translatable(screen.view.war() ? "gui.kingdomsatwar.feud.accept.peace" : "gui.kingdomsatwar.feud.accept.desc", screen.realm.shortName());
++                        : Component.translatable(screen.view.war() ? "gui.kingdomsatwar.feud.accept.peace" : screen.view.cause() >= io.github.sirschrolli.kingdomsatwar.war.feud.Feud.CIVIL
++                                ? "fall.kingdomsatwar.accept" : "gui.kingdomsatwar.feud.accept.desc", screen.realm.shortName());
+                 case 1 -> Component.translatable(screen.view.haggled() ? "gui.kingdomsatwar.feud.haggle.done" : "gui.kingdomsatwar.feud.haggle.desc");
+                 default -> Component.translatable("gui.kingdomsatwar.feud.refuse.desc");
+             };
+@@ -173,7 +174,7 @@ public class FeudOfferScreen extends Screen implements UiTheme.ParchmentStyle {
              this.strength(g, x0 + PORTRAIT_X, y0 + PORTRAIT_Y + 104, banner, this.view.strength());
              this.strength(g, x0 + PORTRAIT_X, y0 + PORTRAIT_Y + 124, CaptainsScreen.banner(this.foe), this.view.foeStrength());
              int y = y0 + 34;
@@ -29,7 +73,7 @@ index 72c0765e..91c7e199 100644
                  g.text(this.font, line, x0 + CARD_X, y, ArmyWidgets.LABEL, false);
                  y += 10;
                  if (y > y0 + 34 + 30) {
-@@ -187,6 +187,18 @@ public class FeudOfferScreen extends Screen implements UiTheme.ParchmentStyle {
+@@ -187,6 +188,18 @@ public class FeudOfferScreen extends Screen implements UiTheme.ParchmentStyle {
          }
      }
  
@@ -63,10 +107,10 @@ index e308b558..fbf3fc75 100644
              UiMotion.end(g);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FallShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FallShowcase.java
 new file mode 100644
-index 00000000..6fd14c1e
+index 00000000..d5fcf9d6
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FallShowcase.java
-@@ -0,0 +1,218 @@
+@@ -0,0 +1,234 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -111,7 +155,7 @@ index 00000000..6fd14c1e
 +    private static Realm old() {
 +        for (long s = 1; ; s++) {
 +            Realm realm = Realm.lesser(61, 17, s * 0x9E3779B1L);
-+            if (realm.seat() == Realm.Seat.CASTLE && realm.field() == DyeColor.BLUE && realm.charge() == DyeColor.WHITE && !realm.has(Realm.Trait.UNDERMANNED)) {
++            if (realm.seat() == Realm.Seat.FORTRESS && realm.field() == DyeColor.BLUE && realm.charge() == DyeColor.WHITE && !realm.has(Realm.Trait.UNDERMANNED)) {
 +                return realm;
 +            }
 +        }
@@ -150,6 +194,19 @@ index 00000000..6fd14c1e
 +            Vec3[] now = path.apply(Math.clamp(t / ticks, 0.0, 1.0));
 +            eye(y, now[0], now[1]);
 +        }));
++    }
++
++    /** Die Kamera bleibt vor der nächsten Mauer stehen. */
++    private static Vec3 clear(int[] y, Vec3 from, Vec3 to) {
++        Vec3 base = new Vec3(OX, y[0], OZ);
++        var hit = Minecraft.getInstance().level.clip(new net.minecraft.world.level.ClipContext(from.add(base), to.add(base), net.minecraft.world.level.ClipContext.Block.COLLIDER,
++                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
++        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
++            return to;
++        }
++        Vec3 way = to.subtract(from);
++        double far = hit.getLocation().subtract(base).distanceTo(from);
++        return from.add(way.normalize().scale(Math.max(1.0, far - 0.6)));
 +    }
 +
 +    private static Vec3 mix(Vec3 a, Vec3 b, double t) {
@@ -220,9 +277,12 @@ index 00000000..6fd14c1e
 +        }));
 +        steps.add(Step.waitTicks(2));
 +        // erst vor ihm, dann hinauf, bis die Banner an Mauern und Türmen wechseln
-+        film(steps, y, "film_einzug", 210, t -> new Vec3[] {lord[0].add(mix(new Vec3(2.6, 1.9, 6.2), new Vec3(7.0, 12.0, 17.0), Math.max(0.0, t * 1.25 - 0.25))),
-+                lord[0].add(mix(new Vec3(0.0, 1.5, 0.0), new Vec3(0.0, 5.0, -6.0), Math.max(0.0, t * 1.25 - 0.25)))});
-+        film(steps, y, "film_jubel", 110, t -> new Vec3[] {lord[0].add(mix(new Vec3(-5.0, 2.6, 6.5), new Vec3(-3.4, 2.2, 5.4), t)), lord[0].add(0.0, 1.4, 0.0)});
++        film(steps, y, "film_einzug", 210, t -> {
++            double u = Math.max(0.0, t * 1.3 - 0.3);
++            Vec3 to = lord[0].add(mix(new Vec3(0.0, 1.5, 0.0), new Vec3(0.0, 5.0, -4.0), u));
++            return new Vec3[] {clear(y, lord[0].add(0.0, 2.6, 0.0), lord[0].add(mix(new Vec3(2.6, 1.9, 7.0), new Vec3(1.5, 10.0, 19.0), u))), to};
++        });
++        film(steps, y, "film_jubel", 110, t -> new Vec3[] {clear(y, lord[0].add(0.0, 1.6, 0.0), lord[0].add(mix(new Vec3(-4.6, 2.4, 7.4), new Vec3(-2.6, 2.0, 6.2), t))), lord[0].add(0.0, 1.5, 0.0)});
 +        steps.add(stand(y, new Vec3(0.0, 24.0, c + 34.0), new Vec3(0.0, 4.0, c)));
 +        steps.add(Step.waitTicks(20));
 +        steps.add(Step.screenshot("burg_nachher"));
@@ -334,6 +394,19 @@ index 4d04f6be..a9f026f3 100644
                  case "gesandte_geschenk" -> EmbassyShowcase.gift(steps);
                  case "gesandte_schmuggler" -> EmbassyShowcase.smugglers(steps);
                  case "gesandte_muendel" -> EmbassyShowcase.ward(steps);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/EnvoyRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/EnvoyRenderer.java
+index 576092ea..1db226a8 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/EnvoyRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/EnvoyRenderer.java
+@@ -141,6 +141,7 @@ public class EnvoyRenderer extends MobRenderer<RealmEnvoyEntity, TroopRenderStat
+     /** In seinem eigenen Fenster (sein Bild im Rahmen) steht kein Namensschild über ihm. */
+     @Override
+     protected boolean shouldShowName(RealmEnvoyEntity envoy, double distanceSquared) {
+-        return !(Minecraft.getInstance().gui.screen() instanceof EnvoyScreen) && super.shouldShowName(envoy, distanceSquared);
++        return !(Minecraft.getInstance().gui.screen() instanceof EnvoyScreen) && !(Minecraft.getInstance().gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.army.FeudOfferScreen)
++                && super.shouldShowName(envoy, distanceSquared);
+     }
+ }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
 index c7e9fff4..6cca2c5d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
@@ -371,10 +444,10 @@ index d22452ef..21504431 100644
          text.add("ward.kingdomsatwar.wish.story.clever", "Tell me something about yourself. I always wonder how one begins with nothing and ends up with a town.",
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FallLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FallLang.java
 new file mode 100644
-index 00000000..b35b7b02
+index 00000000..c77c63fd
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/FallLang.java
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,51 @@
 +package io.github.sirschrolli.kingdomsatwar.datagen;
 +
 +/** Reiche zerfallen, neue entstehen (seit 2.0). */
@@ -395,15 +468,18 @@ index 00000000..b35b7b02
 +        text.add("fall.kingdomsatwar.cause.ruler", "The old ruler is gone, and the heir is not obeyed by anyone.", "Der alte Herrscher ist fort, und auf den Erben hört niemand.");
 +        text.add("fall.kingdomsatwar.cause.rumours", "Evil rumours are going round, and no one trusts anyone any more.", "Böse Gerüchte gehen um, und keiner traut mehr dem anderen.");
 +        // ---- was die Boten sagen
-+        text.add("fall.kingdomsatwar.plea.rebel", "Things cannot go on like this in %1$s. %2$s My lord will claim the throne. Help him, and he will never forget it.",
-+                "In %1$s kann es so nicht weitergehen. %2$s Mein Herr greift nach dem Thron. Hilf ihm, und er vergisst es dir nie.");
-+        text.add("fall.kingdomsatwar.plea.ruler", "A traitor from %1$s is reaching for the crown! %2$s But that gives him no right. Stand by the rightful ruler.",
-+                "Ein Verräter aus %1$s greift nach der Krone! %2$s Aber das gibt ihm kein Recht. Steh dem rechtmäßigen Herrscher bei.");
++        text.add("fall.kingdomsatwar.plea.rebel", "Things cannot go on like this in %1$s! %2$s My lord will claim the throne.", "So kann es in %1$s nicht weitergehen! %2$s Mein Herr will auf den Thron.");
++        text.add("fall.kingdomsatwar.plea.ruler", "A traitor from %1$s wants the crown! %2$s But that gives him no right to it.", "Ein Verräter aus %1$s will die Krone! %2$s Aber das gibt ihm kein Recht dazu.");
++        text.add("fall.kingdomsatwar.accept", "Half at once, the rest after the victory. And a ruler who will not forget it.", "Die Hälfte sofort, der Rest nach dem Sieg. Und ein Herrscher, der es dir nicht vergisst.");
 +        // ---- wie es ausging
 +        text.add("fall.kingdomsatwar.fallen", "%1$s is no more. %2$s has won the throne, and the land is now called %3$s.", "%1$s gibt es nicht mehr. %2$s hat den Thron gewonnen, und das Land heißt jetzt %3$s.");
 +        text.add("fall.kingdomsatwar.held", "%1$s has kept the throne. The rebels from %2$s are beaten, and %3$s breathes again.", "%1$s hat den Thron behalten. Die Aufständischen aus %2$s sind geschlagen, und %3$s atmet auf.");
 +        text.add("fall.kingdomsatwar.thanks", "In %s they will not forget what you have done. They owe you a favour.", "In %s vergisst man nicht, was du getan hast. Man schuldet dir einen Gefallen.");
 +        text.add("fall.kingdomsatwar.grudge", "You stood on the wrong side. In %s no one wants anything to do with you.", "Du standst auf der falschen Seite. In %s will niemand etwas mit dir zu tun haben.");
++        text.add("fall.kingdomsatwar.speech", "%1$s: “%2$s”", "%1$s: „%2$s“");
++        text.add("fall.kingdomsatwar.speech.1", "%1$s is history! From today a new banner flies here!", "%1$s ist Geschichte! Ab heute weht hier ein neues Banner!");
++        text.add("fall.kingdomsatwar.speech.2", "Whoever served the old house and kneels now has nothing to fear from me.", "Wer dem alten Haus gedient hat und jetzt kniet, hat von mir nichts zu befürchten.");
++        text.add("fall.kingdomsatwar.speech.3", "Rise! Long live %2$s!", "Erhebt euch! Es lebe %2$s!");
 +        text.add("embargo.kingdomsatwar.broken", "%s has broken apart. Your embargo is no longer needed.", "%s ist zerbrochen. Deine Handelssperre braucht es nicht mehr.");
 +        text.add("ward.kingdomsatwar.orphan", "%2$s is no more, and %1$s has no home to return to. From now on %1$s belongs to your settlement.",
 +                "%2$s gibt es nicht mehr, und %1$s kann nicht mehr nach Hause. Ab jetzt gehört %1$s zu deiner Siedlung.");
@@ -1163,6 +1239,29 @@ index 783a5325..b6008a83 100644
                  } catch (NumberFormatException ignored) {
                      // unten: Eisenmark
                  }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmBorders.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmBorders.java
+index b1c458df..0f87bb91 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmBorders.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmBorders.java
+@@ -295,7 +295,8 @@ public final class RealmBorders {
+             return town == null ? Component.translatable("border.kingdomsatwar.unknown")
+                     : Component.translatable("border.kingdomsatwar.town", town.name(), town.ownerName()).withStyle(ChatFormatting.GOLD);
+         }
+-        return Realm.byId(side).displayName();
++        // (das Reich von damals gibt es vielleicht nicht mehr)
++        return io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(Realm.byId(side)).displayName();
+     }
+ 
+     private static @Nullable Town town(ServerLevel level, String side) {
+@@ -342,7 +343,7 @@ public final class RealmBorders {
+             if (side.isEmpty() || side.startsWith(BorderStoneBlockEntity.TOWN_PREFIX)) {
+                 continue;
+             }
+-            Realm realm = Realm.byId(side);
++            Realm realm = io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(Realm.byId(side));
+             if (!out.contains(realm) && !(state.isConquered(realm) && player.getUUID().equals(state.conqueror(realm)))) {
+                 out.add(realm);
+             }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmMap.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmMap.java
 index bbc4127b..20e9e338 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/RealmMap.java
@@ -1771,10 +1870,10 @@ index 00000000..387ee046
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Successions.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Successions.java
 new file mode 100644
-index 00000000..3e8d5652
+index 00000000..009f2cd7
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Successions.java
-@@ -0,0 +1,227 @@
+@@ -0,0 +1,223 @@
 +package io.github.sirschrolli.kingdomsatwar.war.fall;
 +
 +import com.mojang.serialization.Codec;
@@ -1886,13 +1985,9 @@ index 00000000..3e8d5652
 +    // Wer heute herrscht
 +    // =====================================================================================
 +
-+    /** Das Reich, das heute dort herrscht, wo dieses herrschte (meistens es selbst). */
++    /** Das Reich, das heute dort herrscht, wo dieses herrschte (meistens es selbst; ein Spiel, das nur zuschaut, weiß von keinem Umsturz und glaubt, was ihm der Server nennt). */
 +    public static Realm now(Realm realm) {
-+        if (NOW.isEmpty()) {
-+            return realm.origin();
-+        }
-+        Realm root = realm.origin();
-+        return NOW.getOrDefault(root, root);
++        return NOW.isEmpty() ? realm : NOW.getOrDefault(realm.origin(), realm);
 +    }
 +
 +    /** Gibt es dieses Reich nicht mehr? */
@@ -2004,10 +2099,10 @@ index 00000000..3e8d5652
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Takeover.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Takeover.java
 new file mode 100644
-index 00000000..f6d68db5
+index 00000000..319b0b58
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Takeover.java
-@@ -0,0 +1,420 @@
+@@ -0,0 +1,445 @@
 +package io.github.sirschrolli.kingdomsatwar.war.fall;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2031,15 +2126,18 @@ index 00000000..f6d68db5
 +import java.util.HashMap;
 +import java.util.List;
 +import java.util.Map;
++import net.minecraft.ChatFormatting;
 +import net.minecraft.core.BlockPos;
 +import net.minecraft.core.particles.BlockParticleOption;
 +import net.minecraft.core.particles.ParticleTypes;
++import net.minecraft.network.chat.Component;
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.server.level.ServerPlayer;
 +import net.minecraft.sounds.SoundEvents;
 +import net.minecraft.sounds.SoundSource;
 +import net.minecraft.util.Mth;
 +import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.entity.item.ItemEntity;
 +import net.minecraft.world.item.DyeColor;
 +import net.minecraft.world.level.Level;
 +import net.minecraft.world.level.block.Block;
@@ -2070,8 +2168,11 @@ index 00000000..f6d68db5
 +    private static final int CHEERS = WAVE + WAVES + 12;
 +    private static final int GOES = CHEERS + 110;
 +    private static final int LONGEST = 2_400;
-+    /** So viele Getreue stehen um ihn. */
-+    private static final WarriorRole[] ESCORT = {WarriorRole.BANNERMAN, WarriorRole.GUARD, WarriorRole.GUARD, WarriorRole.KNIGHT, WarriorRole.HALBERDIER, WarriorRole.KNIGHT, WarriorRole.HALBERDIER};
++    /** Wer im Halbkreis hinter ihm steht: außen die Bannerträger, in der Mitte der Trommler. */
++    private static final WarriorRole[] ESCORT = {WarriorRole.BANNERMAN, WarriorRole.HALBERDIER, WarriorRole.GUARD, WarriorRole.KNIGHT, WarriorRole.DRUMMER, WarriorRole.KNIGHT, WarriorRole.GUARD,
++            WarriorRole.HALBERDIER, WarriorRole.BANNERMAN};
++    /** So viele der alten Banner fallen zu Boden (ein Andenken für den, der sie aufhebt). */
++    private static final int KEEPSAKES = 4;
 +    private static final int SLICE = 7_000;
 +
 +    private static final class Show {
@@ -2087,6 +2188,7 @@ index 00000000..f6d68db5
 +        int t;
 +        int turned;
 +        int dyed;
++        int dropped;
 +
 +        Show(Realm old, Realm now, BoundingBox box, Vec3 middle, float yaw, List<BlockPos> banners) {
 +            this.old = old;
@@ -2190,8 +2292,8 @@ index 00000000..f6d68db5
 +        Vec3 ahead = Vec3.directionFromRotation(0.0f, show.yaw);
 +        Vec3 side = new Vec3(-ahead.z, 0.0, ahead.x);
 +        for (int i = 0; i < ESCORT.length; i++) {
-+            double a = (i - (ESCORT.length - 1) / 2.0) * 0.52;
-+            Vec3 at = ground(level, middle.subtract(ahead.scale(Math.cos(a) * 3.1)).add(side.scale(Math.sin(a) * 3.4)));
++            double a = (i - (ESCORT.length - 1) / 2.0) * 0.42;
++            Vec3 at = ground(level, middle.subtract(ahead.scale(Math.cos(a) * 3.0 - 0.4)).add(side.scale(Math.sin(a) * 4.2)));
 +            RealmWarriorEntity man = at == null ? null : ModEntities.REALM_WARRIORS.get(ESCORT[i]).get().create(level, EntitySpawnReason.EVENT);
 +            if (man == null) {
 +                continue;
@@ -2233,7 +2335,8 @@ index 00000000..f6d68db5
 +        for (int x = -9; x <= 9; x++) {
 +            for (int z = -9; z <= 9; z++) {
 +                Vec3 at = ground(level, center.add(x, 0.0, z));
-+                if (at == null || Math.abs(at.y - center.y) > 1.5 || !level.canSeeSky(BlockPos.containing(at).above())) {
++                if (at == null || Math.abs(at.y - center.y) > 1.5
++                        || level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)) > at.y + 0.6) {
 +                    continue;
 +                }
 +                int room = 0;
@@ -2266,6 +2369,15 @@ index 00000000..f6d68db5
 +            lord.setYBodyRot(lord.getYRot());
 +            if (t == 12 || t == CHEERS) {
 +                lord.exults();
++            }
++            if (t == 20 || t == 96 || t == CHEERS + 24) {
++                int line = t == 20 ? 1 : t == 96 ? 2 : 3;
++                for (ServerPlayer player : level.players()) {
++                    if (player.distanceToSqr(lord) < 44.0 * 44.0) {
++                        player.sendSystemMessage(Component.translatable("fall.kingdomsatwar.speech", lord.rulerName(),
++                                Component.translatable("fall.kingdomsatwar.speech." + line, show.old.shortName(), show.now.shortName())).withStyle(ChatFormatting.GOLD));
++                    }
++                }
 +            }
 +        }
 +        if (t == KNEELS && !fights) {
@@ -2356,6 +2468,14 @@ index 00000000..f6d68db5
 +        }
 +        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, before), pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 14, 0.25, 0.45, 0.25, 0.05);
 +        level.playSound(null, pos, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.1f, 0.7f + level.getRandom().nextFloat() * 0.3f);
++        if (show.dropped < KEEPSAKES) {
++            show.dropped++;
++            ItemEntity rag = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, show.old.banner(level.registryAccess()));
++            Vec3 in = show.middle.subtract(rag.position()).multiply(1.0, 0.0, 1.0).normalize();
++            rag.setDeltaMovement(in.x * 0.14, 0.12, in.z * 0.14);
++            rag.setPickUpDelay(20);
++            level.addFreshEntity(rag);
++        }
 +    }
 +
 +    // =====================================================================================
