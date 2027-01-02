@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/garden_first",
+  "criteria": {
+    "bloomed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.garden_half.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:moonflower"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.garden_half.title"
+    }
+  },
+  "requirements": [
+    [
+      "bloomed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -39,7 +39,7 @@ Gebaut ist: Zweikampf (Leiter mit neun), Bestienhatz (fünf Runden), eigenes Tur
 
 **Lehren:** Eine Bewegung, die es für eine Waffe nicht gibt, lässt das Spiel abstürzen (`RulerTimes.get`) – Prüfung `arena_arts` sieht jetzt jede einzeln nach. Die Wegsuche hört einen Block vor dem Ziel auf. Wer springt, kommt beim Zuschauer zwei bis drei Ticks später an als auf dem Server. Leuchtende Ringe (`ECHO`, `SHOCKWAVE`) blenden auf hellem Sand.
 
-## Hängende Gärten (Vorschau 36)
+## Hängende Gärten (Vorschau 36, ausgeliefert am 2.1.2027, 11:59)
 **Der Bau:** ein Stufenberg aus hellem Stein mit blauen Bändern, vier Terrassen übereinander (je fünf hoch), vorn tief, hinten schmal, obenauf ein Pavillon mit der Quelle. Vorn eine breite Freitreppe, links und rechts davon je ein Wasserlauf, der von Stufe zu Stufe in Becken fällt. Bogengänge in den Wänden, Bäume in den Ecken, über jede Kante hängen Blütenranken. Innen eine Grotte hinter den Wasserfällen.
 
 **Die Blumensammlung:** zwanzig Beete, am Anfang leer. Die **Gärtnerin** (3D-Person, gießt, pflanzt, schneidet, riecht) nimmt seltene Blumen aus allen Welten an (auch die eigenen: Feuerlilie, Mondblume, Feenrose, Sternblüte, Leerenblüte …). Jede neue bekommt ihr Beet und blüht dort für alle sichtbar. Je mehr blüht, desto mehr Schmetterlinge, desto länger der **Blütenduft**, desto froher die Leute.
@@ -49,7 +49,7 @@ Gebaut ist: Zweikampf (Leiter mit neun), Bestienhatz (fünf Runden), eigenes Tur
 **Neue Blöcke:** Blütenranken in vier Farben, die lang herabhängen (auch für die eigene Burg zu haben).
 
 ### Stand (2.1.2027)
-- **Bau:** `tools/schoepfung/wunder_gaerten.py` (24 708 Blöcke; Ansichten `vorn, schraeg, nah, terrasse, hinten, oben, grotte, drauf`; ausgeben mit `python3 -B -m tools.schoepfung wunder_gaerten`, danach die Zeichnung `tools/wunder_zeichnung.py wunder_gaerten`). Über die Rinnen führen Stege, auf den Wangen der Treppe stehen Töpfe und Laternen. Ranken hängen nie vor einem Bogen: Beim Setzen von unten nach oben fehlt ihnen dort der Halt, und sie fallen ab.
+- **Bau:** `tools/schoepfung/wunder_gaerten.py` (24 708 Blöcke, Kuppel aus blauen Kacheln, kein Lapis und kein Gold; Ansichten `vorn, schraeg, nah, terrasse, hinten, oben, grotte, drauf`; ausgeben mit `python3 -B -m tools.schoepfung wunder_gaerten`, danach die Zeichnung `tools/wunder_zeichnung.py wunder_gaerten`). Über die Rinnen führen Stege, auf den Wangen der Treppe stehen Töpfe und Laternen. Ranken hängen nie vor einem Bogen: Beim Setzen von unten nach oben fehlt ihnen dort der Halt, und sie fallen ab.
 - **Rechnen zwischen Zeichnung und Welt:** `architect/WonderSite` (auch die Arena nutzt es jetzt).
 - **Paket `gardens`:** `Bloom` (die zwanzig Blumen, gleiche Reihenfolge wie die Beete), `GardenPlan` (Beete, Bänke, Wasserfälle), `GardenSites` (welche Gärten leben; `way` führt von draußen erst auf den Platz vor der Treppe), `Garden` (was die Gärtnerin tut: `Tending`, `Planting`, `Meeting`, `Resting`, `Standing`; Duft; Nachwachsen), `GardenBook` (Herbarium, Anhang `gardens` an der Oberwelt), `GardenerEntity`, `ButterfliesEntity`, `GardenTalk`, `GardenGifts` (Strauß, Krone), `GardenCommand` (`/kaw gaerten`, `… blume NAME`, `… alle`, `… leer`), `GardenTestAccess`.
 - **Gärtnerin Rosalinde:** Kleider `gardener` in `truppen_volk.py` (Hut mit Blüten `x_blossoms`, Kanne `wt_can`, Blumenkorb `k_flowers`), Bewegungen `garten()` in `truppen_alltag.py` (giesst, pflanzt, riecht, steht_kanne, geht_kanne); gezeichnet von `GardenerRenderer`.

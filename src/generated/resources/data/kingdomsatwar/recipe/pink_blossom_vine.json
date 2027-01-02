@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:vine",
+    "minecraft:vine",
+    "minecraft:vine",
+    "minecraft:vine",
+    "minecraft:pink_dye"
+  ],
+  "result": {
+    "count": 4,
+    "id": "kingdomsatwar:pink_blossom_vine"
+  }
+}

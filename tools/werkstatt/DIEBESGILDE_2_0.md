@@ -1,4 +1,4 @@
-# Diebesgilde (Java 2.0, Vorschau 34)
+# Diebesgilde (Java 2.0, Vorschau 34, ausgeliefert am 2.1.2027, 5:47)
 
 Gewählt am 22.12. (Runde 5, „Gefahren“): **Diebesgilde – „Bestehlen oder heimlich für dich arbeiten“**. Beides: Erst bestehlen sie einen, dann kann man sie für sich gewinnen.
 

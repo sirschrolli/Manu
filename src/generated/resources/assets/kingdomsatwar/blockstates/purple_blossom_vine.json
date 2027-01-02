@@ -1,0 +1,140 @@
+{
+  "variants": {
+    "end=false,facing=east": [
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_d",
+        "y": 90
+      }
+    ],
+    "end=false,facing=north": [
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_a"
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_b"
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_c"
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_d"
+      }
+    ],
+    "end=false,facing=south": [
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_d",
+        "y": 180
+      }
+    ],
+    "end=false,facing=west": [
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_d",
+        "y": 270
+      }
+    ],
+    "end=true,facing=east": [
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_a",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_b",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_c",
+        "y": 90
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_d",
+        "y": 90
+      }
+    ],
+    "end=true,facing=north": [
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_a"
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_b"
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_c"
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_d"
+      }
+    ],
+    "end=true,facing=south": [
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_a",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_b",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_c",
+        "y": 180
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_d",
+        "y": 180
+      }
+    ],
+    "end=true,facing=west": [
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_a",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_b",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_c",
+        "y": 270
+      },
+      {
+        "model": "kingdomsatwar:block/garden/purple_blossom_vine_end_d",
+        "y": 270
+      }
+    ]
+  }
+}
