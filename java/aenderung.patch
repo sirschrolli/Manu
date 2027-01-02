@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MagpieShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MagpieShowcase.java
-index 0c2825f2..baf0e5f8 100644
+index 0c2825f2..4f96e4a1 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MagpieShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/MagpieShowcase.java
 @@ -80,7 +80,7 @@ final class MagpieShowcase {
@@ -53,8 +53,8 @@ index 0c2825f2..baf0e5f8 100644
 +                caught[0].interact(CourtShowcase.LORD[0], InteractionHand.MAIN_HAND, Vec3.ZERO);
 +            }
 +        }), t -> {
-+            Vec3 at = caught[0] == null ? new Vec3(2.0, 0.0, -1.0) : rel(y, caught[0].position());
-+            return new Vec3[] {at.add(mix(4.4, 1.9, 2.6, 3.0, 1.5, 3.1, t)), at.add(mix(0.3, 1.1, -0.4, 0.0, 1.2, 0.3, t))};
++            Vec3 spot = caught[0] == null ? new Vec3(2.0, 0.0, -1.0) : rel(y, caught[0].position());
++            return new Vec3[] {spot.add(mix(4.4, 1.9, 2.6, 3.0, 1.5, 3.1, t)), spot.add(mix(0.3, 1.1, -0.4, 0.0, 1.2, 0.3, t))};
 +        });
 +        steps.add(Step.screenshot("erwischt"));
          steps.add(Step.server(level -> {
@@ -185,6 +185,20 @@ index 8209c735..0618ec9a 100644
          this.items.updateForTopItem(state.item, new ItemStack(MagpieGuild.FEATHER.get()), ItemDisplayContext.NONE, entity.level(), null, 0);
      }
  
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/MagpieLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/MagpieLang.java
+index 111f7a03..8e326092 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/MagpieLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/MagpieLang.java
+@@ -63,6 +63,9 @@ final class MagpieLang {
+         text.add(M + "chat.friend.1", "“Want to play? You start. With your money.”", "„Spielst du mit? Du fängst an. Mit deinem Geld.“");
+         text.add(M + "chat.friend.2", "“There's always room for one more at our table.”", "„An unserem Tisch ist immer noch ein Platz frei.“");
+         text.add(M + "chat.friend.3", "“Nine out of ten. The tenth one is stuck in the ceiling.”", "„Neun von zehn. Das zehnte steckt in der Decke.“");
++        text.add(M + "chat.sleeper", "He is fast asleep, mumbling something about a mountain of gold.", "Er schläft tief und fest und murmelt etwas von einem Berg aus Gold.");
++        text.add(M + "chat.yawns", "“You could have been quieter. I was dreaming of gold.”", "„Leiser ging es wohl nicht. Ich habe gerade von Gold geträumt.“");
++        text.add(M + "chat.counter", "“Four hundred and twelve, four hundred and … now I have to start all over again!”", "„Vierhundertzwölf, vierhundertund … Jetzt kann ich wieder von vorn anfangen!“");
+         text.add(M + "talk.unseen", "No one gets in here unseen. No one. And yet here you are. I like you already. So, what do you want?", "Hier kommt niemand ungesehen herein. Niemand. Und doch stehst du vor mir. Du gefällst mir jetzt schon. Also, was willst du?");
+         text.add(M + "talk.seen", "Well, well, a visitor. We heard you on the stairs. Say what you want, and don't touch anything.", "Sieh an, Besuch. Dich hat man schon auf der Treppe gehört. Sag, was du willst, und fass nichts an.");
+         text.add(M + "talk.beaten", "Enough! You've won. No one has managed that before. What do you want?", "Genug! Du hast gewonnen. Das hat noch keiner geschafft. Was willst du?");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
 index 1852d41b..891ee256 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
@@ -335,18 +349,29 @@ index 47001db8..8c9c386c 100644
          } else if (this.tickCount > LASTS + 4) {
              this.discard();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/Nest.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/Nest.java
-index 4c7e70e7..e3d5f77b 100644
+index 4c7e70e7..e33bd954 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/Nest.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/Nest.java
-@@ -312,7 +312,7 @@ public final class Nest {
+@@ -312,8 +312,8 @@ public final class Nest {
                  thief.stay(ThiefEntity.ARMED);
              }
              case SLEEPER -> {
 -                stand(den, thief, -15.9, FLOOR + 0.52, -11.72, 104.0f);
-+                stand(den, thief, -15.9, FLOOR + 0.6, -11.72, 104.0f);
-                 thief.setPose(Pose.SLEEPING);
+-                thief.setPose(Pose.SLEEPING);
++                stand(den, thief, -14.8, FLOOR, -11.45, 104.0f);                               // (er schwebt nicht: Die Haltung liegt auf der Höhe der Matte)
++                thief.stay("matte");
              }
              case COUNTER -> stand(den, thief, 13.2, FLOOR, -14.7, 180.0f);
+             case DEALER -> {
+@@ -591,7 +591,7 @@ public final class Nest {
+         by.act("zeigt");
+         ThiefEntity sleeper = den.crew.get(Part.SLEEPER);
+         if (sleeper != null) {
+-            sleeper.setPose(Pose.STANDING);
++            sleeper.stay("");
+             stand(den, sleeper, -12.4, FLOOR, -14.0, -90.0f);
+             sleeper.act("gaehnt");
+         }
 @@ -668,6 +668,12 @@ public final class Nest {
          fight(den, player);
      }
@@ -371,6 +396,19 @@ index 4c7e70e7..e3d5f77b 100644
          magpie.act("kniet_nieder");
          magpie.stay("kniet");
          for (ThiefEntity thief : den.crew.values()) {
+@@ -818,6 +828,12 @@ public final class Nest {
+                 notice(den, player, who);
+             } else if (part == Part.DEALER) {
+                 say(player, who, "dealer", Contacts.wares(player));
++            } else if (part == Part.SLEEPER || part == Part.COUNTER) {
++                boolean sleeps = who.stayed().equals("matte");
++                player.sendOverlayMessage(Component.translatable("magpie.kingdomsatwar.chat." + (sleeps ? "sleeper" : part == Part.COUNTER ? "counter" : "yawns")));
++                if (!sleeps) {
++                    who.act("nickt");
++                }
+             } else {
+                 player.sendOverlayMessage(Component.translatable("magpie.kingdomsatwar.chat." + (friend ? "friend" : "stranger") + "." + part.ordinal() % 4));
+                 who.act("nickt");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/NestSite.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/NestSite.java
 index aa663fd6..2f352c6b 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/magpie/NestSite.java
