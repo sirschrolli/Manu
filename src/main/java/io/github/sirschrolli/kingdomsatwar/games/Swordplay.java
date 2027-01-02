@@ -209,7 +209,7 @@ public final class Swordplay {
             for (float at : now.at("jump")) {
                 if (Math.round(at) == t) {
                     this.turn(target.position(), 360.0f);
-                    Vec3 to = target.position().subtract(this.toward(target.position()).scale(1.3 + target.getBbWidth() * 0.5));
+                    Vec3 to = target.position().subtract(this.toward(target.position()).scale(1.9 + target.getBbWidth() * 0.5));      // (nicht Nase an Nase)
                     int land = hits.length > 0 ? Math.max(6, Math.round(hits[0]) - t - 3) : 12;     // (bei den Zuschauern kommt er ein paar Augenblicke später an als hier)
                     this.leap(this.grounded(level, to), land, this.special && this.me.who() == Fighter.PLUME ? 3.4 : this.special ? 2.2 : 1.3);
                 }
@@ -294,7 +294,7 @@ public final class Swordplay {
                         Vec3 dir = this.toward(target.position());
                         // (hin, weit zurück, wieder in die Mitte: Am Ende steht er genau vor ihm)
                         Vec3 aside = new Vec3(-dir.z, 0.0, dir.x).scale((i == 0 ? 1.7 : i == hops.length - 1 ? i % 2 == 0 ? 1.5 : -1.5 : i % 2 == 0 ? 3.2 : -3.2) * this.side);
-                        double ahead = Mth.clamp((this.flat(target) - 2.1) / (hops.length - i), 0.0, 3.2);
+                        double ahead = Mth.clamp((this.flat(target) - 2.5) / (hops.length - i), 0.0, 3.2);
                         this.leap(this.grounded(level, this.me.position().add(dir.scale(ahead)).add(aside)), 5, 0.5);
                         this.sound(SoundEvents.FOX_AGGRO, 0.6f, 1.3f);
                     }
@@ -378,10 +378,7 @@ public final class Swordplay {
     /** Der Topfschlag: Wer in der Nähe aufrecht steht, den wirft es zurück, und ihm dreht sich alles. Wer sich duckt, hält sich die Ohren zu. */
     private void clang(ServerLevel level) {
         Vec3 at = this.me.position().add(0.0, 0.1, 0.0);
-        // (der Klang läuft in Ringen hinaus, der schnellste voran)
-        SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, at, null, 0xB4682E, 12, 0.6f).param(0.54f).spawn();
-        SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, at.add(0.0, 0.5, 0.0), null, 0xA0561F, 14, 0.5f).param(0.38f).spawn();
-        SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, at.add(0.0, 1.0, 0.0), null, 0xB07A40, 16, 0.4f).param(0.24f).spawn();
+        SpellFxEntity.create(level, SpellFxEntity.Kind.CLANG, at, null, 0xD9803F, 19, 0.5f).param(0.44f).spawn();
         this.sound(SoundEvents.BELL_BLOCK, 2.0f, 0.6f);
         this.sound(SoundEvents.ANVIL_LAND, 1.0f, 0.55f);
         for (LivingEntity victim : this.near(level, 6.4, 2.0)) {
@@ -459,9 +456,9 @@ public final class Swordplay {
                 return 0.0f;
             }
         }
-        if (this.move == null && front && this.me.tickCount - this.lastGuard > 32 && this.random().nextFloat() < this.me.who().guard) {
+        String clip = this.me.fencingTimes().has("blockt") ? "blockt" : "wall";                // (mit dem Dreizack wehrt man nichts ab)
+        if (this.move == null && front && this.me.tickCount - this.lastGuard > 32 && this.random().nextFloat() < this.me.who().guard && this.me.fencingTimes().has(clip)) {
             this.lastGuard = this.me.tickCount;
-            String clip = this.me.fencingTimes().has("blockt") ? "blockt" : "wall";
             this.turn(by.position(), 360.0f);
             this.play(clip);
             this.sound(SoundEvents.SHIELD_BLOCK.value(), 0.9f, this.me.who() == Fighter.KETTLE ? 0.7f : 1.25f);

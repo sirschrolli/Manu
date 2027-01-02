@@ -51,6 +51,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
     private static final Identifier GLYPHS = KingdomsAtWar.id("textures/block/magic_table_glyphs.png");
     private static final RenderType RING_TYPE = RenderTypes.entityTranslucentEmissive(RING);
     private static final RenderType FILL_TYPE = RenderTypes.entityTranslucentEmissive(FILL);
+    private static final RenderType CLANG_TYPE = RenderTypes.entityTranslucentEmissive(KingdomsAtWar.id("textures/entity/spell/klang.png"));
     private static final RenderType SIGIL_TYPE = RenderTypes.entityTranslucentEmissive(SIGIL);
     private static final RenderType GLYPH_TYPE = RenderTypes.entityTranslucentEmissive(GLYPHS);
     private static final RenderType WAVE_TYPE = RenderTypes.entityTranslucent(WAVE);
@@ -168,6 +169,7 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
             case CORAL -> this.model(this.crystal, "coral_spike", false, state, poseStack, collector, 1.0f);
             case COG -> this.cog(state, poseStack, collector);
             case QUAKE -> QuakeDebris.submit(state, poseStack, collector);
+            case CLANG -> this.clang(state, poseStack, collector);
         }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
@@ -589,6 +591,27 @@ public class SpellFxRenderer extends EntityRenderer<SpellFxEntity, SpellFxRender
             if (trail > 0.4f) {
                 ringWall(pose, buffer, trail, 0.0f, 0.28f, faint);
                 ringFloor(pose, buffer, trail - 0.35f, trail + 0.15f, 0.025f, faint);
+            }
+        });
+    }
+
+    /** Klang, den man sieht: drei dünne Ringe hintereinander, in Brusthöhe; sie leuchten nicht, sonst blendete es auf hellem Sand. */
+    private void clang(SpellFxRenderState s, PoseStack poseStack, SubmitNodeCollector collector) {
+        float fade = Mth.clamp((s.life - s.age) / (s.life * 0.65f), 0.0f, 1.0f);
+        if (fade <= 0.01f) {
+            return;
+        }
+        collector.submitCustomGeometry(poseStack, CLANG_TYPE, (pose, buffer) -> {
+            for (int i = 0; i < 3; i++) {
+                float since = s.age - i * 2.4f;
+                float radius = s.size + s.param * since;
+                if (since <= 0.0f || radius <= 0.1f) {
+                    continue;
+                }
+                float high = 0.30f - 0.05f * i;
+                int alpha = Math.round(235.0f * fade * (1.0f - 0.26f * i));
+                ringWall(pose, buffer, radius, 1.1f - high * 0.5f, 1.1f + high * 0.5f, ARGB.color(alpha, s.color));
+                ringFloor(pose, buffer, radius - 0.16f, radius + 0.10f, 0.03f, ARGB.color(alpha / 3, s.color));
             }
         });
     }

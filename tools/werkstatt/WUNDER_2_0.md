@@ -5,7 +5,8 @@ Gewählt am 22.12. (Runde 5, „Wunder“): **Große Arena** – „Kämpfe und 
 ## Gemeinsam
 - Entworfen und angesehen in Python (`tools/schoepfung/wunder_arena.py`, `wunder_gaerten.py`), ausgegeben als `.stage`; `economy/town/WonderDesigns` macht daraus einen gewöhnlichen Bauplan. Damit gelten Baurahmen, Großbaustelle mit mehreren Baumeistern, Abreißen und Reparieren wie bei jedem Haus.
 - **Baustoffe:** Ein Wunder kostet nur jeden vierten Stein (sonst wären es über 10 000), dafür Gold. Das Innere der Ränge ist Erde und kostet nichts.
-- Ein eigener Reiter oder eine eigene Seite „Wunder“ im Stadtfenster (Seite 3).
+- Eine eigene Seite „Wunder“ im Stadtfenster (`TownScreen.drawWonder`): links die Karten, rechts eine Federzeichnung, die `tools/wunder_zeichnung.py` aus dem Bauplan selbst rechnet (`textures/gui/wonder/`).
+- Plan und Vermessung: `architect/WonderPlans` (`.stage` → `PlanScan`), `economy/town/BuildingType.wonder()`.
 
 ## Große Arena (Vorschau 35)
 **Der Bau:** steinernes Oval, 53 × 50 Blöcke, 18 hoch. Kampfplatz aus Sand, Mauer mit Gitter, zwei Ränge, Bogengang mit Laternen, Sonnensegel rot und weiß, Tor der Kämpfer vorn mit zwei Türmen, gegenüber der Zwinger der Bestien, darüber die Ehrenloge mit drei Thronen.
@@ -23,6 +24,20 @@ Gewählt am 22.12. (Runde 5, „Wunder“): **Große Arena** – „Kämpfe und 
 **Niemand stirbt:** Wer fast am Ende ist, dem schenkt die Menge das Leben. Keine Kämpfe Spieler gegen Spieler (abgelehnt), aber Freunde dürfen zusammen in die Arena.
 
 **Lohn:** Münzen (Eintrittsgeld der Zuschauer, auch für die Siedlung), Ruhm der Arena (mehr Zuschauer), Siegerkranz und die Waffen der besiegten Kämpfer, Erfolge.
+
+### Stand (2.1.2027)
+Gebaut ist: Zweikampf (Leiter mit neun), Bestienhatz (fünf Runden), eigenes Turnier (drei Kämpfe, Startgeld 2 Silber), Zuschauen mit Wetten, Gunst der Menge, Ruhm der Arena, Siegerkranz, fünf Erfolge, `/kaw arena [kampf <name>|hatz|turnier|zuschauen|fertig|neu]`. Nicht gebaut: die **Große Schlacht** (eigene Soldaten gegen ein Reich) und die **Waffen der Besiegten** als Gegenstände.
+
+| Klasse (`games/`) | wofür |
+|---|---|
+| `Arena`, `Arenas` | eine Arena mit Menge, Meister, Gong und Toren; lebt, solange jemand in der Nähe ist |
+| `Bout` → `Duel` → `Joust`, `BeastHunt`, `Tourney` | die Spiele; Gunst, Geschenke, Preisgeld (6× am Tag), niemand stirbt |
+| `Fighter`, `GladiatorEntity`, `Swordplay` | die neun, ihr Leib, ihre Kampfführung (jede Kunst in `works`) |
+| `CrowdEntity`, `CrowdRenderer`, `tools/zuschauer.py` | bis zu 400 Zuschauer in einem einzigen Wesen |
+| `ArenaTalk`, `ArenaBook` | Fenster des Meisters, was aufgeschrieben wird |
+| `ArenaTestAccess`, `gametest/GamesGameTests`, `client/dev/GamesShowcase` | Prüfungen (`arena_*`) und Vorführungen (`arena_volk, _kaempfer, _kuenste(2), _duell, _turnier, _hatz, _fenster, _stadt, _sicht, _nacht, _film1, _film2, _gesichter`) |
+
+**Lehren:** Eine Bewegung, die es für eine Waffe nicht gibt, lässt das Spiel abstürzen (`RulerTimes.get`) – Prüfung `arena_arts` sieht jetzt jede einzeln nach. Die Wegsuche hört einen Block vor dem Ziel auf. Wer springt, kommt beim Zuschauer zwei bis drei Ticks später an als auf dem Server. Leuchtende Ringe (`ECHO`, `SHOCKWAVE`) blenden auf hellem Sand.
 
 ## Hängende Gärten (Vorschau 36)
 Terrassen auf Bögen, Wasser von Stufe zu Stufe, Blumen und Ranken, Schmetterlinge. Entwurf folgt, wenn die Arena steht.

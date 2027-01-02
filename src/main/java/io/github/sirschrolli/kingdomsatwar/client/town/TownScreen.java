@@ -2207,7 +2207,27 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
 
     // ---------------------------------------------------------------- Bauen
 
+    /** Die Bauzeichnung des Wunders, auf dem der Zeiger zuletzt stand, darunter, was es kann. */
+    private void drawWonder(GuiGraphicsExtractor g, int x0, int y0) {
+        String id = this.shownWonder == null ? null : io.github.sirschrolli.kingdomsatwar.architect.WonderPlans.id(this.shownWonder);
+        if (id == null) {
+            return;
+        }
+        int x = x0 + 64;
+        int y = y0 + 15;
+        g.blit(RenderPipelines.GUI_TEXTURED, io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("textures/gui/wonder/" + id + ".png"), x, y, 0.0f, 0.0f, 236, 110, 472, 220, 472, 220);
+        List<FormattedCharSequence> lines = this.font.split(Component.translatable(this.shownWonder.descriptionKey()), 234);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            g.text(this.font, lines.get(i), x + 118 - this.font.width(lines.get(i)) / 2, y + 112 + i * 10, MUTED, false);
+        }
+    }
+
+    private @Nullable BuildingType shownWonder;
+
     private void drawBuild(GuiGraphicsExtractor g, int x0, int y0, int mouseX, int mouseY) {
+        if (buildPage == 2) {
+            this.drawWonder(g, x0, y0);
+        }
         TownView v = this.view;
         var player = this.minecraft.player;
         int purse = player == null ? 0 : Coins.total(player);
@@ -2255,8 +2275,9 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             if (type.page() != buildPage) {
                 continue;
             }
-            int col = index % 5;
-            int row = index / 5;
+            // (bei den Wundern stehen die Karten links untereinander, rechts daneben die Zeichnung)
+            int col = buildPage == 2 ? 0 : index % 5;
+            int row = buildPage == 2 ? index : index / 5;
             index++;
             int x = x0 + 2 + col * (cw + 2);
             int y = y0 + layout.top() + row * (ch + layout.gap());
@@ -2267,6 +2288,9 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
             TownView.BuildView b = v.builds().get(type.ordinal());
             boolean hover = mouseX >= x && mouseX < x + cw && mouseY >= y && mouseY < y + ch;
             boolean usable = v.isOwner() && b.allowed();
+            if (type.wonder() && (hover || this.shownWonder == null)) {
+                this.shownWonder = type;
+            }
             this.card(g, x, y, cw, ch, hover && usable);
             int icon = Math.round(16 * layout.icon());
             this.itemScaled(g, new ItemStack(type.icon()), x + (cw - icon) / 2, y + layout.iconY(), layout.icon());

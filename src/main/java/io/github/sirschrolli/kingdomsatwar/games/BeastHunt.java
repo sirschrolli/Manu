@@ -200,6 +200,23 @@ public final class BeastHunt extends Bout {
         }
     }
 
+    /** Wer noch im Zwinger steht, kommt heraus: erst vor die Öffnung, dann hindurch (die Großen verkeilen sich dort sonst). */
+    private void out(Mob beast) {
+        Vec3 at = this.arena.local(beast.position());
+        if (at.z < 10.2 || Math.abs(at.x) > 5.5 || at.y > 3.0) {
+            return;
+        }
+        Vec3 to = this.arena.at(new Vec3(0.0, 0.0, Math.abs(at.x) > 0.7 && at.z > 12.4 ? 12.6 : 7.5));
+        Vec3 way = to.subtract(beast.position()).multiply(1.0, 0.0, 1.0);
+        if (way.lengthSqr() > 0.01) {
+            way = way.normalize().scale(0.045);
+            beast.setDeltaMovement(beast.getDeltaMovement().add(way.x, 0.0, way.z));
+        }
+        if (this.since % 10 == 0) {
+            beast.getNavigation().moveTo(to.x, to.y, to.z, 1.1);
+        }
+    }
+
     /** Was sonst noch über den Sand läuft (die Brut einer Spinne, ein Untoter, der sich verirrt hat), gehört jetzt dazu. */
     private void adopt() {
         for (Mob mob : this.level.getEntitiesOfClass(Mob.class, AABB.ofSize(this.arena.at(new Vec3(0.0, 3.0, 0.0)), 36.0, 10.0, 36.0),
@@ -216,6 +233,9 @@ public final class BeastHunt extends Bout {
         List<ServerPlayer> there = this.fighters();
         if (this.since % 10 == 5) {
             this.adopt();
+        }
+        if (this.since > 14 && this.since < 300) {
+            this.beasts.forEach(this::out);
         }
         this.beasts.removeIf(beast -> beast.isRemoved() || !beast.isAlive());
         if (this.since % 10 == 0) {

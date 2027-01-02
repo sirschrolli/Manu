@@ -14,7 +14,7 @@ public enum Fighter {
     KETTLE("kessel", "sword", 180, 8.0f, 0.28f, 2.9, 0.50f, new Special("topfschlag", 0.0, 6.0, 210),
             List.of(cut("oberhau", 2.9, 9, 1.0f), cut("doppelhau", 2.9, 8, 0.65f), cut("schildstoss", 2.4, 7, 0.8f), cut("drehhau", 2.8, 5, 1.1f))),
     /** Netz-Jutta: Dreizack und Netz; wirft das Netz. */
-    NET("netz", "pike", 220, 9.0f, 0.30f, 4.2, 0.08f, new Special("netzwurf", 4.0, 14.0, 200),
+    NET("netz", "pike", 220, 9.0f, 0.30f, 4.2, 0.0f, new Special("netzwurf", 4.0, 14.0, 200),
             List.of(thrust("stoss", 4.6, 10, 1.0f), thrust("stoss_hoch", 4.6, 7, 1.15f), thrust("doppelstoss", 4.4, 8, 0.7f), thrust("schaftstoss", 2.3, 6, 0.6f))),
     /** Reineke der Fuchs: zwei Messer; schlägt Haken. */
     FOX("fuchs", "knives", 250, 9.0f, 0.34f, 3.4, 0.12f, new Special("haken", 3.0, 10.0, 130),

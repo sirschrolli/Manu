@@ -314,6 +314,14 @@ public final class GamesGameTests {
         put(player, pit, new Vec3(0.0, 0.05, -2.5));
         double far = who == Fighter.NET || who == Fighter.NORTH ? 7.0 : who == Fighter.FOX || who == Fighter.PLUME || who == Fighter.LION ? 5.5 : 3.0;
         GladiatorEntity foe = ArenaTestAccess.fight(arena, player, who, arena.at(new Vec3(0.0, 0.05, -2.5 + far)));
+        // jede Bewegung, die er je machen könnte, gibt es auch (sonst stürzte das Spiel mitten im Kampf ab)
+        List<String> clips = new ArrayList<>(List.of("taumelt", "kniet_nieder", "kniet", "steht_auf", "gruesst", "jubelt", who == Fighter.LION ? "scheitelhau" : who.special.clip()));
+        who.arts.forEach(a -> clips.add(a.clip()));
+        if (who.guard > 0.0f) {
+            clips.add(foe.fencingTimes().has("blockt") ? "blockt" : "wall");
+        }
+        clips.removeIf(foe.fencingTimes()::has);
+        helper.assertTrue(clips.isEmpty(), who.id + " kennt diese Bewegungen nicht: " + clips);
         double[] high = {0.0};
         helper.runAfterDelay(4, () -> {
             foe.swordplay().show(pit.level, player);

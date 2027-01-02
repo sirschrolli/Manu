@@ -1262,6 +1262,9 @@ final class TownGameTests {
         // alle Entwürfe prüfen und die Fehler sammeln, statt beim ersten aufzuhören
         List<String> problems = new java.util.ArrayList<>();
         for (BuildingType type : BuildingType.standard()) {
+          if (type.wonder()) {
+            continue;                                                                          // (die Wunder sind größer als dieses Feld; sie haben eigene Prüfungen, siehe GamesGameTests)
+          }
           for (int design = 0; design < type.designs(); design++) {
             Blueprint plan = type.blueprint(design);
             String what = type.id() + (type.designs() > 1 ? " (Entwurf " + design + ")" : "");

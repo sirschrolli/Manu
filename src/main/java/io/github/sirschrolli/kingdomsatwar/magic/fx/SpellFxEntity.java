@@ -99,7 +99,9 @@ public class SpellFxEntity extends Entity {
          * Eine Erdwelle ohne Magie (die Hämmer und Äxte der Herrscher, seit 2.0): Wo sie ankommt, springen Brocken des Bodens hoch. Größe =
          * Anfangshalbmesser, Zusatz = Zuwachs je Tick (wie {@link #SHOCKWAVE}).
          */
-        QUAKE;
+        QUAKE,
+        /** Ein lauter Schlag auf Blech (Kessel-Kunz in der Großen Arena): dünne Ringe, die in Brusthöhe hinauslaufen. Größe = Anfangshalbmesser, Zusatz = Zuwachs je Tick. */
+        CLANG;
 
         public static Kind of(int index) {
             return values()[Mth.clamp(index, 0, values().length - 1)];
@@ -647,7 +649,7 @@ public class SpellFxEntity extends Entity {
             case WAVE -> box.inflate(size * 0.6 + 1.0, 3.0, size * 0.6 + 1.0);
             case CRESCENT -> box.inflate(size * 0.6 + 1.5, 2.5, size * 0.6 + 1.5);
             case VORTEX -> box.inflate(size * 1.3 + 1.0);
-            case SHOCKWAVE, ECHO, QUAKE -> box.inflate(size + this.param() * this.life() + 1.0, 2.0, size + this.param() * this.life() + 1.0);
+            case SHOCKWAVE, ECHO, QUAKE, CLANG -> box.inflate(size + this.param() * this.life() + 1.0, 2.0, size + this.param() * this.life() + 1.0);
             case CIRCLE, CAST_CIRCLE -> box.inflate(size + 0.5, 1.0, size + 0.5);
             case COG -> box.inflate(size + 1.0, size + 1.0, size + 1.0).expandTowards(0.0, Math.max(0.0f, this.param()), 0.0);
             default -> box.inflate(Math.max(2.0, size * 2.5), 3.5 * Math.max(1.0, size), Math.max(2.0, size * 2.5));

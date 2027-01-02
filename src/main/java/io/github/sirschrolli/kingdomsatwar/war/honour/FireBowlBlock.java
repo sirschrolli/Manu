@@ -77,7 +77,7 @@ public class FireBowlBlock extends Block {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.7;
         double z = pos.getZ() + 0.5;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 2; i++) {                                                          // (die Flamme selbst gehört seit 2.0 zum Modell: Vorher war die Schale oft einen Augenblick lang leer)
             double a = random.nextDouble() * Math.PI * 2.0;
             double r = random.nextDouble() * 0.26;
             level.addParticle(ParticleTypes.FLAME, x + Math.cos(a) * r, y + random.nextDouble() * 0.16, z + Math.sin(a) * r, 0.0, 0.012 + random.nextDouble() * 0.02, 0.0);

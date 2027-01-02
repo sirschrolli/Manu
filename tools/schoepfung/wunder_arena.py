@@ -75,6 +75,18 @@ def schale(b: Buehne, o: Oval):
     b.flach((k == 8) & (np.abs(o.lage) < 0.5 / o.breit + 0.02), 2, "haustein")
 
 
+def feuer(b: Buehne, o: Oval):
+    """Feuerschalen auf jedem zweiten Pfeiler der Mauer: Auch nachts ist der Sand hell."""
+    for j in range(0, JOCHE, 2):
+        felder = np.argwhere((o.ring == 1) & (o.joch == j))
+        i, n = min(felder, key=lambda p: abs(o.lage[p[0], p[1]]))
+        x, z = int(i) - WEIT, int(n) - WEIT
+        if abs(x) <= 6:                                                                            # da sind das Tor und der Zwinger
+            continue
+        b.block(x, 3, z, "kalkziegel")
+        b.block(x, 4, z, "feuerschale")
+
+
 def aussen(b: Buehne, o: Oval):
     """Die Außenmauer: unten offene Bögen, darüber Blendbögen mit Bannern, Gesimse, Zinnen."""
     k, s = o.ring, np.abs(o.lage) * o.breit                                                        # Abstand von der Mitte des Jochs in Blöcken
@@ -233,12 +245,6 @@ def treppen(b: Buehne, o: Oval):
 def schmuck(b: Buehne, o: Oval):
     k = o.ring
     mitte = np.abs(o.lage) * o.breit < 0.5
-    # Feuerschalen auf der Mauer um den Kampfplatz, Laternen im Bogengang
-    for i, j in np.argwhere((k == 1) & mitte):
-        x, z = i - WEIT, j - WEIT
-        joch = o.joch[i, j]
-        if joch % 4 == 2 and b.v[i, 3 - UNTEN, j] == NUMMER["gitter"]:
-            b.block(x, 3, z, "feuerschale")
     for i, j in np.argwhere((k == 0) & mitte):                                                    # an der Mauer hängen innen die Wappentücher
         x, z = i - WEIT, j - WEIT
         joch = o.joch[i, j]
@@ -248,9 +254,9 @@ def schmuck(b: Buehne, o: Oval):
         dahinter = {"w": (1, 0), "o": (-1, 0), "n": (0, 1), "s": (0, -1)}[seite]
         if b.v[i + dahinter[0], 2 - UNTEN, j + dahinter[1]] in (NUMMER["kalkziegel"], NUMMER["andesit"]):
             b.block(x, 2, z, f"banner_{'rot' if joch % 4 else 'blau'}_{seite}")
-    gesehen = set()
+    gesehen = set()                                                                               # Laternen im Bogengang
     for i, j in np.argwhere((k == 10) & mitte):
-        if o.joch[i, j] not in gesehen and b.v[i, 4 - UNTEN, j] == NUMMER["hohl"]:
+        if o.joch[i, j] not in gesehen and b.v[i, 4 - UNTEN, j] == NUMMER["hohl"] and b.v[i, 5 - UNTEN, j] not in (0, NUMMER["hohl"]):      # (sie braucht etwas, woran sie hängt)
             gesehen.add(o.joch[i, j])
             b.block(i - WEIT, 4, j - WEIT, "laterne_h")
     # an jedem zweiten Pfeiler außen ein Banner im Blendbogen
@@ -275,6 +281,7 @@ def bauen() -> Buehne:
     treppen(b, o)
     tor(b, o)
     schmuck(b, o)
+    feuer(b, o)
     return b
 
 

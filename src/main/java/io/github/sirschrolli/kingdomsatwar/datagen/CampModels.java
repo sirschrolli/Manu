@@ -380,6 +380,7 @@ final class CampModels {
         blocks.blockStateOutput.accept(plates);
         blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiPartGenerator.multiPart(bowl)
                 .with(BlockModelGenerators.condition().term(io.github.sirschrolli.kingdomsatwar.war.honour.FireBowlBlock.LIT, true), turned("block/memorial/fire_bowl", net.minecraft.core.Direction.NORTH))
+                .with(BlockModelGenerators.condition().term(io.github.sirschrolli.kingdomsatwar.war.honour.FireBowlBlock.LIT, true), turned("block/memorial/fire_bowl_flame", net.minecraft.core.Direction.NORTH))
                 .with(BlockModelGenerators.condition().term(io.github.sirschrolli.kingdomsatwar.war.honour.FireBowlBlock.LIT, false),
                         turned("block/memorial/fire_bowl_cold", net.minecraft.core.Direction.NORTH)));
         blocks.itemModelOutput.accept(guardian.asItem(), ItemModelUtils.plainModel(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("item/memorial/guardian_statue")));

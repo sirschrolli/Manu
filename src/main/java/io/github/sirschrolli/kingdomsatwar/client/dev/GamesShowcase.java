@@ -136,8 +136,14 @@ final class GamesShowcase {
                 men[i] = GladiatorEntity.call(level, Fighter.LADDER.get(i), at, yaw, null);
                 men[i].eyes(arena.at(new Vec3(0.0, 1.0, -8.0)));
             }
+            arena.crowd().fill(CrowdEntity.MOST);
         }));
         steps.add(Step.waitTicks(60));
+        steps.add(Step.server(level -> {
+            ArenaTestAccess.tourney(open(level, building));                                    // (solange gewettet wird, bleiben die Ränge voll)
+            open(level, building).crowd().fill(CrowdEntity.MOST);
+        }));
+        steps.add(Step.waitTicks(50));
         film(steps, y, "film_reihe", 130, t -> new Vec3[] {mix(-6.5, 1.9, -3.5, 6.5, 1.9, -3.5, t), mix(-6.0, 1.3, 3.5, 6.0, 1.3, 3.5, t)});
         steps.add(HonourShowcase.look(y, 0.0, 2.3, -6.6, 0.0, 1.5, 4.0));
         steps.add(Step.waitTicks(6));

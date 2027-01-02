@@ -9,8 +9,8 @@ final class GamesLang {
     static void register(WarLang.Text text) {
         // ---- der Bau
         text.add("building.kingdomsatwar.grand_arena", "Grand Arena", "Große Arena");
-        text.add("building.kingdomsatwar.grand_arena.description", "A wonder: duels, beast hunts and tournaments before more than three hundred spectators. One per settlement",
-                "Ein Wunder: Zweikämpfe, Bestienhatz und Turniere vor mehr als dreihundert Zuschauern. Eine je Siedlung");
+        text.add("building.kingdomsatwar.grand_arena.description", "Duels, beast hunts and tournaments before hundreds of spectators. One per settlement",
+                "Zweikämpfe, Bestienhatz und Turniere vor Hunderten Zuschauern. Eine je Siedlung");
         text.add("building.kingdomsatwar.grand_arena.design.0", "Stone oval with sun sails", "Steinernes Oval mit Sonnensegeln");
         text.add("gui.kingdomsatwar.town.build.page.wonders", "Wonders", "Wunder");
         text.add("message.kingdomsatwar.town.place.only_one", "Your settlement already has this wonder", "Dieses Wunder hat deine Siedlung schon");
@@ -77,8 +77,8 @@ final class GamesLang {
         text.add(G + "back", "Back onto the sand!", "Zurück auf den Sand!");
         text.add(G + "fled", "You ran away. They won't forget that in a hurry.", "Du bist davongelaufen. Das vergessen sie nicht so schnell.");
         text.add(G + "spared", "You fall. The crowd grants you your life.", "Du fällst. Die Menge schenkt dir das Leben.");
-        text.add(G + "won", "You have beaten %s! Prize money: %s", "Du hast %s besiegt! Preisgeld: %s");
-        text.add(G + "won.fame", "You have beaten %s! There is no more prize money today, only fame.", "Du hast %s besiegt! Preisgeld gibt es heute keins mehr, nur Ruhm.");
+        text.add(G + "won", "You have beaten %s! Prize money: %s", "Gewonnen! %s kniet vor dir. Preisgeld: %s");                 // (Namen mit Beinamen nie in den Wenfall: „gegen Bartel der Bäcker“ klingt falsch)
+        text.add(G + "won.fame", "You have beaten %s! There is no more prize money today, only fame.", "Gewonnen! %s kniet vor dir. Preisgeld gibt es heute keins mehr, nur Ruhm.");
         text.add(G + "hunt.enter", "Beast hunt! Everyone on the sand when the gate falls shut fights together.", "Bestienhatz! Wer auf dem Sand steht, wenn das Gitter zufällt, kämpft mit.");
         text.add(G + "hunt.round", "Round %s of %s: %s", "Runde %s von %s: %s");
         text.add(G + "hunt.beast.1", "Wolves", "Wölfe");
@@ -94,13 +94,13 @@ final class GamesLang {
         text.add(G + "joust.semi", "Semi-final", "Halbfinale");
         text.add(G + "joust.final", "Final", "Finale");
         text.add(G + "joust.enter", "%s! Go through the gate onto the sand.", "%s! Geh durch das Tor auf den Sand.");
-        text.add(G + "joust.next", "%s: you against %s", "%s: du gegen %s");
-        text.add(G + "joust.next.over", "%s: you against %s, who has just knocked out %s", "%s: du gegen %s. Ausgeschieden ist %s");
-        text.add(G + "joust.won", "You have beaten %s! Catch your breath.", "Du hast %s besiegt! Hol kurz Luft.");
+        text.add(G + "joust.next", "%s: you against %s", "%s: Jetzt wartet %s auf dich");
+        text.add(G + "joust.next.over", "%s: you against %s, who has just knocked out %s", "%s: Jetzt wartet %s auf dich. Ausgeschieden ist %s");
+        text.add(G + "joust.won", "You have beaten %s! Catch your breath.", "Gewonnen! %s kniet vor dir. Hol kurz Luft.");
         text.add(G + "joust.cup", "You have won the tournament! Prize money: %s", "Du hast das Turnier gewonnen! Preisgeld: %s");
         text.add(G + "joust.cup.fame", "You have won the tournament! There is no more prize money today, only fame.", "Du hast das Turnier gewonnen! Preisgeld gibt es heute keins mehr, nur Ruhm.");
-        text.add(G + "tourney.semi", "Semi-final: %s against %s", "Halbfinale: %s gegen %s");
-        text.add(G + "tourney.final", "Final: %s against %s", "Finale: %s gegen %s");
+        text.add(G + "tourney.semi", "Semi-final: %s against %s", "Halbfinale: %s und %s");
+        text.add(G + "tourney.final", "Final: %s against %s", "Finale: %s und %s");
         text.add(G + "tourney.bets", "Bets are open for another %s seconds", "Noch %s Sekunden lang kannst du wetten");
         text.add(G + "tourney.right", "%s wins, and so do you: %s", "%s gewinnt, und du auch: %s");
         text.add(G + "tourney.wrong", "%s wins. Your money is gone.", "%s gewinnt. Dein Geld ist weg.");
@@ -127,15 +127,15 @@ final class GamesLang {
         text.add(t + "rules.text",
                 "Nobody dies in here. Anyone who falls is spared. Win the crowd: switch between your weapons, dodge, raise your shield at the last moment. Running away bores them. When the laurel branch is golden, flowers, bread and coins rain down. Every fighter has one trick, and there is a remedy for each. There is prize money six times a day.",
                 "Hier stirbt keiner. Wer fällt, dem schenkt die Menge das Leben. Gewinn die Leute für dich: Wechsle die Waffen, weich aus, heb den Schild im letzten Augenblick. Weglaufen langweilt sie. Ist der Lorbeerzweig ganz golden, regnet es Blumen, Brot und Münzen. Jeder Kämpfer hat eine besondere Kunst, und gegen jede hilft etwas. Preisgeld gibt es sechsmal am Tag.");
-        text.add(t + "against", "Against %s", "Gegen %s");
-        text.add(t + "against.new", "Against %s (new)", "Gegen %s (neu)");
+        text.add(t + "against", "Against %s", "%s");
+        text.add(t + "against.new", "Against %s (new)", "%s (neu)");
         text.add(t + "running", "Shh. They are fighting. Find yourself a seat.", "Pst. Es wird gekämpft. Such dir einen Platz.");
         text.add(t + "yours", "They are waiting for you in there, not for me.", "Da drinnen warten sie auf dich, nicht auf mich.");
         text.add(t + "quit", "I give up", "Ich gebe auf");
-        text.add(t + "bets", "Semi-final: %s against %s. Your bet?", "Halbfinale: %s gegen %s. Auf wen setzt du?");        // (mehr als zwei Zeilen passen nicht über sechs Antworten)
-        text.add(t + "bets.final", "Final: %s against %s. Your bet?", "Finale: %s gegen %s. Auf wen setzt du?");
+        text.add(t + "bets", "Semi-final: %s against %s. Your bet?", "Halbfinale: %s und %s. Auf wen setzt du?");        // (mehr als zwei Zeilen passen nicht über sechs Antworten)
+        text.add(t + "bets.final", "Final: %s against %s. Your bet?", "Finale: %s und %s. Auf wen setzt du?");
         text.add(t + "bet", "%s (pays %s)", "%s (bringt %s)");
-        text.add(t + "bet.placed", "Written down: %s on %s. If you are right, you get %s. Take a seat!", "Ist notiert: %s auf %s. Hast du recht, bekommst du %s. Setz dich!");
+        text.add(t + "bet.placed", "Written down: %s on %s. If you are right, you get %s. Take a seat!", "Ist notiert, %1$s. Gewinnt %2$s, bekommst du %3$s. Setz dich!");
     }
 
     /** Ein Kämpfer: wie er heißt, was man ruft, wenn er hereinkommt, was der Arenameister über ihn erzählt, was gegen seine Kunst hilft, und was die Erzählung zu ihm schreibt. */
