@@ -90,10 +90,10 @@ index 00000000..6459704e
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 90d61531..fd9e0687 100644
+index 90d61531..d2e46209 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -199,6 +199,10 @@ final class Showcase {
+@@ -199,6 +199,11 @@ final class Showcase {
                  case "arena_film2" -> GamesShowcase.duels(steps, 5, 9);
                  case "arena_gesichter" -> GamesShowcase.faces(steps);
                  case "gaerten_bau" -> TerraceShowcase.building(steps);     // seit 2.0: die Hängenden Gärten
@@ -101,19 +101,25 @@ index 90d61531..fd9e0687 100644
 +                case "gaerten_pflanzen" -> TerraceShowcase.planting(steps);
 +                case "gaerten_fenster" -> TerraceShowcase.windows(steps);
 +                case "gaerten_dinge" -> TerraceShowcase.things(steps);
++                case "gaerten_stadt" -> TerraceShowcase.city(steps);
                  case "arena_nacht" -> GamesShowcase.night(steps);
                  case "elster_duell" -> MagpieShowcase.duel(steps);
                  case "elster_bund" -> MagpieShowcase.pact(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
-index 424df3db..5ac29399 100644
+index 424df3db..02d4378a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
-@@ -7,10 +7,28 @@ import static io.github.sirschrolli.kingdomsatwar.client.dev.HonourShowcase.OZ;
+@@ -7,10 +7,33 @@ import static io.github.sirschrolli.kingdomsatwar.client.dev.HonourShowcase.OZ;
  import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
  import io.github.sirschrolli.kingdomsatwar.architect.WonderPlans;
  import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.client.town.TownScreen;
 +import io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 +import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
++import io.github.sirschrolli.kingdomsatwar.economy.town.TownActions;
++import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
++import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
 +import io.github.sirschrolli.kingdomsatwar.gardens.Bloom;
 +import io.github.sirschrolli.kingdomsatwar.gardens.Garden;
 +import io.github.sirschrolli.kingdomsatwar.gardens.GardenPlan;
@@ -137,7 +143,7 @@ index 424df3db..5ac29399 100644
  import net.minecraft.world.level.block.Rotation;
  import net.minecraft.world.phys.AABB;
  import net.minecraft.world.phys.Vec3;
-@@ -62,4 +80,180 @@ final class TerraceShowcase {
+@@ -62,4 +85,235 @@ final class TerraceShowcase {
          film(steps, y, "film_treppe", 150, t -> new Vec3[] {mix(0.0, 1.8, -36.0, 0.0, 22.5, -2.5, t), mix(0.0, 8.0, -12.0, 0.0, 23.5, 9.0, t)});
          film(steps, y, "film_wasser", 100, t -> new Vec3[] {mix(-15.0, 2.2, -30.0, -11.0, 3.0, -31.0, t), new Vec3(-6.5, 5.5, -19.0)});
      }
@@ -278,6 +284,61 @@ index 424df3db..5ac29399 100644
 +        }));
 +        say(steps, "fenster_voll");
 +        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
++    }
++
++    /** In der Stadt: die Seite der Wunder, und am Nachmittag gehen die Leute zwischen den Beeten spazieren. */
++    static void city(Deque<Step> steps) {
++        int[] y = new int[1];
++        CourtShowcase.town(steps, y, true);
++        steps.add(Step.command("gamemode creative"));
++        steps.add(HonourShowcase.look(y, 0.6, 1.9, 4.4, 0.0, 1.4, 0.0));                       // (das Fenster geht nur auf, wenn man am Banner steht)
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.server(level -> {
++            Town town = Towns.of(level.getServer()).byOwner(CourtShowcase.LORD[0].getUUID());
++            for (int i = 0; i < 16; i++) {
++                TownManager.spawnCitizen(level, town, i % 2 == 0 ? Profession.FARMER : Profession.MERCHANT);
++            }
++            TownManager.appoint(CourtShowcase.LORD[0], town, me());
++            TownActions.open(me(), town, town.banner());
++        }));
++        steps.add(Step.until(() -> net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof TownScreen, 200));
++        steps.add(Step.once(minecraft -> {
++            if (minecraft.gui.screen() instanceof TownScreen screen) {
++                TownScreen.selectBuildPage(2);
++                screen.selectTab(3);
++            }
++            // (der Zeiger liegt auf der zweiten Karte, damit ihre Zeichnung zu sehen ist)
++            Showcase.parkMouse(minecraft);
++        }));
++        steps.add(Step.hud(true));
++        steps.add(Step.waitTicks(16));
++        steps.add(Step.screenshot("wunder_seite"));
++        steps.add(Step.once(minecraft -> TownScreen.showWonder(BuildingType.HANGING_GARDENS)));
++        steps.add(Step.waitTicks(6));
++        steps.add(Step.screenshot("wunder_gaerten"));
++        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
++        steps.add(Step.hud(false));
++        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.server(level -> {
++            Town town = Towns.of(level.getServer()).byOwner(CourtShowcase.LORD[0].getUUID());
++            TownManager.buildInstantly(level, town, BuildingType.HANGING_GARDENS, new BlockPos(OX, y[0], OZ - 50), Rotation.CLOCKWISE_180);
++        }));
++        steps.add(Step.command("time set 9300"));
++        steps.add(HonourShowcase.look(y, 20.0, 9.0, -14.0, 0.0, 6.0, -44.0));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.server(level -> {
++            Town town = Towns.of(level.getServer()).byOwner(CourtShowcase.LORD[0].getUUID());
++            Garden garden = GardenSites.of(town.id());
++            if (garden != null) {
++                GardenTestAccess.fill(garden, Bloom.ALL.subList(0, 17), "Queeni1i", "Killerbanny");
++            }
++            KingdomsAtWar.LOGGER.info("[Showcase] Gärten der Stadt: {}", garden == null ? "keine" : garden.count() + " Arten");
++        }));
++        steps.add(Step.waitTicks(900));                                                        // (bis die Leute dort sind)
++        film(steps, y, "film_stadt", 200, t -> new Vec3[] {mix(28.0, 14.0, 20.0, 15.0, 12.0, -14.0, t), mix(0.0, 5.0, -20.0, -1.0, 7.0, -44.0, t)});
++        steps.add(Step.screenshot("stadt"));
++        film(steps, y, "film_spaziergang", 200, t -> new Vec3[] {mix(14.5, 7.4, -28.4, 5.0, 7.8, -27.4, t), mix(10.0, 5.8, -33.4, 12.0, 5.6, -33.0, t)});
++        steps.add(Step.screenshot("spaziergang"));
 +    }
 +
 +    /** Der Strauß in der Hand und die Krone auf dem Kopf, von vorn, von der Seite, von hinten und aus den eigenen Augen. */
@@ -525,7 +586,7 @@ index 00000000..8954e797
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/gardens/ButterfliesRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/gardens/ButterfliesRenderer.java
 new file mode 100644
-index 00000000..73455d4e
+index 00000000..3e923b91
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/gardens/ButterfliesRenderer.java
 @@ -0,0 +1,331 @@
@@ -622,7 +683,7 @@ index 00000000..73455d4e
 +        state.camera = new Quaternionf(camera.orientation);
 +        stack.pushPose();
 +        // (die Zeichnung ist im Uhrzeigersinn gedreht, von oben gesehen)
-+        stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-90.0f * state.turn));
++        stack.rotate(com.mojang.math.Axis.YP.rotationDegrees(-90.0f * state.turn));
 +        float day = (1.0f - state.night) * state.dry;
 +        float glow = state.night * state.dry;
 +        if (day > 0.02f) {
@@ -906,6 +967,24 @@ index 00000000..1e73dc80
 +        return who.posture() == null && (stance == null || super.glances(who, stance) || stance.equals("steht_kanne"));
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/town/TownScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/town/TownScreen.java
+index 57d5d1cf..7115925a 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/town/TownScreen.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/town/TownScreen.java
+@@ -177,6 +177,13 @@ public class TownScreen extends Screen implements UiTheme.ParchmentStyle {
+         buildPage = Mth.clamp(page, 0, BUILDINGS_PAGE);
+     }
+ 
++    /** Für Vorführungen: auf der Seite der Wunder die Zeichnung dieses Wunders zeigen. */
++    public static void showWonder(BuildingType type) {
++        if (net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof TownScreen screen) {
++            screen.shownWonder = type;
++        }
++    }
++
+     /** Für Vorführungen: im Reiter Bauen die eigenen Baupläne zeigen. */
+     public void showPlans() {
+         this.tab = Tab.BUILD;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HangingGardensLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HangingGardensLang.java
 new file mode 100644
 index 00000000..e5153636
@@ -3271,10 +3350,10 @@ index 00000000..5fa70ef0
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenTalk.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenTalk.java
 new file mode 100644
-index 00000000..45784cf5
+index 00000000..0ea84dd8
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenTalk.java
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,180 @@
 +package io.github.sirschrolli.kingdomsatwar.gardens;
 +
 +import io.github.sirschrolli.kingdomsatwar.network.HerbariumPayload;
@@ -3425,9 +3504,7 @@ index 00000000..45784cf5
 +        who.hold(GardenerEntity.Tool.BASKET);
 +        who.act("bietet_an");
 +        ItemStack stack = new ItemStack(HangingGardens.BOUQUET.get());
-+        if (!player.getInventory().add(stack)) {
-+            player.drop(stack, false);
-+        }
++        player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
 +        back(new Page(player, who), garden).show(said("bouquet.given"));
 +    }
 +
@@ -3452,9 +3529,7 @@ index 00000000..45784cf5
 +        book.crown(player.level().getServer(), player.getUUID());
 +        who.act("bietet_an");
 +        ItemStack stack = new ItemStack(HangingGardens.CROWN.get());
-+        if (!player.getInventory().add(stack)) {
-+            player.drop(stack, false);
-+        }
++        player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
 +        io.github.sirschrolli.kingdomsatwar.advancement.Achievements.grant(player, "kingdoms/garden_full");
 +        back(new Page(player, who), garden).show(said("crown.given"));
 +    }
