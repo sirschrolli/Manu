@@ -156,6 +156,7 @@ final class MoreAdvancements {
         pattern(text, "jewel.found_in", "Find it %s", "Zu finden %s");
         pattern(text, "jewel.boss", "One of the bosses guards it", "Einer der Bosse hütet es");
         pattern(text, "jewel.merchant", "Travelling merchants sell it", "Reisende Händler verkaufen es");
+        pattern(text, "jewel.thieves", "The leader of the thieves' guild wears it", "Die Anführerin der Diebesgilde trägt ihn");
         pattern(text, "enchanted.title", "Enchantment: %s", "Verzauberung: %s");
         pattern(text, "enchanted.description", "Own something with this enchantment, a book is enough. Where to find it: %s",
                 "Besitze etwas mit dieser Verzauberung, ein Buch genügt. Zu finden: %s");

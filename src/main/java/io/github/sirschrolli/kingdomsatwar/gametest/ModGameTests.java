@@ -373,6 +373,7 @@ public final class ModGameTests {
         BallGameTests.init();       // seit 2.0: der Hofball
         EmbassyGameTests.init();    // seit 2.0: Geschenke, Gesandtschaften und Mündel
         FallGameTests.init();       // seit 2.0: Reiche zerfallen, neue entstehen
+        MagpieGameTests.init();     // seit 2.0: die Diebesgilde
         RuinGameTests.init();       // seit 2.0, Teil 10: Flüchtlinge und geplünderte Dörfer
         OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten
         RogueGameTests.init();      // seit 2.0: Räuber und Piraten in 3D
@@ -686,6 +687,7 @@ public final class ModGameTests {
         BallGameTests.register(event);
         EmbassyGameTests.register(event);
         FallGameTests.register(event);
+        MagpieGameTests.register(event);
         OwnTroopGameTests.register(event);
         RogueGameTests.register(event);
         CivilGameTests.register(event);

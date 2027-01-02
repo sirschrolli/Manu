@@ -400,8 +400,8 @@ def zielscheibe():
     return [Gruppe(sz)]
 
 
-def nest():
-    """Ein Elsternnest: dicht verflochtene Zweige, innen Lehm und Gras, darin zwei gesprenkelte Eier und was glänzt."""
+def nest(voll: bool = True):
+    """Ein Elsternnest: dicht verflochtene Zweige, innen Lehm und Gras, darin zwei gesprenkelte Eier und was glänzt (oder nur noch die Eier)."""
     sz = Szene()
     rng = random.Random(9)
     sz(ohne(ei((8, 2.4, 8), (7.0, 4.4, 7.0)), ei((8, 7.0, 8), (5.0, 4.6, 5.0)), kasten((8, -5, 8), (12, 5, 12))), stoff("#6b5234", dunkel=0.14, hell=0.84, korn=0.5, zelle=0.7, kuehl=25))
@@ -420,6 +420,8 @@ def nest():
     fleck = stoff("#6a6a42", dunkel=0.2, hell=0.8, korn=0.2, zelle=0.8, kuehl=60)
     for m, d in (((6.4, 3.9, 8.8), 20), ((8.8, 3.8, 9.8), -35)):
         sz(gedreht(ei(m, (1.35, 1.15, 1.85)), m, y=d), ei_.mit(flecken=((lambda p, n: np.sin(p[..., 0] * 5.1) * np.sin(p[..., 1] * 6.3 + 1) * np.sin(p[..., 2] * 4.7) > 0.34, fleck),)), wichtig=1.5)
+    if not voll:
+        return [Gruppe(sz)]
     sz(gedreht(walze((9.8, 3.8, 6.6), 1.5, 0.3, 0.1), (9.8, 3.8, 6.6), x=24, z=18), GOLD, wichtig=1.6)
     sz(gedreht(ring((6.6, 4.0, 5.8), 1.2, 0.42), (6.6, 4.0, 5.8), x=38, z=10), GOLD, wichtig=1.6)
     sz(kugel((6.0, 4.9, 4.9), 0.62), RUBIN, wichtig=3)
@@ -476,17 +478,18 @@ def vogel_fliegt():
 
 
 def vogel_sitzt():
-    """Aufrecht auf dem Ast (die Füße bei y = 0), der lange Schwanz hängt nach hinten hinunter; die Flügel liegen an."""
+    """Aufrecht auf dem Ast (die Füße bei y = 6, denn darunter hängt noch der lange Schwanz); die Flügel liegen an."""
     sz = Szene()
-    m = (8, 5.6, 8.0)
+    f = 6.0
+    m = (8, f + 5.6, 8.0)
     sz(gedreht(ei(m, (2.5, 2.5, 4.6)), m, x=38), _leib(38, m))
-    _kopf(sz, (8, 10.1, 4.6), 0.2)
-    _schwanz(sz, (8, 3.2, 10.8), (8, -4.4, 18.4), 0.42)
+    _kopf(sz, (8, f + 10.1, 4.6), 0.2)
+    _schwanz(sz, (8, f + 3.2, 10.8), (8, f - 4.8, 17.6), 0.42)
     for s in (-1, 1):
-        w = (8 + s * 2.2, 5.6, 8.6)
-        sz(gedreht(ei(w, (0.72, 1.8, 4.4)), w, x=40), GLANZ.mit(flecken=((lambda p, n: (p[..., 1] > 6.9) & (p[..., 2] < 8.2), WEISS),)))
-        sz(kapsel((8 + s * 1.0, 3.2, 8.2), (8 + s * 1.0, 0.5, 7.6), 0.36), SCHWARZ, wichtig=1.5)
-        sz(kapsel((8 + s * 1.0, 0.45, 6.6), (8 + s * 1.0, 0.45, 8.4), 0.36), SCHWARZ, wichtig=1.5)
+        w = (8 + s * 2.2, f + 5.6, 8.6)
+        sz(gedreht(ei(w, (0.72, 1.8, 4.4)), w, x=40), GLANZ.mit(flecken=((lambda p, n: (p[..., 1] > f + 6.9) & (p[..., 2] < 8.2), WEISS),)))
+        sz(kapsel((8 + s * 1.0, f + 3.2, 8.2), (8 + s * 1.0, f + 0.5, 7.6), 0.36), SCHWARZ, wichtig=1.5)
+        sz(kapsel((8 + s * 1.0, f + 0.45, 6.6), (8 + s * 1.0, f + 0.45, 8.4), 0.36), SCHWARZ, wichtig=1.5)
     return [Gruppe(sz)]
 
 
@@ -517,8 +520,9 @@ def _schwinge(s: int):
 TEILE = {"vogel_fliegt": vogel_fliegt, "vogel_sitzt": vogel_sitzt, "vogel_arm_l": lambda: _arm(1), "vogel_arm_r": lambda: _arm(-1), "vogel_schwinge_l": lambda: _schwinge(1), "vogel_schwinge_r": lambda: _schwinge(-1),
          "tand_0": loeffel, "tand_1": schluessel, "tand_2": muenzen, "tand_3": spiegel, "tand_4": kelch, "tand_5": fingerring, "tand_6": perlen, "tand_glocke": lambda: glocke(True),
          "den_throne": sessel, "den_dice": wuerfeltisch, "den_stall": hehlerbude, "den_hammock": haengematte, "den_target": zielscheibe}
-BLOECKE = {"magpie_nest": nest}
-DINGE = {"magpie_feather": (feder, dict(neigung=0, drehung=180)), "smoke_ball": (rauchkugel, dict(neigung=24, drehung=200))}
+BLOECKE = {"magpie_nest": nest, "magpie_nest_leer": lambda: nest(False)}
+DINGE = {"magpie_feather": (feder, dict(neigung=0, drehung=180)), "smoke_ball": (rauchkugel, dict(neigung=24, drehung=200)),
+         "trinket": (lambda: muenzen()[0].szene, dict(neigung=6, drehung=196)), "bell_string": (lambda: glocke(True)[0].szene, dict(neigung=8, drehung=196))}
 FEDERHAND = {"thirdperson_righthand": ((-20, 180, 0), (0, 4.5, 1.0), 0.6), "thirdperson_lefthand": ((-20, 180, 0), (0, 4.5, 1.0), 0.6), "firstperson_righthand": ((-12, 200, -12), (1.0, 3.6, 0.5), 0.68),
              "firstperson_lefthand": ((-12, 160, 12), (1.0, 3.6, 0.5), 0.68), "ground": ((0, 0, 0), (0, 2, 0), 0.5), "fixed": ((0, 180, 0), (0, 0, 0), 1.0), "head": ((0, 180, 0), (0, 13, 0), 0.9), "gui": ((0, 180, 0), (0, 0, 0), 1.0)}
 KUGELHAND = {"thirdperson_righthand": ((0, 180, 0), (0, 2.4, 1.0), 0.4), "thirdperson_lefthand": ((0, 180, 0), (0, 2.4, 1.0), 0.4), "firstperson_righthand": ((0, 200, 0), (1.0, 3.2, 0.5), 0.46),

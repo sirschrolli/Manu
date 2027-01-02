@@ -83,6 +83,8 @@ final class AccessoryLang {
                 "It always points down – to where the treasure lies.", "Er zeigt immer nach unten – dorthin, wo der Schatz liegt.");
         item(text, "rose_bracelet", "Queen's Rose", "Rosenreif der Königin",
                 "Beautiful, alive – and it stings.", "Schön, lebendig – und sie sticht.");
+        item(text, "magpie_ring", "Ring of the Magpie", "Ring der Elster",
+                "Whatever glitters comes to it all by itself.", "Was glänzt, kommt ganz von allein zu ihm.");
         // --- Dungeonbeute (seit 3.2.5): nur in den Dungeons ---
         item(text, "trap_finder_amulet", "Trapfinder Amulet", "Fallenfinder-Amulett",
                 "An iron eye that never closes – it sees what lies in wait.", "Ein eisernes Auge, das sich nie schließt – es sieht, was lauert.");

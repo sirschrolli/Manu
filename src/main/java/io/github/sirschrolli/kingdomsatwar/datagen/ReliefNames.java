@@ -130,6 +130,7 @@ final class ReliefNames {
             "lightning_spell_tablet",
             "magma_bracelet",
             "magnet_bracelet",
+            "magpie_ring",
             "mana_crystal",
             "master_die",
             "merchant_belt",

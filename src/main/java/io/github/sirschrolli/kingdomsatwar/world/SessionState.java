@@ -47,6 +47,7 @@ public final class SessionState {
             "court.Court: SESSIONS", "court.Heralds: CRIES", "court.Plots: WHISPERS", "court.Plots: STRIKES", "economy.town.Coronation: TOLD", "festival.fair.Fairs: FAIRS",
             "war.feud.RealmChart: JOBS",
             "war.fall.Successions: NOW", "war.fall.Takeover: RUNNING",
+            "magpie.Heists: RUNNING", "magpie.Smoke: CLOUDS", "magpie.Nest: DENS WORKS PATIENCE", "magpie.Contacts: ASKS VISITS TOLD",
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",
             "voidrealm.VoidGate: OPENINGS",
@@ -162,6 +163,7 @@ public final class SessionState {
     public static final Set<String> SAME_EVERYWHERE = Set.of(
             "entity.mind.Lessons#STRIKES",       // welche Angriffe der Bosse überhaupt treffen können
             "arena.StagePlan#PLANS",             // die Baupläne von Schrollis vier Bühnen (Dateien der Mod)
+            "magpie.FlockEntity#perches",        // wo man auf dem Baum der Elstern sitzen kann (aus dem Bauplan)
             "abyss.AbyssFeatures#ENTRIES", "army.Formation#OFFSETS", "command.DimensionCommand#NAMES", "command.KawPlaces#SITES",
             "command.KawPlaces#BOSSES", "dungeon.DungeonPlan#CACHE", "economy.town.BuildingType#PLANS", "end.EndRealms#ENTRIES",
             // die Häuser der Dörfer: aus demselben Entwurf in denselben Farben wird überall dasselbe Haus

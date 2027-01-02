@@ -705,6 +705,17 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("Just Taking a Walk", "Wir gehen nur spazieren", "Seize the goods of smugglers at night", "Beschlagnahme nachts die Ware von Schmugglern");
         node("kingdoms/embargo_won", "kingdoms/embargo", vanilla(Items.EMERALD)).challenge().when("won", p -> granted())
                 .text("Without a Single Sword", "Ohne ein einziges Schwert", "Make a realm give in with an embargo", "Zwinge ein Reich mit einer Handelssperre zum Nachgeben");
+        // die Diebesgilde (seit 2.0)
+        node("kingdoms/caught_thief", "kingdoms/court", () -> io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.FEATHER.get()).when("caught", p -> granted())
+                .text("Got You!", "Hab ich dich!", "Surprise a thief before he notices you", "Überrasche einen Dieb, bevor er dich bemerkt");
+        node("kingdoms/magpie_unseen", "kingdoms/caught_thief", () -> io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.BELL_STRING.get()).challenge().when("unseen", p -> granted())
+                .text("Quiet as a Mouse", "Leise wie eine Maus", "Reach the leader of the Magpies without anyone in the nest noticing you", "Steh vor der Anführerin der Elstern, ohne dass dich jemand im Nest bemerkt");
+        node("kingdoms/magpie_beaten", "kingdoms/caught_thief", vanilla(Items.IRON_SWORD)).challenge().when("beaten", p -> granted())
+                .text("Clipped Wings", "Gestutzte Flügel", "Defeat the leader of the Magpies", "Besiege die Anführerin der Elstern");
+        node("kingdoms/magpie_pact", "kingdoms/caught_thief", () -> ModItems.GOLD_COIN.get()).when("hired", p -> granted())
+                .text("Honour Among Thieves", "Ganovenehre", "Get the Magpies to work for you", "Bring die Elstern dazu, für dich zu arbeiten");
+        node("kingdoms/magpie_job", "kingdoms/magpie_pact", () -> io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.SMOKE_BALL.get()).when("given", p -> granted())
+                .text("I Was Never Here", "Ich war nie hier", "Give the Magpies a job", "Gib den Elstern einen Auftrag");
         node("kingdoms/judge", "kingdoms/court", vanilla(Items.WRITABLE_BOOK)).challenge().when("judged", p -> granted())
                 .text("In the Name of the People", "Im Namen des Volkes", "Judge rightly five times at court", "Urteile fünfmal richtig vor Gericht");
         node("kingdoms/cat_knight", "kingdoms/court", vanilla(Items.COD)).when("knighted", p -> granted())

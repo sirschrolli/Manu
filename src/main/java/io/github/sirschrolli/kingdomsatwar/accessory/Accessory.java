@@ -74,6 +74,8 @@ public enum Accessory {
     CHAIN_BELT("chain_belt", AccessorySlot.BELT, Rarity.EPIC, ARMOR, 2.0, ARMOR_TOUGHNESS, 2.0, KNOCKBACK_RESISTANCE, 0.15),
     CAPTAIN_AMULET("captain_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, OXYGEN, 3.0, SWIM_SPEED, 0.6, SUBMERGED_MINING, 1.0),
     ROSE_BRACELET("rose_bracelet", AccessorySlot.BRACELET, Rarity.EPIC, MAX_HEALTH, 4.0, THORNS, 0.3),
+    // --- seit 2.0: von der Elster, der Anführerin der Diebesgilde, für den, der sie besiegt ---
+    MAGPIE_RING("magpie_ring", AccessorySlot.RING, Rarity.EPIC, SNEAKING_SPEED, 0.5, MAGNET, 5.0, LUCK, 1.0),
     // --- Dungeonbeute (seit 3.2.5): nur in den Dungeons zu finden; was sie besonders macht, steht bei dungeon.spoils.SpoilsEvents ---
     /** Fallenfinder-Amulett: im Dungeon leuchten alle Fallen ringsum auf. */
     TRAP_FINDER_AMULET("trap_finder_amulet", AccessorySlot.NECKLACE, Rarity.EPIC, SAFE_FALL, 2.0),
@@ -242,6 +244,7 @@ public enum Accessory {
         return switch (this) {
             case TRAP_FINDER_AMULET, MIRROR_RING, TRUTH_TALISMAN, DEATHWATCH_RING, FORGE_HEART, FROST_HEART, ABYSS_PEARL, SCARAB_AMULET,
                     WEAVER_RING, MYCEL_AMULET, POCKET_WATCH -> AccessoryOrigin.DUNGEON;
+            case MAGPIE_RING -> AccessoryOrigin.THIEVES;
             default -> this.rarity == Rarity.EPIC ? AccessoryOrigin.RELIC : AccessoryOrigin.CRAFTED;
         };
     }

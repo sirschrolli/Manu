@@ -183,6 +183,10 @@ final class Showcase {
                 case "thron_schlacht" -> FallShowcase.battle(steps);        // seit 2.0: Reiche zerfallen
                 case "thron_einzug" -> FallShowcase.takeover(steps);
                 case "thron_fenster" -> FallShowcase.windows(steps);
+                case "elster_zug" -> MagpieShowcase.heist(steps);           // seit 2.0: die Diebesgilde
+                case "elster_nest" -> MagpieShowcase.nest(steps);
+                case "elster_duell" -> MagpieShowcase.duel(steps);
+                case "elster_bund" -> MagpieShowcase.pact(steps);
                 case "gesandte_geschenk" -> EmbassyShowcase.gift(steps);
                 case "gesandte_schmuggler" -> EmbassyShowcase.smugglers(steps);
                 case "gesandte_muendel" -> EmbassyShowcase.ward(steps);

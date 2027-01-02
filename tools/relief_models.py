@@ -153,6 +153,8 @@ ACCESSORIES = [
     "traveler_belt", "power_belt", "leaper_belt", "swimmer_belt", "vitality_belt",
     # die Relikte der Hüter der Wunder
     "jailer_bracelet", "chorus_ring", "archivist_amulet", "beacon_ring", "chain_belt", "captain_amulet", "rose_bracelet",
+    # der Ring der Elster (2.0)
+    "magpie_ring",
     # das Zubehör der Dungeons (3.2.5), seit 3.2.7 je Dungeonart ein Kleinod
     "trap_finder_amulet", "mirror_ring", "truth_talisman", "deathwatch_ring", "forge_heart", "frost_heart", "abyss_pearl",
     # das Kleinod des Sandgrabs (3.3.3)

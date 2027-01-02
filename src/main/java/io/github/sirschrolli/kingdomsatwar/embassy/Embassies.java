@@ -121,7 +121,7 @@ public final class Embassies {
     }
 
     /** Unter freiem Himmel (oder unter Bäumen), auf dem Boden: weder in einem Haus noch auf einem Dach oder in einer Baumkrone. */
-    static boolean open(ServerLevel level, Vec3 at) {
+    public static boolean open(ServerLevel level, Vec3 at) {
         int x = Mth.floor(at.x);
         int z = Mth.floor(at.z);
         if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > at.y + 0.6) {
@@ -274,7 +274,7 @@ public final class Embassies {
     }
 
     /** Eine Stelle am Rand der Siedlung, aus dieser Richtung (oder so ähnlich). */
-    static @Nullable Vec3 border(ServerLevel level, Town town, double to) {
+    public static @Nullable Vec3 border(ServerLevel level, Town town, double to) {
         for (double off : new double[] {0.0, 0.3, -0.3, 0.7, -0.7, 1.2, -1.2, 2.0, -2.0, 3.0}) {
             for (double r = Math.min(edge, town.radius() + 6.0); r > 9.0; r -= 5.0) {
                 int x = Mth.floor(town.banner().getX() + Math.cos(to + off) * r);

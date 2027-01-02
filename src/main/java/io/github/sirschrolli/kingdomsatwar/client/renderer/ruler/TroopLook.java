@@ -66,7 +66,16 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
         return ROGUES.computeIfAbsent(new Rogue(role, Math.floorMod(number, VARIETY), moves, weapon, irons, loot), TroopLook::outlaw);
     }
 
-    private static TroopLook outlaw(Rogue who) {
+    /** Hängt das an seiner Rolle, ist er ohne Maske (ein Dieb der Elstern daheim oder in Fesseln). */
+    static final String BARE = "_bare";
+    /** Was ein Dieb nur bei der Arbeit trägt. */
+    private static final List<String> TRADE = List.of("f_beak", "f_scarf", "k_dietriche", "k_seil");
+    /** Das Gesicht der Elster: Haut, Haar und Augen (Nummer in {@link TroopData#PEOPLE}). */
+    private static final int MAGPIE = 7;
+
+    private static TroopLook outlaw(Rogue rogue) {
+        boolean bare = rogue.role.endsWith(BARE);
+        Rogue who = bare ? new Rogue(rogue.role.substring(0, rogue.role.length() - BARE.length()), rogue.number, rogue.moves, rogue.weapon, rogue.irons, rogue.loot) : rogue;
         Random random = new Random(who.number * 0x9E3779B97F4A7C15L ^ who.role.hashCode() * 31L);
         random.nextInt();
         TroopData.Chief chief = who.role.equals("bandit_captain") ? TroopData.CHIEFS.get(who.number % TroopData.CHIEFS.size()) : null;
@@ -89,6 +98,15 @@ public record TroopLook(String moves, boolean[] gear, boolean[] folk, int people
             if (!who.weapon.isEmpty()) {
                 wear.add(who.weapon);
             }
+        }
+        if (bare) {
+            wear.removeAll(TRADE);
+            if (who.number % 3 != 0) {
+                wear.remove("h_gugel");                                                        // die Kapuze im Nacken
+            }
+        }
+        if (who.role.equals("magpie")) {
+            return assemble(wear, who.moves, List.of("face_f1"), "bald", MAGPIE, TroopData.ROGUE_BONES, TroopData.ROGUE);     // (ihr Haar gehört zu ihrem Gewand)
         }
         if (who.irons) {
             // alles, womit er sich wehren könnte, ist ihm abgenommen

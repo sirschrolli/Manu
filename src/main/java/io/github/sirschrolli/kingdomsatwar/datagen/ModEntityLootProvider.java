@@ -184,6 +184,10 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
         this.add(ModEntities.BANDIT_ARCHER.get(), banditLoot(true));
         // der Hauptmann einer gesuchten Bande (2.3.2): wie seine Leute – den Siegelring lässt er immer fallen (im Code)
         this.add(io.github.sirschrolli.kingdomsatwar.registry.Bounty.BANDIT_CAPTAIN.get(), banditLoot(false));
+        // die Elstern (2.0): ein paar Münzen, manchmal eine Rauchkugel; ihre Anführerin fällt nicht
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.THIEF.get(), banditLoot(false)
+                .withPool(rare(io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.SMOKE_BALL.get(), 0.3f, 0.05f)));
+        this.add(io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.MAGPIE.get(), LootTable.lootTable());
         // Piraten (3.1.3): ein paar Münzen, Rum, Fisch oder Pulver; der Kapitän Gold und Silber – und manchmal die Schatzkarte
         // (das Entermesser fällt über die Ausrüstung, selten)
         this.add(ModEntities.PIRATE.get(), LootTable.lootTable()

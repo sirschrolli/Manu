@@ -187,6 +187,10 @@ public class BanditEntity extends Monster implements Fencer, RangedAttackMob {
         return this.entityData.get(DATA_LOADED);
     }
 
+    protected void loaded(boolean loaded) {
+        this.entityData.set(DATA_LOADED, loaded);
+    }
+
     /** Er fällt, bleibt liegen und verschwindet erst dann (wie die Krieger der Reiche). */
     @Override
     protected void tickDeath() {

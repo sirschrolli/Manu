@@ -510,6 +510,17 @@ public class ModChestLootProvider implements LootTableSubProvider {
                         .when(net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition.randomChance(0.15f)))
                 .withPool(crystals(10, 10))
                 .withPool(riddleMap(0.1f)));
+        // das Nest der Elstern (2.0): was glänzt – und was ihr Hehler gerade anzubieten hat (immer genau ein Stück)
+        this.output.accept(ModLootTables.MAGPIE_HOARD, coins(LootTable.lootTable().withPool(crystals(8, 6)), 8, 20, 2, 6, 0.4f)
+                .withPool(pool(3, 5, item(Items.GOLD_NUGGET, 6, 3, 9), item(Items.GOLD_INGOT, 3, 1, 2), item(Items.EMERALD, 3, 1, 2), item(Items.AMETHYST_SHARD, 4, 2, 5), item(Items.COPPER_INGOT, 4, 2, 5),
+                        item(ModItems.GEMSTONE.get(), 1, 1, 1)))
+                .withPool(pool(2, 4, item(io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.SMOKE_BALL.get(), 4, 1, 3), item(io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.TRINKET.get(), 4, 1, 3),
+                        item(Items.SPYGLASS, 1, 1, 1), item(Items.CLOCK, 1, 1, 1), item(Items.NAME_TAG, 2, 1, 1))));
+        this.output.accept(ModLootTables.MAGPIE_WARES, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1))
+                .add(item(Items.ENDER_PEARL, 6, 1, 2)).add(item(Items.NAME_TAG, 6, 1, 1)).add(item(Items.SADDLE, 5, 1, 1)).add(item(Items.SPYGLASS, 5, 1, 1)).add(item(Items.CLOCK, 5, 1, 1))
+                .add(item(Items.GOLDEN_APPLE, 4, 1, 1)).add(item(Items.EMERALD, 6, 2, 4)).add(item(ModItems.GEMSTONE.get(), 4, 1, 1)).add(item(Items.LEAD, 5, 2, 3)).add(item(Items.EXPERIENCE_BOTTLE, 6, 2, 5))
+                .add(item(io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.NEST.get(), 4, 1, 1))
+                .add(LootItem.lootTableItem(Items.BOOK).setWeight(3).apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.enchantments)))));
         this.output.accept(ModLootTables.BOUNTY_HIDEOUT, coins(LootTable.lootTable()
                 .withPool(pool(2, 4, item(Items.BREAD, 6, 1, 3), item(Items.ARROW, 6, 3, 9), item(Items.LEATHER, 4, 1, 3), item(Items.COOKED_PORKCHOP, 4, 1, 2),
                         item(Items.TORCH, 4, 2, 5), item(Items.IRON_NUGGET, 3, 2, 6), item(Items.STRING, 3, 1, 4), item(Items.FLINT, 2, 1, 3))), 2, 8, 0, 1, 0.0f)

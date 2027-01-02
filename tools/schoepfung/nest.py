@@ -204,7 +204,6 @@ def halle(b: Buehne):
         b.form((cx - rx - 3, TIEF - 1, cz - rz - 3), (cx + rx + 3, TIEF + ry + 3, cz + rz + 3), fn)
     kammer(mx - 14.5, mz + 1.0, 5.6, 5.6, 4.8)                                                     # Schlafkammer
     kammer(mx + 15.0, mz + 1.0, 5.6, 5.8, 4.8)                                                     # Schatzkammer
-    b.form((-2, TIEF + 1, -8), (2, TIEF + 5, -2), lambda x, y, z: [((np.abs(x) <= 1.9) & (y - TIEF <= 4.3 - 0.35 * np.abs(x) ** 1.5), "hohl")])   # der Bogen zur Treppe
 
     # ---- der Boden: Lehm, in der Mitte Dielen im Kreis, darauf der Teppich (schwarz, weiß, blau: die Farben einer Elster)
     dx, dz = b.x - mx, b.z - mz
@@ -220,7 +219,7 @@ def halle(b: Buehne):
         b.flach((r >= innen) & (r < aussen) & (b.v[:, TIEF + 1 - UNTEN, :] == NUMMER["hohl"]), TIEF + 1, f"teppich_{farbe}")
 
     # ---- die Wurzeln des Baums wachsen durch die Decke bis auf den Boden
-    for grad, weit, dick in ((38, 8.2, 1.15), (142, 8.2, 1.2), (222, 8.6, 1.25), (318, 8.6, 1.2), (96, 9.8, 0.7), (4, 9.6, 0.75), (178, 9.6, 0.75)):
+    for grad, weit, dick in ((38, 8.2, 1.15), (142, 8.2, 1.2), (222, 8.6, 1.25), (318, 8.6, 1.2), (200, 9.6, 0.75)):                                                              # (keine vor den Kammern und dem Bogen)
         q = math.radians(grad)
         px, pz = mx + math.cos(q) * weit, mz + math.sin(q) * weit
         ast(b, ((mx + math.cos(q) * weit * 0.45, TIEF + 8.5, mz + math.sin(q) * weit * 0.45), (mx + math.cos(q) * weit * 0.86, TIEF + 6.0, mz + math.sin(q) * weit * 0.86), (px, TIEF + 3.0, pz),
@@ -228,6 +227,15 @@ def halle(b: Buehne):
         for k in range(5):                                                                       # Ausläufer am Boden
             a = q + k * 1.256
             b.rundstab((px, TIEF + 1, pz), (px + math.cos(a) * 1.9 * dick, TIEF + 0.5, pz + math.sin(a) * 1.9 * dick), 0.5, "rinde" if k % 2 else "bleich")
+
+
+def bogen(b: Buehne):
+    """Der Bogen von der Treppe in die Halle: erst, wenn Halle und Schacht stehen (der Schacht hat eine Wand)."""
+    def fn(x, y, z):
+        offen = (np.abs(x) <= 1.9) & (y - TIEF <= 4.3 - 0.35 * np.abs(x) ** 1.5) & (np.hypot(x, z) > 2.9)
+        rahmen = (np.abs(x) <= 2.9) & (y - TIEF <= 5.4 - 0.35 * np.abs(x) ** 1.3) & (z <= -4) & (z >= -6)
+        return [(rahmen & ~offen, "rinde"), (offen, "hohl")]
+    b.form((-3, TIEF + 1, -8), (3, TIEF + 6, -3), fn)
 
 
 def einrichten(b: Buehne):
@@ -289,10 +297,10 @@ def einrichten(b: Buehne):
                 h = min(h, 1 if b.wuerfel.random() < 0.3 else 0)
             if h > 0:
                 b.block(x, TIEF + 1, z, f"muenzen_{min(7, h)}")
-    b.block(gx + 8, TIEF + 1, int(mz) + 1, "truhe_w")
-    b.block(gx + 8, TIEF + 1, int(mz) + 2, "truhe_w")
-    # ---- Pfosten für die Hängematten
-    for x, z in ((-18, -12), (-12, -11), (-18, -16), (-12, -17)):
+    b.block(gx + 8, TIEF + 1, int(mz) + 1, "truhe_wr")                                            # (eine Doppeltruhe: die nördliche Hälfte ist die rechte)
+    b.block(gx + 8, TIEF + 1, int(mz) + 2, "truhe_wl")
+    # ---- Pfosten für die Hängematten (vier Blöcke auseinander)
+    for x, z in ((-17, -12), (-13, -11), (-17, -16), (-13, -17)):
         for y in range(TIEF + 1, TIEF + 4):
             b.block(x, y, z, "bleichzaun")
 
@@ -314,10 +322,10 @@ def einrichten(b: Buehne):
 
     # ---- die Glöckchen: so tief gespannt, dass nur wer sich duckt, darunter durchkommt (je eine Reihe)
     for x in (-1, 0, 1):
-        b.block(x, 2, 5, "glocke")                                                                # im Tor
-        b.block(x, TIEF + 2, -5, "glocke")                                                        # am Fuß der Treppe
+        b.block(x, 2, 5, "glocke_x")                                                              # im Tor
+        b.block(x, TIEF + 2, -5, "glocke_x")                                                      # am Fuß der Treppe
     for z in (int(mz) + 1, int(mz) + 2):
-        b.block(gx, TIEF + 2, z, "glocke")                                                        # vor dem Schatz
+        b.block(gx, TIEF + 2, z, "glocke_z")                                                      # vor dem Schatz
 
 
 def bauen() -> Buehne:
@@ -326,6 +334,7 @@ def bauen() -> Buehne:
     krone(b)
     halle(b)
     treppe(b)
+    bogen(b)
     stamm_innen = b.fenster((-4, 1, -4), (4, 13, 4))
     v, x, y, z = stamm_innen
     leer = (np.hypot(x, z) <= 3.1) & np.isin(v, (NUMMER["bleich"], NUMMER["rinde"])) & (y <= 11)

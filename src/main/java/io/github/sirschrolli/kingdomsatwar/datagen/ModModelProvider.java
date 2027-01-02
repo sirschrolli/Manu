@@ -430,6 +430,7 @@ public class ModModelProvider extends ModelProvider {
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.BLOODHOUND_SPAWN_EGG.get());     // seit 3.4.8: der Bluthund
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Legends.CARRIER_PIGEON_SPAWN_EGG.get()); // seit 3.4.9: die Brieftaube
         NestModels.register(blocks);             // seit 3.3.4: das Spinnennest
+        MagpieModels.register(blocks);           // seit 2.0: die Diebesgilde
         HoardModels.register(blocks);            // 2.0: der Münzhaufen der wilden Drachen
         FungalModels.register(blocks);           // seit 3.3.5: die Pilzhöhle
         ClockworkModels.register(blocks);        // seit 3.3.6: das Uhrwerk
@@ -536,6 +537,10 @@ public class ModModelProvider extends ModelProvider {
         solid(items, io.github.sirschrolli.kingdomsatwar.registry.Honour.MEDAL.get());
         // die Preise vom Dorffest (seit 2.0): in der Hand plastisch, der Kranz nur auf dem Kopf
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.HORSESHOE.get(), false);
+        fair(items, io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.FEATHER.get(), false);
+        fair(items, io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.SMOKE_BALL.get(), false);
+        fair(items, io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.TRINKET.get().asItem(), false);
+        fair(items, io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.BELL_STRING.get().asItem(), false);
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.GINGERBREAD_HEART.get(), false);
         fair(items, io.github.sirschrolli.kingdomsatwar.registry.Fairground.FLOWER_WREATH.get(), true);
         flat(items, io.github.sirschrolli.kingdomsatwar.registry.Crowning.ROYAL_MANTLE.get());

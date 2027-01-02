@@ -388,6 +388,10 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
             dropSelf(trophy.get());
         }
         // die große Küche (1.0 Beta 9, seit 2.0 fünfzehn Tische): die Kochstellen geben sich selbst; Erbsen, Linsen und Hirse wie Kartoffeln
+        // die Diebesgilde (seit 2.0)
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.TRINKET.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.BELL_STRING.get());
+        dropSelf(io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.NEST.get());
         io.github.sirschrolli.kingdomsatwar.registry.Kitchen.stations().forEach(this::dropSelf);
         io.github.sirschrolli.kingdomsatwar.registry.Kitchen.furniture().forEach(block -> dropSelf(block.get()));
         crop(io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEA_PLANT, io.github.sirschrolli.kingdomsatwar.registry.Provisions.PEAS.get(),

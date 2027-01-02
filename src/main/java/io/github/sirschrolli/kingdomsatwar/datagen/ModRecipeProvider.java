@@ -91,6 +91,22 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('B', Items.BOOK)
                 .unlockedBy(getHasName(gold), has(gold))
                 .save(output, key("blank_enchanted_book"));
+        // die Diebesgilde (seit 2.0): Rauchkugeln aus Ton, Pulver und Federn; Glöckchen an einer Schnur; Tand aus Gold und Kupfer
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.SMOKE_BALL.get(), 4)
+                .pattern(" S ").pattern("CGC").pattern(" F ")
+                .define('S', Items.STRING).define('C', Items.CLAY_BALL).define('G', Items.GUNPOWDER).define('F', Items.FEATHER)
+                .unlockedBy(getHasName(Items.GUNPOWDER), has(Items.GUNPOWDER))
+                .save(output, key("smoke_ball"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.BELL_STRING.get(), 3)
+                .pattern("SSS").pattern("IGC")
+                .define('S', Items.STRING).define('I', Items.IRON_NUGGET).define('G', Items.GOLD_NUGGET).define('C', Items.COPPER_INGOT)
+                .unlockedBy(getHasName(Items.STRING), has(Items.STRING))
+                .save(output, key("bell_string"));
+        shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild.TRINKET.get(), 4)
+                .pattern("S").pattern("G").pattern("C")
+                .define('S', Items.STRING).define('G', Items.GOLD_NUGGET).define('C', Items.COPPER_INGOT)
+                .unlockedBy(getHasName(Items.GOLD_NUGGET), has(Items.GOLD_NUGGET))
+                .save(output, key("trinket"));
         // das Fassschloss: der Bügel aus einer Kette, das Gehäuse aus Eisen, darin das Werk aus Redstone
         shaped(RecipeCategory.MISC, io.github.sirschrolli.kingdomsatwar.registry.Locks.BARREL_LOCK.get())
                 .pattern(" C ").pattern("IRI")

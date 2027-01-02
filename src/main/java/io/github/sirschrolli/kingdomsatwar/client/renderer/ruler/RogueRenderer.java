@@ -8,6 +8,7 @@ import io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateCaptainEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.pirate.PirateEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.BanditEntity;
 import io.github.sirschrolli.kingdomsatwar.entity.soldier.RogueMoves;
+import io.github.sirschrolli.kingdomsatwar.magpie.ThiefEntity;
 import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -29,6 +30,10 @@ public class RogueRenderer extends WardrobeRenderer<BanditEntity> {
 
     /** Was für ein Räuber er ist (Aufmachung und Farben stehen in troop/rogue.json). */
     static String role(BanditEntity bandit) {
+        if (bandit instanceof ThiefEntity thief) {
+            // (daheim und gefangen sieht man ihr Gesicht)
+            return thief.leads() ? "magpie" : thief.isCaptive() || thief.fencing().equals("alltag") ? "thief" + TroopLook.BARE : "thief";
+        }
         if (bandit instanceof PirateEntity) {
             return bandit instanceof PirateCaptainEntity ? "pirate_captain" : "pirate";
         }
@@ -37,6 +42,8 @@ public class RogueRenderer extends WardrobeRenderer<BanditEntity> {
 
     static String palette(String role, int variant) {
         return switch (role) {
+            case "magpie" -> "elster";
+            case "thief", "thief" + TroopLook.BARE -> "elster" + variant % 3;
             case "pirate_captain" -> "corsair";
             case "bandit_captain" -> TroopData.CHIEFS.get(variant % TroopData.CHIEFS.size()).palette();
             case "pirate" -> "pirate" + variant % 3;
@@ -46,6 +53,10 @@ public class RogueRenderer extends WardrobeRenderer<BanditEntity> {
 
     @Override
     @Nullable String weapon(BanditEntity bandit) {
+        if (bandit instanceof ThiefEntity thief) {
+            // (die Dolche gehören zu seinem Gewand: Zu sehen sind sie nur, wenn er sie gezogen hat)
+            return !thief.isCaptive() && (thief.mood() == ThiefEntity.FIGHTS || thief.stayed().equals(ThiefEntity.ARMED)) ? null : "";
+        }
         return RogueMoves.weapon(bandit);
     }
 
@@ -67,12 +78,15 @@ public class RogueRenderer extends WardrobeRenderer<BanditEntity> {
             case BanditEntity.SURRENDERED -> "ergeben";
             case BanditEntity.BOUND -> "gefesselt";
             case BanditEntity.JAILED -> "sitzt";
-            default -> null;
+            default -> bandit instanceof ThiefEntity thief ? thief.stance() : null;
         };
     }
 
     @Override
     @Nullable String gait(BanditEntity bandit) {
+        if (bandit instanceof ThiefEntity thief && !thief.isCaptive()) {
+            return thief.gait();
+        }
         return bandit.captive() == BanditEntity.BOUND ? "gefesselt_geht" : null;
     }
 

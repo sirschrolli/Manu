@@ -127,6 +127,9 @@ public final class ModLootTables {
      * Der Lohn einer langen Suche soll nicht vom Zufall der kargen Truhe abhängen – die Tabelle selbst ist knapp bemessen.
      */
     public static final ResourceKey<LootTable> RIDDLE_TREASURE = ResourceKey.create(Registries.LOOT_TABLE, KingdomsAtWar.id("riddle/treasure"));
+    /** Der Schatz im Nest der Elstern (seit 2.0), und was ihr Hehler an diesem Tag hat. */
+    public static final ResourceKey<LootTable> MAGPIE_HOARD = site("magpie_hoard");
+    public static final ResourceKey<LootTable> MAGPIE_WARES = ResourceKey.create(Registries.LOOT_TABLE, KingdomsAtWar.id("magpie/wares"));
     public static final ResourceKey<LootTable> SITE_CHARCOAL_CAMP = site("charcoal_camp");
     public static final ResourceKey<LootTable> SITE_CHARCOAL_CAMP_SECRET = site("charcoal_camp_secret");
     public static final ResourceKey<LootTable> SITE_EMBER_GATE = site("ember_gate");

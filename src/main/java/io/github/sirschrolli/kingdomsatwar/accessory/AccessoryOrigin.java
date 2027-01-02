@@ -16,5 +16,7 @@ public enum AccessoryOrigin {
     /** Die seltene Beute eines Bosses (seit 1.0 Beta 11). */
     BOSS,
     /** Beim Händler im Dorf zu kaufen, teuer (seit 1.0 Beta 11). */
-    MERCHANT
+    MERCHANT,
+    /** Nur von der Anführerin der Diebesgilde, für den, der sie besiegt (seit 2.0). */
+    THIEVES
 }

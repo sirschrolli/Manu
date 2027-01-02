@@ -273,7 +273,8 @@ public final class Leaguers {
         leaguer.began = now;
         leaguer.last = now;
         leaguer.full = larder(realm);
-        leaguer.stores = leaguer.full;
+        // (sind ihre Speicher verdorben – siehe die Diebesgilde –, reicht es nur halb so lange)
+        leaguer.stores = io.github.sirschrolli.kingdomsatwar.magpie.Contacts.spoiled(level, player.getUUID(), realm) ? leaguer.full * 0.5f : leaguer.full;
         leaguer.men = soldiers(level, player.getUUID(), table).size();
         leaguer.dawn = Math.floorDiv(now, DAY);
         leaguer.night = Math.floorMod(now, DAY) > 14000L ? Math.floorDiv(now, DAY) : -1L;         // (in der ersten Nacht erst, wenn das Lager vor ihr steht)

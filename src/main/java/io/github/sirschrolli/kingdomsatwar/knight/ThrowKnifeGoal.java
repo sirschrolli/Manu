@@ -82,10 +82,12 @@ public class ThrowKnifeGoal extends Goal {
         this.mob.getLookControl().setLookAt(target, 30.0f, 30.0f);
         this.cooldown = 90 + this.mob.getRandom().nextInt(80);
         // wer es kann, holt sichtbar aus
-        if (this.mob instanceof Fencer fencer && fencer.fencingTimes().has("wurf")) {
-            fencer.act("wurf");
-            this.windup = Math.max(1, Math.round(fencer.fencingTimes().get("wurf").at("throw")[0]));
-            return;
+        for (String name : new String[] {"wurf", "messerwurf"}) {
+            if (this.mob instanceof Fencer fencer && fencer.fencingTimes().has(name)) {
+                fencer.act(name);
+                this.windup = Math.max(1, Math.round(fencer.fencingTimes().get(name).at("throw")[0]));
+                return;
+            }
         }
         throwAt(level, this.mob, target);
     }

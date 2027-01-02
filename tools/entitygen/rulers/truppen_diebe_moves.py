@@ -102,7 +102,7 @@ def _elster(S: Rig) -> list[Clip]:
     c.to(5, S.but(hip=(0, 5.0, 0.4), hipr=(18, 10, 0), chest=(14, 6, 0), look=(6, 0, 0))).to(5, S)
     out.append(c)
     # auf ihrem Sessel: zurückgelehnt, ein Bein über der Lehne; sie wirft eine Münze hoch und fängt sie
-    thron = Rig(hip=(0.6, 7.2, 2.6), hipr=(-14, 16, 4), belly=(10, 4, 0), chest=(8, 6, -4), look=(4, -4, 0), rh=(-7.4, 7.0, -6.2), rup=(-0.1, -0.7, -0.7), redge=(0, 0.7, -0.7), relb=(-0.95, 0.5, 0.2), lhold=0.0,
+    thron = Rig(hip=(0.6, 5.9, 2.6), hipr=(-14, 16, 4), belly=(10, 4, 0), chest=(8, 6, -4), look=(4, -4, 0), rh=(-7.4, 7.0, -6.2), rup=(-0.1, -0.7, -0.7), redge=(0, 0.7, -0.7), relb=(-0.95, 0.5, 0.2), lhold=0.0,
                 lh=(8.4, 9.0, -1.0), lup=(0.4, -0.2, -0.9), ledge=(0, 0.95, -0.2), lelb=(0.9, 0.2, 0.4), fr=(-3.4, -6.4, 14, 0, 0), fl=(9.4, -5.4, 44, 0, 8.4))
     c = Clip("thront", thron, loop=True)
     c.to(14, thron.but(chest=(9, 7, -4), look=(5, -6, 0))).to(5, thron.but(rh=(-7.4, 8.4, -6.4)))
@@ -110,7 +110,7 @@ def _elster(S: Rig) -> list[Clip]:
     c.hold(6).to(16, thron.but(look=(6, 10, 0), chest=(8, 3, -3))).hold(8).to(12, thron)
     out.append(c)
     c = Clip("vom_thron", thron)
-    c.to(7, thron.but(hip=(0.2, 6.6, 0.0), hipr=(14, 8, 0), belly=(12, 0, 0), chest=(14, 0, 0), look=(4, 0, 0), fl=(2.4, -4.8, 8, 0, 0), fr=(-2.6, -4.2, 14, 0, 0), rh=(-7.4, 12.0, -5.0), lh=(7.4, 12.0, -5.0)))
+    c.to(7, thron.but(hip=(0.2, 5.7, 0.0), hipr=(14, 8, 0), belly=(12, 0, 0), chest=(14, 0, 0), look=(4, 0, 0), fl=(2.4, -4.8, 8, 0, 0), fr=(-2.6, -4.2, 14, 0, 0), rh=(-7.4, 12.0, -5.0), lh=(7.4, 12.0, -5.0)))
     c.to(9, STAND.but(fl=(2.1, -4.6, 8, 0, 0), fr=(-2.3, -4.0, 20, 0, 0), hip=(0.2, 0.6, -3.6)), step=(0.0, 1.0)).to(5, STAND)
     out.append(c)
     return out
