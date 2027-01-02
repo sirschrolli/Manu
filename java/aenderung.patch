@@ -200,7 +200,7 @@ index 111f7a03..8e326092 100644
          text.add(M + "talk.seen", "Well, well, a visitor. We heard you on the stairs. Say what you want, and don't touch anything.", "Sieh an, Besuch. Dich hat man schon auf der Treppe gehört. Sag, was du willst, und fass nichts an.");
          text.add(M + "talk.beaten", "Enough! You've won. No one has managed that before. What do you want?", "Genug! Du hast gewonnen. Das hat noch keiner geschafft. Was willst du?");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
-index 1852d41b..891ee256 100644
+index 1852d41b..90dd7dd2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
 @@ -65,7 +65,7 @@ final class MagpieGameTests {
@@ -212,7 +212,14 @@ index 1852d41b..891ee256 100644
          TownGameTests.own(event, NEST, "magpie_nest", 900);
          TownGameTests.own(event, DUEL, "magpie_duel", 1600);
          TownGameTests.own(event, JOBS, "magpie_jobs", 500);
-@@ -185,18 +185,24 @@ final class MagpieGameTests {
+@@ -179,24 +179,31 @@ final class MagpieGameTests {
+     private static void smoke(GameTestHelper helper) {
+         TownGameTests.clearArea(helper);
+         ServerLevel level = helper.getLevel();
++        level.getServer().setDifficulty(net.minecraft.world.Difficulty.HARD, true);           // (auf „Friedlich“ gibt es keine Ungeheuer)
+         int ground = TownGameTests.ground(helper);
+         ServerPlayer player = player(helper, 24);
+         Zombie zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.EVENT);
          Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(33, ground, 24)));
          zombie.snapTo(at.x, at.y, at.z, 90.0f, 0.0f);
          zombie.setNoAi(true);
@@ -229,7 +236,7 @@ index 1852d41b..891ee256 100644
 -                TownGameTests.leave(helper, player);
 -                helper.succeed();
 +        zombie.setPersistenceRequired();
-+        helper.assertTrue(level.addFreshEntity(zombie), "Er kommt gar nicht erst");
++        helper.assertTrue(level.addFreshEntity(zombie), "Er kommt gar nicht erst (" + level.getDifficulty() + ", entfernt " + zombie.isRemoved() + ")");
 +        // (erst nach ein paar Ticks finden sich die Wesen hier im Umkreis)
 +        ModGameTests.await(helper, () -> level.getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(20.0)).contains(zombie), 80, () -> "Er ist weg: " + zombie.getRemovalReason(), () -> {
 +            zombie.setTarget(player);
@@ -249,7 +256,7 @@ index 1852d41b..891ee256 100644
              });
          });
      }
-@@ -267,11 +273,12 @@ final class MagpieGameTests {
+@@ -267,11 +274,12 @@ final class MagpieGameTests {
              }
              Nest.blind = false;
              // geduckt unter der Schnur hindurch: Nichts läutet
@@ -264,7 +271,15 @@ index 1852d41b..891ee256 100644
              helper.runAfterDelay(4, () -> {
                  helper.assertTrue(Nest.mode(root).equals("CALM"), "Geduckt hat es geläutet: " + Nest.mode(root));
                  // vor die Elster, und niemand hat ihn gesehen
-@@ -314,6 +321,12 @@ final class MagpieGameTests {
+@@ -306,6 +314,7 @@ final class MagpieGameTests {
+     private static void duel(GameTestHelper helper) {
+         TownGameTests.clearArea(helper);
+         ServerLevel level = helper.getLevel();
++        level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+         MinecraftServer server = level.getServer();
+         MagpieTestAccess.reset(server);
+         ServerPlayer player = player(helper, 44);
+@@ -314,6 +323,12 @@ final class MagpieGameTests {
          Nest.open(level, root);
          Vec3 middle = at(root, 0.0, -11, -13.0);
          player.teleportTo(middle.x, middle.y, middle.z);
@@ -277,7 +292,7 @@ index 1852d41b..891ee256 100644
          player.setHealth(player.getMaxHealth());
          player.damageCooldownTime = 0;
          Nest.challenge(root, player);
-@@ -322,12 +335,11 @@ final class MagpieGameTests {
+@@ -322,12 +337,11 @@ final class MagpieGameTests {
          boolean[] struck = {false};
          for (int t = 2; t < 900; t += 2) {
              helper.runAfterDelay(t, () -> {
@@ -292,7 +307,7 @@ index 1852d41b..891ee256 100644
                      if (!swarmed[0]) {
                          player.setHealth(player.getMaxHealth());                              // (bis er den Schwarm gesehen hat)
                      }
-@@ -339,9 +351,15 @@ final class MagpieGameTests {
+@@ -339,9 +353,15 @@ final class MagpieGameTests {
          ModGameTests.await(helper, () -> Nest.mode(root).startsWith("CALM"), 1000, () -> "Der Zweikampf endet nicht: " + Nest.mode(root) + " " + magpie.duel().doing() + " " + player.getHealth(), () -> {
              helper.assertTrue(struck[0] && swarmed[0], "Sie trifft nicht (" + struck[0] + ") oder wird nicht zum Schwarm (" + swarmed[0] + ")");
              helper.assertTrue(player.isAlive() && player.getHealth() <= 5.5f, "Der Zweikampf war zu früh aus: " + player.getHealth());
