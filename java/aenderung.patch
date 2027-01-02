@@ -90,10 +90,10 @@ index 00000000..6459704e
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 90d61531..e8a9e88a 100644
+index 90d61531..66bb29bf 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -199,6 +199,12 @@ final class Showcase {
+@@ -199,6 +199,13 @@ final class Showcase {
                  case "arena_film2" -> GamesShowcase.duels(steps, 5, 9);
                  case "arena_gesichter" -> GamesShowcase.faces(steps);
                  case "gaerten_bau" -> TerraceShowcase.building(steps);     // seit 2.0: die Hängenden Gärten
@@ -103,14 +103,15 @@ index 90d61531..e8a9e88a 100644
 +                case "gaerten_dinge" -> TerraceShowcase.things(steps);
 +                case "gaerten_stadt" -> TerraceShowcase.city(steps);
 +                case "gaerten_riecht" -> TerraceShowcase.smelling(steps);
++                case "gaerten_geschenk" -> TerraceShowcase.presents(steps);
                  case "arena_nacht" -> GamesShowcase.night(steps);
                  case "elster_duell" -> MagpieShowcase.duel(steps);
                  case "elster_bund" -> MagpieShowcase.pact(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
-index 424df3db..c5ba9c86 100644
+index 424df3db..1e3630e4 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
-@@ -7,10 +7,33 @@ import static io.github.sirschrolli.kingdomsatwar.client.dev.HonourShowcase.OZ;
+@@ -7,10 +7,36 @@ import static io.github.sirschrolli.kingdomsatwar.client.dev.HonourShowcase.OZ;
  import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
  import io.github.sirschrolli.kingdomsatwar.architect.WonderPlans;
  import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
@@ -121,6 +122,7 @@ index 424df3db..c5ba9c86 100644
 +import io.github.sirschrolli.kingdomsatwar.economy.town.TownActions;
 +import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 +import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
 +import io.github.sirschrolli.kingdomsatwar.gardens.Bloom;
 +import io.github.sirschrolli.kingdomsatwar.gardens.Garden;
 +import io.github.sirschrolli.kingdomsatwar.gardens.GardenPlan;
@@ -128,6 +130,7 @@ index 424df3db..c5ba9c86 100644
 +import io.github.sirschrolli.kingdomsatwar.gardens.GardenTalk;
 +import io.github.sirschrolli.kingdomsatwar.gardens.GardenTestAccess;
 +import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
++import io.github.sirschrolli.kingdomsatwar.registry.Envoys;
 +import io.github.sirschrolli.kingdomsatwar.registry.HangingGardens;
  import java.util.Deque;
 +import java.util.List;
@@ -137,6 +140,7 @@ index 424df3db..c5ba9c86 100644
  import net.minecraft.core.BlockPos;
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.EntitySpawnReason;
 +import net.minecraft.world.entity.EquipmentSlot;
  import net.minecraft.world.entity.item.ItemEntity;
 +import net.minecraft.world.item.ItemStack;
@@ -144,10 +148,62 @@ index 424df3db..c5ba9c86 100644
  import net.minecraft.world.level.block.Rotation;
  import net.minecraft.world.phys.AABB;
  import net.minecraft.world.phys.Vec3;
-@@ -62,4 +85,266 @@ final class TerraceShowcase {
+@@ -61,5 +87,318 @@ final class TerraceShowcase {
+         }
          film(steps, y, "film_treppe", 150, t -> new Vec3[] {mix(0.0, 1.8, -36.0, 0.0, 22.5, -2.5, t), mix(0.0, 8.0, -12.0, 0.0, 23.5, 9.0, t)});
          film(steps, y, "film_wasser", 100, t -> new Vec3[] {mix(-15.0, 2.2, -30.0, -11.0, 3.0, -31.0, t), new Vec3(-6.5, 5.5, -19.0)});
-     }
++        // am Wasserfall vorbei in die Grotte
++        film(steps, y, "film_grotte", 170, t -> t < 0.5
++                ? new Vec3[] {mix(10.5, 1.7, -27.0, 11.5, 1.7, -12.5, t * 2.0), mix(11.5, 1.6, -18.0, 9.0, 1.4, -4.0, t * 2.0)}
++                : new Vec3[] {mix(11.5, 1.7, -12.5, 8.6, 1.7, -10.0, t * 2.0 - 1.0), mix(9.0, 1.4, -4.0, -3.0, 1.0, -3.0, t * 2.0 - 1.0)});
++    }
++
++    /** Ein Strauß für den Gesandten, und die Blütenkrone im Gehen. */
++    static void presents(Deque<Step> steps) {
++        int[] y = new int[1];
++        gardens(steps, y, 3_000);
++        ServerPlayer[] guest = new ServerPlayer[2];
++        RealmEnvoyEntity[] envoy = new RealmEnvoyEntity[1];
++        steps.add(Step.server(level -> {
++            Garden garden = open(level, y);
++            GardenTestAccess.fill(garden, Bloom.ALL, "Queeni1i");
++            // (er steht auf der untersten Terrasse, sie mit dem Strauß davor)
++            guest[0] = ShowcaseGuest.join(level, "Queeni1i", new Vec3(OX + 9.0, y[0] + 5.0, OZ - 13.4), -90.0f, new ItemStack(HangingGardens.BOUQUET.get(), 2), GameType.CREATIVE);
++            envoy[0] = Envoys.REALM_ENVOY.get().create(level, EntitySpawnReason.EVENT);
++            envoy[0].snapTo(OX + 11.4, y[0] + 5.0, OZ - 13.4, 90.0f, 0.0f);
++            envoy[0].setYBodyRot(90.0f);
++            envoy[0].setYHeadRot(90.0f);
++            envoy[0].setNoAi(true);
++            level.addFreshEntity(envoy[0]);
++        }));
++        steps.add(HonourShowcase.look(y, 10.4, 6.9, -19.0, 10.3, 6.0, -13.4));
++        steps.add(Step.waitTicks(50));
++        steps.add(Step.server(level -> {
++            envoy[0].setNoAi(false);
++            GardenTestAccess.present(guest[0], guest[0].getMainHandItem(), envoy[0]);
++        }));
++        film(steps, y, "film_strauss", 110, t -> new Vec3[] {mix(10.6, 6.8, -18.4, 10.2, 6.7, -17.4, t), new Vec3(10.3, 6.1, -13.4)});
++        steps.add(Step.server(level -> {
++            ShowcaseGuest.leave(level, guest[0]);
++            envoy[0].discard();
++            for (int i = 0; i < 2; i++) {
++                guest[i] = ShowcaseGuest.join(level, i == 0 ? "Queeni1i" : "Killerbanny", new Vec3(OX - 0.8 + i * 1.6, y[0] + 20.0, OZ + 2.2), 180.0f - 24.0f + 48.0f * i, ItemStack.EMPTY, GameType.CREATIVE,
++                        who -> who.setItemSlot(EquipmentSlot.HEAD, new ItemStack(HangingGardens.CROWN.get())));
++            }
++        }));
++        steps.add(HonourShowcase.look(y, 0.0, 21.9, -3.4, 0.0, 21.4, 2.2));
++        steps.add(Step.waitTicks(50));
++        film(steps, y, "film_krone", 120, t -> {
++            double a = -0.7 + 1.4 * t;
++            return new Vec3[] {new Vec3(Math.sin(a) * 3.3, 22.1, 2.2 - Math.cos(a) * 3.3), new Vec3(0.0, 21.6, 2.2)};
++        });
++        steps.add(Step.screenshot("krone_paar"));
++        steps.add(Step.server(level -> {
++            for (ServerPlayer who : guest) {
++                ShowcaseGuest.leave(level, who);
++            }
++        }));
++    }
 +
 +    private static final UUID GARDEN = new UUID(36L, 20L);
 +
@@ -409,7 +465,7 @@ index 424df3db..c5ba9c86 100644
 +                ShowcaseGuest.leave(level, guest);
 +            }
 +        }));
-+    }
+     }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/gardens/GardenClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/gardens/GardenClient.java
 new file mode 100644
