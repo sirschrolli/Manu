@@ -3213,7 +3213,7 @@ index 00000000..c0661777
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Arenas.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Arenas.java
 new file mode 100644
-index 00000000..b95ce244
+index 00000000..b566e8a1
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Arenas.java
 @@ -0,0 +1,259 @@
@@ -3438,7 +3438,7 @@ index 00000000..b95ce244
 +        } else if (event.getEntity().entityTags().contains(BeastHunt.MARK) && event.getSource().getEntity() instanceof ServerPlayer player) {
 +            Bout bout = playing(player);
 +            if (bout != null) {
-+                bout.landed(player, event.getEntity(), event.getNewDamage());
++                bout.landed(player, event.getEntity(), event.getInflictedDamage());
 +            }
 +        }
 +    }
@@ -5116,7 +5116,7 @@ index 00000000..251a6706
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Swordplay.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Swordplay.java
 new file mode 100644
-index 00000000..fef82ca6
+index 00000000..1e7a2ed3
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Swordplay.java
 @@ -0,0 +1,661 @@
@@ -5417,7 +5417,7 @@ index 00000000..fef82ca6
 +                        Vec3 aside = new Vec3(-dir.z, 0.0, dir.x).scale((i % 2 == 0 ? 2.1 : -2.1) * this.side);
 +                        double ahead = Mth.clamp((this.flat(target) - 2.6) / (hops.length - i), 0.0, 3.2);
 +                        this.leap(this.grounded(level, this.me.position().add(dir.scale(ahead)).add(aside)), 5, 0.5);
-+                        this.sound(SoundEvents.FOX_LEAP.value(), 0.7f, 1.2f);
++                        this.sound(SoundEvents.FOX_AGGRO, 0.6f, 1.3f);
 +                    }
 +                }
 +                if (now.at("hit").length > 0 && t == Math.round(now.at("hit")[0]) - 4) {
@@ -5549,7 +5549,7 @@ index 00000000..fef82ca6
 +                Vec3 away = victim.position().subtract(middle).multiply(1.0, 0.0, 1.0);
 +                this.strike(level, victim, factor, away.lengthSqr() < 1.0e-3 ? this.forward() : away.normalize(), 0.35);
 +                victim.push(0.0, 0.42, 0.0);
-+                victim.hurtMarked = true;
++                victim.needsSync = true;
 +            }
 +        }).spawn();
 +    }
