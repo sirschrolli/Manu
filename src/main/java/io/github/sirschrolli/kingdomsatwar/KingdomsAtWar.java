@@ -100,6 +100,7 @@ public final class KingdomsAtWar {
         io.github.sirschrolli.kingdomsatwar.registry.HeroArms.init();         // seit 2.0: Rapier, Kampfstab, Blasrohr, Donnerbüchse, Drachenknochen
         io.github.sirschrolli.kingdomsatwar.registry.Whales.init();           // seit 2.0: die Wale
         io.github.sirschrolli.kingdomsatwar.registry.DeepFish.init();         // seit 2.0: Tiefenschlinger und Blitzaal
+        io.github.sirschrolli.kingdomsatwar.registry.Iridia.init();           // seit 2.0: der Schmetterlings-Boss
         io.github.sirschrolli.kingdomsatwar.registry.Tourneys.init();        // seit 3.0.5: Ritterturniere
         io.github.sirschrolli.kingdomsatwar.registry.Camps.init();           // seit 3.0.6: Heerlager
         io.github.sirschrolli.kingdomsatwar.registry.Warfields.init();       // seit 2.0, Teil 10: was von Feldschlachten bleibt
@@ -191,6 +192,7 @@ public final class KingdomsAtWar {
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.SpiderEntities::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Whales::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.DeepFish::registerAttributes);
+        modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Iridia::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.DeepFish::registerSpawnPlacements);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Fortune::registerAttributes);
         modBus.addListener(io.github.sirschrolli.kingdomsatwar.registry.Cursed::registerAttributes);

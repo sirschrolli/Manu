@@ -56,7 +56,7 @@ final class BossArenaShowcase {
         steps.add(Step.command("difficulty normal"));
         steps.add(Step.command("gamerule spawn_monsters false"));
         for (BossArenaKind kind : BossArenaKind.values()) {
-            if (!only.isEmpty() && !only.equals(kind.id())) {
+            if (kind.lairless() || !only.isEmpty() && !only.equals(kind.id())) {
                 continue;
             }
             arena(steps, kind);

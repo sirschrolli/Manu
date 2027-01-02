@@ -430,6 +430,27 @@ def zeiten(_=None) -> None:
     _zeiten("entity.creature.spider", "SpiderClips", "Spinnen", "spinne", "„wald“, „witwe“ …", [(a, c) for a in ARTEN for c in spinnen(a)[1].values() if c.name in nur])
 
 
+IRIDIA = {"raupe": ((1.0, 2.0, 4.0), {"kopf": (0.35, 0.35), "k0": (0.20, 0.10)}), "puppe": ((1.0, 2.0, 4.0), {"auge": (0.0, 0.0)}), "falter": ((0.5, 1.0, 2.0), {"kopf": (0.55, 0.55)})}
+
+
+def iridia(arten) -> None:
+    """{@code python3 ausgeben.py iridia [raupe|puppe|falter …]}: der Schmetterlings-Boss in seinen drei Gestalten, dazu wann in seinen Bewegungen etwas geschieht (IridiaClips.java)."""
+    from iridia_clips import alle
+    fertig = []
+    for a, (fein, blick) in IRIDIA.items():
+        t = time.time()
+        w, clips, haeute = alle(a)
+        fertig += [(a, c) for c in clips.values()]
+        if arten and a not in arten:
+            continue
+        name = f"iridia_{a}"
+        r = schreibe(w, list(clips.values()), name, fein, blick=blick, haeute=haeute, masse=())
+        if haeute:
+            Image.fromarray(haeute[0].augen, "RGBA").save(WURZEL / f"textures/entity/beast/{name}_augen.png", optimize=True)
+        print(f"{a:10s} {r['vierecke']} Vierecke, {r['bytes'] // 1024} KB, {len(w.knochen)} Knochen, {time.time() - t:.1f} s", flush=True)
+    _zeiten("entity.boss.iridia", "IridiaClips", "drei Gestalten Iridias", "iridia", "„raupe“, „puppe“, „falter“", fertig)
+
+
 def felder(namen) -> None:
     from felder import DINGE
     for n in namen or list(DINGE):
@@ -450,4 +471,4 @@ def kanone(namen) -> None:
 
 
 if __name__ == "__main__":
-    {"wal": wal, "tiefsee": tiefsee, "kanone": kanone, "creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "drachenzeug": drachenzeug, "bosse": bosse, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])
+    {"wal": wal, "iridia": iridia, "tiefsee": tiefsee, "kanone": kanone, "creeper": creeper, "felder": felder, "spinne": spinne, "echse": echse, "drache": drache, "drachenzeug": drachenzeug, "bosse": bosse, "zeiten": zeiten}[sys.argv[1]](sys.argv[2:])

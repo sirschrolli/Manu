@@ -14,8 +14,8 @@ import org.jspecify.annotations.Nullable;
  * eigene Musik.
  */
 public final class BattleThemes {
-    /** Die sechs Themen (Teil des Namens der Stücke: {@code music.battle_<thema>_<stufe>}). */
-    public static final List<String> THEMES = List.of("dragon", "magic", "beast", "dark", "warrior", "royal");
+    /** Die Themen (Teil des Namens der Stücke: {@code music.battle_<thema>_<stufe>}). */
+    public static final List<String> THEMES = List.of("dragon", "magic", "beast", "dark", "warrior", "royal", "glass");
     /** Unter diesem Anteil seines Lebens kämpft der Boss in Stufe 2. */
     public static final float STAGE_TWO = 0.5f;
     /** Verschwindet die Leiste unter diesem Anteil, ist der Boss gefallen: der Siegesklang. */
@@ -34,6 +34,7 @@ public final class BattleThemes {
         put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden");
         put(BOSSES, "warrior", "arena_baecker", "arena_kessel", "arena_netz", "arena_fuchs", "arena_eber", "arena_nord", "arena_turm", "arena_fecht", "arena_loewe");       // seit 2.0
         put(BOSSES, "royal", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar");       // seit 2.0: Krone und Klinge
+        put(BOSSES, "glass", "iridia_raupe", "iridia_kokon", "iridia");       // seit 2.0: der gläserne Walzer
         put(MINI_BOSSES, "beast", "brood_mother", "chorus_warden", "cyclops", "fungal_colossus", "jackal_warden", "keeper", "minotaur",
                 "moth", "mycelium_mother", "spider_queen", "star_weaver", "thorn_queen", "troll_father", "anni", "anni2", "urkriecher");
         put(MINI_BOSSES, "dark", "chain_lord", "crypt_king", "ghost_captain", "necromancer", "sand_pharaoh", "shadow_archivist",
@@ -89,6 +90,14 @@ public final class BattleThemes {
     /** Die Stufe nach dem Anteil des Lebens. */
     public static int stage(float progress) {
         return progress < STAGE_TWO ? 2 : 1;
+    }
+
+    /** Die Stufe zu einer Bossleiste: Iridia spielt als Raupe und als Puppe die erste, als Falter die zweite; bei allen anderen entscheidet ihre Kraft. */
+    public static int stage(@Nullable String barKey, float progress) {
+        if (barKey != null && barKey.startsWith("boss.kingdomsatwar.iridia")) {
+            return barKey.equals("boss.kingdomsatwar.iridia") ? 2 : 1;
+        }
+        return stage(progress);
     }
 
     /** Das Stück (Klangereignis ohne Namensraum). */

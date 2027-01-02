@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Die Musik der Kämpfe (seit 4.0.11) – sechs Kampfthemen in je zwei Stufen und ein Siegesklang, im Code komponiert (mit den
+Die Musik der Kämpfe (seit 4.0.11) – sieben Kampfthemen in je zwei Stufen und ein Siegesklang, im Code komponiert (mit den
 Hilfen der Weltmusik, world_music.py) und mit dem Soundfont FluidR3_GM gespielt. Im Spiel wählt der Client das Thema nach der
 Bossleiste (client/music/BattleMusic): Stufe 1, solange der Boss mehr als die Hälfte seines Lebens hat, Stufe 2 darunter; fällt
 er, endet die Musik mit dem Siegesklang.
@@ -18,6 +18,8 @@ er, endet die Musik mit dem Siegesklang.
 * ``music/battle_royal_<1|2>`` – „Krone und Klinge“ (die Herrscher der Reiche, seit 2.0): d-Moll mit dorischem G, ein stolzes Thema der
   Hörner über jagenden Streichern, Pauken und Röhrenglocken; bricht die Rüstung, rückt es nach e-Moll – schneller, mit Chor, Posaunen
   und Taiko.
+* ``music/battle_glass_<1|2>`` – „Der gläserne Walzer“ (Iridia, seit 2.0): eine Spieluhr in a-Moll, unter der es schleicht; als Falter derselbe
+  Walzer in c-Moll mit vollem Orchester und Chor, schnell und böse.
 * ``music/victory`` – „Sieg“: eine kurze Fanfare in D-Dur, wenn der Boss fällt.
 
 Aufruf (aus dem Projektordner):
@@ -767,6 +769,212 @@ def royal(stufe: int) -> Stueck:
 
 
 # =====================================================================================
+# Der gläserne Walzer
+# =====================================================================================
+
+TONLEITER = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+
+
+def um(text: str, k: int) -> str:
+    """Eine Akkordfolge um k Halbtöne versetzt."""
+    if k == 0:
+        return text
+
+    def eins(t: str) -> str:
+        name, _, dauer = t.partition(":")
+        r, _, _ = chord(name)
+        wurzel = name[:2] if len(name) > 1 and name[1] in "#b" else name[:1]
+        return TONLEITER[(r + k) % 12] + name[len(wurzel):] + (":" + dauer if dauer else "")
+    return " | ".join(" ".join(eins(t) for t in takt.split()) for takt in text.split("|"))
+
+
+def glass(stufe: int) -> Stueck:
+    """Iridia (2.0): Stufe 1 (die Raupe, der Kokon) eine Spieluhr in a-Moll, unter der es auf Zehenspitzen schleicht – Tuba, Pizzicato, eine einsame Geige; Stufe 2 (der Falter)
+    derselbe Walzer in c-Moll, viel schneller, mit vollem Orchester und Chor: schön und böse."""
+    voll = stufe == 2
+    k = 3 if voll else 0
+    st = Stueck(f"battle_glass_{stufe}", "Der gläserne Walzer", 198.0 if voll else 152.0, 3, 7420 + stufe)
+    st.spur("musicbox", 10, pan=84)
+    st.spur("celesta", 8, pan=40)
+    st.spur("glass", 92, pan=64)
+    st.spur("pizz", 45, pan=70)
+    st.spur("harp", 46, pan=36)
+    st.spur("solo", 40, bank=8, pan=54, melodie=True)
+    st.spur("violins", 48, pan=50, melodie=True)
+    st.spur("flute", 73, pan=58, melodie=True)
+    st.spur("ost", 48, pan=60)
+    st.spur("trem", 44, pan=50)
+    st.spur("horns", 60, pan=80, melodie=True)
+    st.spur("trombones", 57, pan=84)
+    st.spur("tuba", 58, pan=70)
+    st.spur("choir", 52, pan=64)
+    schlagzeug(st)
+    st.spur("bass", 43, pan=66)
+    st.spur("timpani", 47, pan=64, schlag=True)
+    a = um("Am | Am | Bb | Bb | E7 | E7 | Am | Am | F | F | Dm | Dm | Bb | E7 | Am | E7", k)
+    thema = ("E5:1 F5:.5 E5:.5 D#5:.5 E5:.5 | A5:2 E5:1 | D5:1 Eb5:.5 D5:.5 C#5:.5 D5:.5 | Bb5:2 F5:1 | G#5:1 B5:1 D6:1 | F6:.5 E6:1.5 D6:1 | C6:1 B5:.5 C6:.5 A5:1 | E5:3 | "
+             "A5:1 Bb5:.5 A5:.5 G#5:.5 A5:.5 | C6:2 F5:1 | F5:1 A5:1 D6:1 | F6:2 D6:1 | D6:1 Bb5:1 F5:1 | E5:1 G#5:1 B5:1 | C6:1 A5:1 E6:1 | D6:1 B5:1 G#5:1")
+    b_ak = um("F | C | Dm | Am | Bb | F | E7 | E7", k)
+    lied = "C5:2 A5:1 | G5:2 E5:1 | F5:1 A5:1 D6:1 | C6:2 A5:1 | Bb5:1.5 A5:.5 F5:1 | A5:2 F5:1 | E5:1 G#5:1 B5:1 | E6:3"
+    c_ak = um("Am | G#dim | Gm | F#dim | F | E7 | Am | E7 | Dm | Am | Bb | F | Dm | E7 | Am | E7", k)
+    sturz = ("E6:3 | D6:2 B5:1 | D6:3 | C6:2 A5:1 | C6:3 | B5:2 G#5:1 | A5:1 C6:1 E6:1 | D6:2 B5:1 | F6:3 | E6:2 C6:1 | D6:2 Bb5:1 | C6:2 A5:1 | A5:1 F5:1 D5:1 | E5:1 G#5:1 B5:1 | "
+             "A5:3 | r:1 B5:1 G#5:1")
+
+    def walzer(ak, vel, tief=True):
+        """Eins – zwei – drei: unten der Schritt, oben gezupft."""
+        for i, (b, d, nm) in enumerate(ak):
+            _, bpc, pcs = chord(nm)
+            grund = ab(bpc, 28)
+            if tief:
+                st.ton("bass", b, 1.1 if not voll else 2.6, grund if i % 2 == 0 or voll else ab(pcs[2], 28), vel + 2)
+                st.ton("pizz", b, 0.8, ab(bpc, 40), vel)
+            lage = wm.voicing(pcs[:3] if len(pcs) == 3 else pcs[1:4], None, 55, 70, 3)
+            for off in (1.0, 2.0):
+                for p in lage:
+                    st.ton("pizz", b + off, 0.6, p, vel - 14 - (4 if off == 2.0 else 0))
+
+    def schleichen(ak, vel):
+        """Die Raupe kriecht: Die Tuba geht in kleinen Schritten hinauf und hinunter."""
+        for i, (b, d, nm) in enumerate(ak):
+            _, bpc, pcs = chord(nm)
+            g = ab(bpc, 33)
+            t = ab(pcs[1], g + 1)
+            q = ab(pcs[2], g + 1)
+            for off, p in ((0.0, g), (1.5, t), (2.0, q)) if i % 2 == 0 else ((0.0, q), (1.0, t), (2.0, g)):
+                st.ton("tuba", b + off, 0.4, p, vel + (8 if off == 0.0 else 0))
+
+    def flattern(ak, vel):
+        """Sechs Achtel je Takt: Flügel, die nicht stillhalten."""
+        for b, d, nm in ak:
+            _, bpc, pcs = chord(nm)
+            g = ab(bpc, 55)
+            t = ab(pcs[1], g + 1)
+            q = ab(pcs[2], t + 1)
+            for j, p in enumerate((g, q, t, q, g + 12 if g + 12 <= 76 else t, q)):
+                st.ton("ost", b + j * 0.5, 0.4, p, vel + (12 if j == 0 else 0))
+
+    def trommeln(b0, bars, vel):
+        for i in range(bars):
+            b = b0 + i * 3
+            st.ton("drums", b, 0.5, BASS_DRUM, vel + 16)
+            st.ton("timpani", b, 1.0, n("C2") if i % 2 == 0 else n("G1"), vel + 14, human=False)
+            for off, v in ((1.0, -6), (2.0, -10)) if i % 4 != 3 else ((1.0, -6), (1.5, -12), (2.0, -6), (2.25, -14), (2.5, -8), (2.75, -12)):
+                st.ton("drums", b + off, 0.2, SNARE, vel + v)
+
+    def spieluhr(b0, text, vel, takte=None):
+        teile = [t.strip() for t in text.split("|")][:takte]
+        b = b0
+        for takt in teile:
+            for tok in takt.split():
+                p, d = tok.split(":")
+                if p not in ("r", "_"):
+                    st.ton("musicbox", b, float(d) * 0.98, n(p) + 12 + k, vel)
+                    if float(d) >= 1.0:
+                        st.ton("celesta", b + (0.5 if float(d) >= 2.0 else 0.0), float(d) * 0.95 - (0.5 if float(d) >= 2.0 else 0.0), n(p) + k, vel - 16)
+                b += float(d)
+
+    # Einleitung: eine Spieluhr, irgendwo im Gras
+    ak = st.akkorde(um("Am | Am | E7 | E7", k))
+    spieluhr(st.beat, "E5:1 F5:.5 E5:.5 D#5:.5 E5:.5 | A5:2 E5:1 | G#5:1 B5:1 D6:1 | F6:.5 E6:2.5", 62)
+    st.flaeche("glass", ak, 57, 72, 3, 48)
+    if voll:
+        walzer(ak, 74)
+        flattern(ak, 58)
+        trommeln(st.beat, 4, 62)
+        becken(st, 0.0, 98)
+        st.rolle("harp", 9.0, um("E7", k).strip(), 48, 91, 78, gap=0.08, dur=3.0)
+    st.weiter(4)
+    # A: der Walzer
+    ak = st.akkorde(a)
+    walzer(ak, 76 if voll else 66)
+    if voll:
+        flattern(ak, 56)
+        trommeln(st.beat, 16, 62)
+        st.melodie("violins", st.beat, thema, 92, transpose=k, legato=1.0)
+        st.melodie("solo", st.beat, thema, 78, transpose=k - 12, legato=1.0)
+        st.flaeche("choir", ak, 56, 71, 3, 62)
+        for i in (0, 8):
+            becken(st, st.beat + i * 3, 88)
+    else:
+        schleichen(ak, 62)
+        st.melodie("solo", st.beat, thema, 84, transpose=-12, legato=1.0)
+        st.atem("solo", st.beat, 16, 90, 116)
+        st.flaeche("trem", ak, 52, 64, 3, 40)
+        st.funken("musicbox", ak, 81, 96, 0.22, 46, raster=1.0, dur=1.6)
+    st.weiter(16)
+    # B: trügerisch lieblich
+    ak = st.akkorde(b_ak)
+    walzer(ak, 70 if voll else 60)
+    st.gebrochen("harp", ak, [1, 2, 3, 4, 3, 2], 0.5, 56, 1.2, 48, 86)
+    st.flaeche("glass", ak, 57, 74, 3, 50)
+    st.melodie("flute", st.beat, lied, 86, transpose=k + (0 if voll else 0), legato=1.0)
+    spieluhr(st.beat, lied, 54)
+    if voll:
+        st.melodie("violins", st.beat, lied, 80, transpose=k, legato=1.02)
+        st.melodie("horns", st.beat, lied, 78, transpose=k - 12, legato=1.0)
+        st.flaeche("choir", ak, 57, 74, 3, 62)
+    st.wirbel("timpani", st.beat + 21, 3, n("G1") if voll else n("E2"), 44, 100)
+    st.weiter(8)
+    if voll:
+        # C: der Sturzflug – die Akkorde gleiten Halbton um Halbton hinab
+        ak = st.akkorde(c_ak)
+        walzer(ak, 78)
+        flattern(ak, 62)
+        trommeln(st.beat, 16, 66)
+        st.melodie("violins", st.beat, sturz, 96, transpose=k, legato=1.02)
+        st.melodie("horns", st.beat, sturz, 88, transpose=k - 24, legato=1.0)
+        st.flaeche("choir", ak, 57, 75, 4, 72)
+        for b, d, nm in ak:
+            _, _, pcs = chord(nm)
+            for p in wm.voicing(pcs[:3], None, 48, 63, 3):
+                st.ton("trombones", b, 0.9, p, 76)
+        for i in (0, 4, 8, 12):
+            becken(st, st.beat + i * 3, 92)
+            st.rolle("harp", st.beat + i * 3, ak[i][2], 60, 96, 70, gap=0.07, dur=2.0, abwaerts=True)
+        st.weiter(16)
+    # A': alle tanzen
+    ak = st.akkorde(a)
+    walzer(ak, 80 if voll else 70)
+    if voll:
+        flattern(ak, 62)
+        trommeln(st.beat, 16, 68)
+        st.melodie("violins", st.beat, thema, 98, transpose=k, legato=1.0)
+        st.melodie("flute", st.beat, thema, 78, transpose=k, legato=1.0)
+        st.melodie("horns", st.beat, thema, 92, transpose=k - 24, legato=1.0)
+        st.flaeche("choir", ak, 57, 75, 4, 74)
+        spieluhr(st.beat, thema, 60)
+        for i in (0, 4, 8, 12):
+            becken(st, st.beat + i * 3, 94)
+    else:
+        schleichen(ak, 68)
+        st.melodie("solo", st.beat, thema, 88, transpose=-12, legato=1.0)
+        st.melodie("horns", st.beat, thema, 66, transpose=-24, legato=1.0)
+        st.flaeche("trem", ak, 52, 66, 3, 48)
+        st.flaeche("choir", ak, 55, 69, 3, 46)
+        spieluhr(st.beat, thema, 54)
+        for i in range(0, 16, 2):
+            st.ton("timpani", st.beat + i * 3, 1.0, n("A1"), 66, human=False)
+    st.weiter(16)
+    # B': und zurück an den Anfang
+    ak = st.akkorde(b_ak)
+    walzer(ak, 72 if voll else 62)
+    st.gebrochen("harp", ak, [1, 2, 3, 4, 3, 2], 0.5, 58, 1.2, 48, 86)
+    st.flaeche("glass", ak, 57, 74, 3, 52)
+    if voll:
+        flattern(ak, 54)
+        trommeln(st.beat, 8, 60)
+        st.melodie("violins", st.beat, lied, 90, transpose=k, legato=1.02)
+        st.melodie("horns", st.beat, lied, 84, transpose=k - 12, legato=1.0)
+        st.flaeche("choir", ak, 57, 74, 3, 68)
+        st.wirbel("timpani", st.beat + 18, 6, n("G1"), 44, 112)
+    else:
+        st.melodie("solo", st.beat, lied, 82, transpose=-12, legato=1.0)
+        spieluhr(st.beat, lied, 50)
+    st.weiter(8)
+    return st
+
+
+# =====================================================================================
 # Sieg
 # =====================================================================================
 
@@ -811,6 +1019,7 @@ STUECKE = {
     "battle_dark_1": lambda: dark(1), "battle_dark_2": lambda: dark(2),
     "battle_warrior_1": lambda: warrior(1), "battle_warrior_2": lambda: warrior(2),
     "battle_royal_1": lambda: royal(1), "battle_royal_2": lambda: royal(2),
+    "battle_glass_1": lambda: glass(1), "battle_glass_2": lambda: glass(2),
     "victory": victory,
 }
 
@@ -830,10 +1039,11 @@ SENDS.update({"ost": 0.22, "trumpets": 0.3, "drums": 0.2, "choirpad": 0.45, "low
 # seit 1.0 Beta 17: Pegel für das Filmorchester – die großen Trommeln, die Hörner und das tiefe Blech vorn
 FILM = {**LEVELS, "ost": -11.5, "lowstr": -12.5, "horns": -7.0, "trumpets": -10.0, "trombones": -9.5, "trombone": -8.0, "lowbrass": -9.0,
         "tuba": -11.5, "choir": -9.5, "choirmel": -9.5, "bass": -11.0, "timpani": -10.0, "taiko": -7.0, "drums": -9.5, "trem": -13.0,
-        "violins": -8.0, "strings": -10.5}
+        "violins": -8.0, "strings": -10.5, "solo": -8.0, "glass": -17.0, "musicbox": -11.5, "flute": -10.0, "celesta": -16.0}
 # je Thema: tiefer Schlag, dunkler Ruf, Anschwellen, Puls (dB; None: ohne) – der Totentanz im Dreivierteltakt braucht keinen Puls
 ZUTATEN = {"dragon": (-10.5, -9.5, -13.0, -15.0), "magic": (-12.5, -13.0, -13.5, None), "beast": (-10.0, -8.5, -13.0, -15.5),
-           "dark": (-10.5, -10.0, -12.5, -16.0), "warrior": (-11.0, -11.5, -13.0, -16.5), "royal": (-10.5, -11.0, -12.5, -15.5)}
+           "dark": (-10.5, -10.0, -12.5, -16.0), "warrior": (-11.0, -11.5, -13.0, -16.5), "royal": (-10.5, -11.0, -12.5, -15.5),
+           "glass": (-11.5, -13.0, -13.0, None)}
 
 
 def render(st: Stueck, sf2: Path, out_dir: Path, quality: float = 4.0, wav: Path | None = None) -> dict:

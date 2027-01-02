@@ -43,6 +43,7 @@ public final class BeastView {
         in.gone = 0L;
         in.pace = -1.0f;
         in.runAt = 0.16f;
+        in.bends = null;
     }
 
     /** Darf weggelassen werden, was dem Auge abgewandt ist? In Menüs (und mit fremden Schatten) steht das Auge woanders. */

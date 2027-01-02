@@ -122,6 +122,8 @@ public final class StagePlan {
         private int next;
         private int set;
         private long nanos;
+        /** Noch ist niemand dort: Die Blöcke kommen geradewegs in die Abschnitte, ohne dass jeder einzelne seinen Nachbarn und den Zuschauern Bescheid sagt (zehnmal so schnell). */
+        private boolean bare;
 
         private Job(ServerLevel level, StagePlan plan, BlockPos floor, int reach, @Nullable BlockPos keep) {
             this.level = level;
@@ -136,6 +138,12 @@ public final class StagePlan {
             this.chunks.sort(Comparator.comparingLong(c -> c[2]));
         }
 
+        /** Für eine Arena, in der noch niemand steht. */
+        public Job bare() {
+            this.bare = true;
+            return this;
+        }
+
         public boolean done() {
             return this.next >= this.chunks.size();
         }
@@ -145,6 +153,15 @@ public final class StagePlan {
             long started = System.nanoTime();
             int until = this.set + blocks;
             while (!this.done() && this.set < until) {
+                this.chunk(this.chunks.get(this.next++));
+            }
+            this.end(started);
+        }
+
+        /** Setzt so viele Chunks weiter. */
+        public void stepChunks(int count) {
+            long started = System.nanoTime();
+            for (int i = 0; i < count && !this.done(); i++) {
                 this.chunk(this.chunks.get(this.next++));
             }
             this.end(started);
@@ -178,10 +195,15 @@ public final class StagePlan {
             int bottom = Math.max(this.level.getMinY(), this.floor.getY() + this.plan.y0);
             int top = Math.min(this.level.getMaxY(), this.floor.getY() + this.plan.y0 + 16 * 10 - 1);
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            int before = this.set;
             for (int s = this.level.getSectionIndex(bottom); s <= this.level.getSectionIndex(top); s++) {
                 LevelChunkSection section = chunk.getSection(s);
                 int base = this.level.getSectionYFromSectionIndex(s) << 4;
                 if (section.hasOnlyAir() && !this.planned(left, base, back)) {
+                    continue;
+                }
+                if (this.bare) {
+                    this.fill(section, left, base, back, bottom, top);
                     continue;
                 }
                 for (int y = Math.max(bottom, base); y <= Math.min(top, base + 15); y++) {
@@ -200,6 +222,39 @@ public final class StagePlan {
                     }
                 }
             }
+            if (this.bare && this.set > before) {
+                net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(chunk, java.util.EnumSet.of(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR,
+                        net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE));
+                chunk.markUnsaved();
+            }
+        }
+
+        /** Ein Abschnitt, geradewegs (siehe {@link #bare}); was leuchtet, meldet sich beim Licht. */
+        private void fill(LevelChunkSection section, int left, int base, int back, int bottom, int top) {
+            boolean empty = section.hasOnlyAir();
+            List<BlockPos> lights = new ArrayList<>();
+            for (int y = Math.max(bottom, base); y <= Math.min(top, base + 15); y++) {
+                for (int z = 0; z < 16; z++) {
+                    for (int x = 0; x < 16; x++) {
+                        BlockState want = this.plan.at(left + x - this.floor.getX(), y - this.floor.getY(), back + z - this.floor.getZ());
+                        BlockState have = section.getBlockState(x, y & 15, z);
+                        if (have == want) {
+                            continue;
+                        }
+                        section.setBlockState(x, y & 15, z, want, false);
+                        this.set++;
+                        if (want.getLightEmission() > 0 || have.getLightEmission() > 0) {
+                            lights.add(new BlockPos(left + x, y, back + z));
+                        }
+                    }
+                }
+            }
+            var light = this.level.getChunkSource().getLightEngine();
+            if (section.hasOnlyAir() != empty) {
+                light.updateSectionStatus(net.minecraft.core.SectionPos.of(new BlockPos(left, base, back)), section.hasOnlyAir());
+            }
+            lights.forEach(light::checkBlock);
         }
 
         /** Sieht der Plan in diesem Würfel der Welt überhaupt etwas vor? */

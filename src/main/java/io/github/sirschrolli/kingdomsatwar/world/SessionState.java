@@ -52,7 +52,7 @@ public final class SessionState {
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",
             "voidrealm.VoidGate: OPENINGS",
-            "arena.BossArenas: PENDING",
+            "arena.BossArenas: PENDING", "iridia.IridiaCall: CALLS",
             "arena.MageArena: PENDING",
             "temple.TempleTraps: MOVING",
             "worldgen.StructureSpacing: WORLDS",

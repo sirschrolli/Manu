@@ -486,13 +486,67 @@ def gras(b: Buehne):
     # einzelne Büschel am Rand des Platzes: Deckung
     for g, r, h, n in ((14, 45, 24, 70), (52, 46, 22, 60), (112, 44, 26, 60), (140, 30, 17, 72), (190, 46, 26, 66), (224, 40, 20, 64), (248, 47, 22, 80), (322, 30, 17, 70), (348, 47, 27, 66)):
         x, z = polar(r, g)
+        merken(b, "grass", x, z, 2.4, h * 0.6)
         for k in range(4):
             a = g + (k - 1.5) * 62 + w.uniform(-15, 15)
             halm(b, x + math.cos(math.radians(a)) * 1.6, z + math.sin(math.radians(a)) * 1.6, h * (1 - 0.16 * (k % 3)), a, n + w.uniform(-12, 18), 1.9 - 0.2 * (k % 3), (0, 2, 0, 1)[k], 0, w.uniform(-25, 25))
 
 
+def merken(b: Buehne, art: str, x: float, z: float, r: float, hoch: float):
+    """Ein Ding, hinter dem man in Deckung geht und gegen das die Raupe rollt (für GiantMeadowPlan.java)."""
+    if math.hypot(x, z) - r < KAMPF + 2:
+        b.dinge.append((art, x, z, r, hoch))
+
+
+def plan_schreiben(b: Buehne) -> str:
+    """``GiantMeadowPlan.java``: was auf dem Kampfplatz steht."""
+    from pathlib import Path
+    ziel = Path(__file__).resolve().parents[2] / "src/main/java/io/github/sirschrolli/kingdomsatwar/arena/GiantMeadowPlan.java"
+    z = ",\n".join(f'            new Thing(Kind.{a.upper()}, {x:.1f}, {zz:.1f}, {r:.1f}, {h:.1f})' for a, x, zz, r, h in b.dinge)
+    ziel.write_text(f'''package io.github.sirschrolli.kingdomsatwar.arena;
+
+import java.util.List;
+
+/**
+ * Was auf der Riesenwiese steht und liegt (von der Mitte des Platzes aus, in Blöcken): Dahinter ist man vor dem Flügelsturm sicher, und daran rollt sich die Raupe den Kopf wund.
+ *
+ * <p>ERZEUGT von tools/schoepfung/riesenwiese.py – nicht von Hand ändern.
+ */
+public final class GiantMeadowPlan {{
+    public enum Kind {{
+        /** Ein Ritterhelm, eine Goldmünze, ein Ring, eine Eichel, ein Kiesel: hart, groß und im Weg. */
+        HELMET, COIN, RING, ACORN, PEBBLE,
+        /** Kleeblatt auf seinem Stängel, ein Büschel Gras: Sie geben nach. */
+        CLOVER, GRASS,
+        /** Ein Tautropfen: Wer hineinläuft, wird erfrischt. */
+        DEW;
+
+        /** Hält es eine rollende Riesenraupe auf? */
+        public boolean hard() {{
+            return this.ordinal() <= PEBBLE.ordinal();
+        }}
+    }}
+
+    /** Ein Ding: wo es steht, wie weit (Halbmesser) und wie hoch es ist. */
+    public record Thing(Kind kind, double x, double z, double radius, double height) {{}}
+
+    /** Hier oben (von der Mitte aus) hängt der Seidenfaden der Puppe an der Glockenblume. */
+    public static final double HOOK_X = {HAKEN[0]:.1f};
+    public static final double HOOK_Y = {HAKEN[1] + 6:.1f};
+    public static final double HOOK_Z = {HAKEN[2]:.1f};
+
+    public static final List<Thing> THINGS = List.of(
+{z});
+
+    private GiantMeadowPlan() {{}}
+}}
+''')
+    return f"{ziel.name}: {len(b.dinge)} Dinge"
+
+
 def bauen() -> Buehne:
     b = Buehne("riesenwiese", 12)
+    b.dinge = []
     boden(b)
     gras(b)
     hin = lambda g: g + 180                                                                       # noqa: E731  (die Blüten sehen zur Mitte)
@@ -512,20 +566,36 @@ def bauen() -> Buehne:
     for g, r, h, gr, dr in ((32, 41, 9, 7.0, 10), (40, 33, 5, 5.0, 60), (158, 42, 11, 7.5, 40), (150, 33, 6, 5.0, 0), (214, 43, 8, 6.5, 80), (58, 44, 7, 6.0, 30), (330, 42, 10, 6.5, 0), (262, 40, 7, 5.5, 20)):
         x, z = polar(r, g)
         klee(b, x, z, h, gr, dr)
+        merken(b, "clover", x, z, 1.4, h)
     for g, r, gr in ((120, 22, 3.0), (232, 24, 3.6), (355, 20, 2.6), (84, 30, 2.4), (280, 34, 3.2), (185, 37, 4.6), (48, 24, 2.2), (308, 24, 2.4)):
         kiesel(b, *polar(r, g), gr)
+        if gr >= 3.0:
+            merken(b, "pebble", *polar(r, g), gr * 1.05, gr * 0.5)
     zweige(b)
     eichel(b, (*polar(27, 196)[:1], 4.6, polar(27, 196)[1]), (0.55, 0.10, 0.83), 4.6)
     helm(b, *polar(38, 2), 9.5, 192)
     muenze(b, *polar(39, 176), 11.0, 348, 15)
     ring(b, *polar(36, 308), 9.5, 118)
+    merken(b, "acorn", *polar(27, 196), 5.2, 9.0)
+    merken(b, "helmet", *polar(38, 2), 10.5, 15.0)
+    for i in (-7.5, -2.5, 2.5, 7.5):                                                              # die Münze steht quer: eine Wand aus vier Kreisen
+        g = math.radians(348)
+        merken(b, "coin", polar(39, 176)[0] - math.sin(g) * i, polar(39, 176)[1] + math.cos(g) * i, 3.0, 16.0)
+    for i in (-8.6, 8.6):                                                                         # der Ring ist ein Tor: nur seine beiden Füße sind im Weg
+        g = math.radians(118)
+        merken(b, "ring", polar(36, 308)[0] - math.sin(g) * i, polar(36, 308)[1] + math.cos(g) * i, 2.2, 12.0)
     glockenblume(b)
     for g, r, gr, y in ((60, 36, 5.0, None), (134, 41, 6.5, None), (204, 31, 4.2, None), (20, 47, 7.0, None), (246, 33, 5.2, None), (100, 47, 5.5, None)):
         x, z = polar(r, g)
         tautropfen(b, x, gr * 0.90 - 0.5 if y is None else y, z, gr)
+        merken(b, "dew", x, z, gr, gr * 1.8)
     for (x, z), y, gr in ((polar(41, 32), 13.0, 2.9), (polar(42, 158), 15.4, 3.2)):                # kleine Tropfen auf dem Klee
         tautropfen(b, x + 3, y, z + 2, gr)
     return b
+
+
+# (so ruft tools/schoepfung/__main__ beim Ausgeben auch den Plan für das Spiel ab)
+NEBENBEI = plan_schreiben
 
 
 BLICKE = {"spieler": ((0, 3.0, 40), (0, 20, -40)), "boden": ((-20, 2.6, 26), (30, 13, -24)), "halb": ((34, 46, 52), (0, 8, -14)), "oben": ((0.1, 108, 42), (0, 0, -4)), "helm": ((10, 4, 14), (44, 9, 0)),

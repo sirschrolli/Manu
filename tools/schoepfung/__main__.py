@@ -13,7 +13,8 @@ bild = next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("schau=")), N
 blicke = next((a.split("=")[1].split(",") for a in sys.argv[1:] if a.startswith("blicke=")), list(BLICKE))
 for name in was:
     t = time.time()
-    b = importlib.import_module(f"tools.schoepfung.{name}").bauen()
+    modul = importlib.import_module(f"tools.schoepfung.{name}")
+    b = modul.bauen()
     print(name, b.zahl(), "Blöcke", round(time.time() - t, 1), "s")
     if bild:
         from . import himmel
@@ -26,3 +27,5 @@ for name in was:
         alles.save(bild, quality=88)
     else:
         print(name, b.schreiben())
+        if hasattr(modul, "NEBENBEI"):
+            print(modul.NEBENBEI(b))

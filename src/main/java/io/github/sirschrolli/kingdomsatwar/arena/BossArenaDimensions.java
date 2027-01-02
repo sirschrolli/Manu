@@ -54,7 +54,8 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
  *     <li>die Thronwelt: violettes Dunkel unter einem Himmel aus kalten Sternen, der volle Mond über dem Thron;</li>
  *     <li>der Weltenschlund: schwarzrot, Glutasche in der Luft – darüber flammen die Risse des Abgrunds (eigener Himmel);</li>
  *     <li>die Schöpfung: violetter Himmel mit Sternen am Tag, goldener Dunst, ein Meer aus goldenen Wolken, Lichtfunken – und
- *     darüber Sonnenrad, Nebel und Welten (eigener Himmel), dazu eigene Musik.</li>
+ *     darüber Sonnenrad, Nebel und Welten (eigener Himmel), dazu eigene Musik;</li>
+ *     <li>die Riesenwiese: ein Sommermorgen aus der Sicht eines Käfers, blauer Himmel zwischen turmhohen Halmen, Blütenstaub in der Luft.</li>
  * </ul>
  */
 public final class BossArenaDimensions {
@@ -103,7 +104,17 @@ public final class BossArenaDimensions {
                     List.of(new AmbientParticle(ModParticles.DIVINE_SPARK.get(), 0.0035f), new AmbientParticle(ParticleTypes.END_ROD, 0.0006f)),
                     Holder.direct(SoundEvent.createVariableRangeEvent(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("music.creation"))),
                     SoundEvents.AMBIENT_CAVE, -64, 384, BlockTags.INFINIBURN_OVERWORLD, 0.3f, 0x9AE07A, 0x7ACC5A, 0x5AC8FF);
+            // die Riesenwiese (2.0): ein heller Sommermorgen, die Sonne steht schräg, zwischen den Halmen hängt zartgrüner Dunst, und Blütenstaub schwebt durch die Luft
+            case IRIDIA -> new Look(0x6CBCF6, 0xDDF2CE, 46.0f, 330.0f, 0x50FFE6A0, 318.0f, 180.0f, MoonPhase.NEW_MOON,
+                    0.0f, 0.0f, 0xE8FFFFFF, GiantMeadow.FLOOR_Y + 210.0f, 15.0f, 1.0f, 0xFFF6DC, 0xCFD4C4,
+                    List.of(new AmbientParticle(ParticleTypes.WHITE_ASH, 0.004f), new AmbientParticle(ModParticles.FAE_SPARK.get(), 0.0006f)), SoundEvents.MUSIC_BIOME_MEADOW,
+                    SoundEvents.AMBIENT_CAVE, -64, 384, BlockTags.INFINIBURN_OVERWORLD, 0.35f, 0x7CC83E, 0x6ABA34, 0x5AC8FF);
         };
+    }
+
+    /** Sind die Bühnen dieser Welt so groß, dass das Himmelslicht nicht nachkäme? Dann steht alles in einem weichen, gleichmäßigen Licht. */
+    private static boolean evenLight(BossArenaKind kind) {
+        return kind == BossArenaKind.CREATOR || kind == BossArenaKind.IRIDIA;
     }
 
     public static void bootstrapTypes(BootstrapContext<DimensionType> context) {
@@ -133,7 +144,8 @@ public final class BossArenaDimensions {
                                     Optional.of(new net.minecraft.sounds.Music(l.music(), 200, 600, false)), Optional.empty())
                             : new BackgroundMusic(l.music()))
                     .set(EnvironmentAttributes.AMBIENT_SOUNDS, new AmbientSounds(Optional.empty(),
-                            Optional.of(new AmbientMoodSettings(l.mood(), 6000, 8, 2.0)), List.of()))
+                            // (auf der hellen Wiese keine Höhlengeräusche, nur weil ihr das Himmelslicht fehlt)
+                            kind == BossArenaKind.IRIDIA ? Optional.empty() : Optional.of(new AmbientMoodSettings(l.mood(), 6000, 8, 2.0)), List.of()))
                     .set(EnvironmentAttributes.BED_RULE, new BedRule(BedRule.Rule.NEVER, BedRule.Rule.NEVER, false, false,
                             Optional.of(Component.translatable("block.kingdomsatwar.bed.boss_arena"))))
                     .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
@@ -149,7 +161,7 @@ public final class BossArenaDimensions {
                     true,      // feste Zeit
                     // Himmelslicht – nicht in der Schöpfung: Ihre Bühnen sind so groß (dreihunderttausend Blöcke über der Leere), dass das Licht minutenlang nachhinkte und der weiße
                     // Marmor solange violett im Schatten stand
-                    kind != BossArenaKind.CREATOR,
+                    !evenLight(kind),
                     false,     // keine Decke
                     false,     // kein Enderdrache
                     1.0,

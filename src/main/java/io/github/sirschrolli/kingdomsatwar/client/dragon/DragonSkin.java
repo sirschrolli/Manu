@@ -16,10 +16,15 @@ public final class DragonSkin {
     private final BeastShape shape;
 
     public DragonSkin(DragonPoser poser) {
-        this.shape = poser.shape;
-        this.points = new float[this.shape.skins.length][];
+        this(poser.shape, poser.frames, poser.places, poser.wind);
+    }
+
+    /** Dasselbe für jedes andere Wesen mit Häuten ({@code frames}, {@code places}: wo seine Knochen gerade liegen). */
+    public DragonSkin(BeastShape shape, Matrix3f[] frames, float[] places, float wind) {
+        this.shape = shape;
+        this.points = new float[shape.skins.length][];
         for (int s = 0; s < this.points.length; s++) {
-            this.points[s] = stretch(this.shape.skins[s], poser.frames, poser.places, poser.wind);
+            this.points[s] = stretch(shape.skins[s], frames, places, wind);
         }
     }
 
@@ -97,6 +102,23 @@ public final class DragonSkin {
             p[i + 3] *= f;
             p[i + 4] = n > 1.0e-6f ? p[i + 4] * f : 1.0f;
             p[i + 5] *= f;
+        }
+    }
+
+    /**
+     * Was durch sie auf den Boden fällt (Iridias Flügel sind aus Glas): jeder Punkt entlang der Strahlen {@code (sx, sz)} auf die Ebene {@code floor} gelegt. Alles im Raum des
+     * Modells, das auf dem Kopf steht: Unten ist +y.
+     */
+    public void cast(PoseStack.Pose pose, VertexConsumer buffer, float floor, float sx, float sz, int light, int color) {
+        for (int s = 0; s < this.points.length; s++) {
+            BeastShape.Skin skin = this.shape.skins[s];
+            float[] p = this.points[s];
+            for (int i : skin.quads()) {
+                int o = i * 6;
+                float h = Math.max(0.0f, floor - p[o + 1]);
+                buffer.addVertex(pose, p[o] + h * sx, floor, p[o + 2] + h * sz).setColor(color).setUv(skin.u()[i], skin.v()[i])
+                        .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0.0f, -1.0f, 0.0f);
+            }
         }
     }
 

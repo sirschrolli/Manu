@@ -42,8 +42,8 @@ public final class BattleMusic {
     /** Der Kampf im vorigen Tick. */
     private static @Nullable Fight last;
 
-    /** Ein Kampf: die Leiste, ihr Thema, der Anteil des Lebens. */
-    record Fight(UUID bar, String theme, float progress) {}
+    /** Ein Kampf: die Leiste, ihr Thema, der Anteil des Lebens, die Stufe, die jetzt spielen müsste. */
+    record Fight(UUID bar, String theme, float progress, int stage) {}
 
     private BattleMusic() {}
 
@@ -58,7 +58,7 @@ public final class BattleMusic {
         }
         Fight fight = fight(minecraft);
         if (fight != null) {
-            int stage = Math.max(STAGES.getOrDefault(fight.bar(), 1), BattleThemes.stage(fight.progress()));
+            int stage = Math.max(STAGES.getOrDefault(fight.bar(), 1), fight.stage());
             STAGES.put(fight.bar(), stage);
             event.overrideMusic(music(BattleThemes.piece(fight.theme(), stage)));
         }
@@ -94,9 +94,10 @@ public final class BattleMusic {
             return null;
         }
         for (LerpingBossEvent bar : bars.values()) {
-            String theme = BattleThemes.themeOf(key(bar.getName()));
+            String key = key(bar.getName());
+            String theme = BattleThemes.themeOf(key);
             if (theme != null) {
-                return new Fight(bar.getId(), theme, bar.getProgress());
+                return new Fight(bar.getId(), theme, bar.getProgress(), BattleThemes.stage(key, bar.getProgress()));
             }
         }
         return null;

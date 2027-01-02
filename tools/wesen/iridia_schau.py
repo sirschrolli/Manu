@@ -59,6 +59,8 @@ def glas(b: Buehne, haeute, lg, yaw=0.0, scale=1.0, hoch=0.0, at=(0.0, 0.0), win
     g = haeute[0].glut.copy()
     g[..., 3] = np.clip(g[..., 3] * glut, 0, 255).astype(np.uint8)
     b._emit(q[o].astype(np.float64), uv[o], hell[o][:, None] * np.ones(3), haeute[0].bild, g, blend=1, opacity=deckung)
+    if augen > 1.0:                                                                 # die Augen glühen auf
+        b._emit(q[o].astype(np.float64), uv[o], np.ones((len(o), 3)), haeute[0].augen, None, blend=2, opacity=min(1.0, augen - 1.0))
 
 
 def buntes_licht(tex: np.ndarray, size: float, haeute, lg, yaw=0.0, scale=1.0, hoch=0.0, at=(0.0, 0.0), staerke=0.75, sonne=(0.18, 0.10)):
@@ -151,7 +153,8 @@ def falterbild(nz, haeute, pose, groesse=(700, 620), yaw=0.0, pitch=8.0, dist=17
         t = buntes_licht(t, size, haeute, lg, yaw, hoch=hoch)
         b.boden([q], size=size, tex=t)
     b.zeige(nz, pose, yaw=yaw, hoch=hoch, licht=licht, glut=glut)
-    glas(b, haeute, lg, yaw, hoch=hoch, wind=wind, licht=licht, glut=glut)
+    if haeute:
+        glas(b, haeute, lg, yaw, hoch=hoch, wind=wind, licht=licht, glut=glut)
     return b.image()
 
 

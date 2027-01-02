@@ -183,6 +183,81 @@ public final class BossArenas {
         return fight;
     }
 
+    /** Wer in einer Arena ohne Hort den Boss hinstellt. */
+    @FunctionalInterface
+    public interface Summoner {
+        /** Baut die Arena um {@code center} und stellt den Boss hinein (gebunden an {@code center}); gibt zurück, wo der Gegner steht ({@code null}: Es ging nicht). */
+        @Nullable Vec3 prepare(ServerLevel arena, BlockPos center);
+    }
+
+    /**
+     * Ein Boss ohne Hort holt sich einen einzelnen Spieler (2.0, Iridia): ganz allein, ohne Mitstreiter und Soldaten. Besiegt er ihn, kehrt er mit der Beute dorthin zurück, wo er
+     * stand; stirbt er, ist alles verloren, was er bei sich trug.
+     */
+    public static @Nullable Fight pullAlone(ServerPlayer player, BossArenaKind kind, Summoner summoner) {
+        ServerLevel level = player.level();
+        ServerLevel arena = level.getServer().getLevel(kind.level());
+        if (arena == null) {
+            return null;
+        }
+        int slot = BossFights.of(level.getServer()).freeSlot(kind);
+        return pullAlone(player, kind, arena, slot, BossArenaKind.center(slot, kind.arenaY(0)), summoner);
+    }
+
+    /** Wie {@link #pullAlone(ServerPlayer, BossArenaKind, Summoner)}, mit Arena-Welt, Platz und Mitte (für Tests auch in der Oberwelt). */
+    public static @Nullable Fight pullAlone(ServerPlayer player, BossArenaKind kind, ServerLevel arena, int slot, BlockPos center, Summoner summoner) {
+        ServerLevel level = player.level();
+        MinecraftServer server = level.getServer();
+        BossFights fights = BossFights.of(server);
+        if (!kind.lairless() || !player.isAlive() || player.isSpectator() || fights.byFighter(player.getUUID()) != null) {
+            return null;
+        }
+        List<long[]> chunks = chunks(center, kind.reach());
+        for (long[] chunk : chunks) {
+            arena.getChunk((int) chunk[0], (int) chunk[1]);
+            arena.setChunkForced((int) chunk[0], (int) chunk[1], true);
+        }
+        for (Entity entity : arena.getEntitiesOfClass(Entity.class, area(center, kind), e -> !(e instanceof Player))) {
+            entity.discard();
+        }
+        Vec3 spot = summoner.prepare(arena, center);
+        if (spot == null) {
+            for (long[] chunk : chunks) {
+                arena.setChunkForced((int) chunk[0], (int) chunk[1], false);
+            }
+            return null;
+        }
+        Fighter fighter = new Fighter(player.getUUID(), true, level.dimension(), player.position(), player.getYRot());
+        io.github.sirschrolli.kingdomsatwar.dungeon.DungeonFollowers.leaveShoulders(player);
+        player.stopRiding();
+        BlockPos home = player.blockPosition();
+        player.teleport(new TeleportTransition(arena, spot, Vec3.ZERO, yawTowards(spot, Vec3.atBottomCenterOf(center)), 0.0f, TeleportTransition.DO_NOTHING));
+        player.sendSystemMessage(Component.translatable("message.kingdomsatwar.boss_arena." + kind.id() + ".pulled").withStyle(ChatFormatting.LIGHT_PURPLE));
+        player.sendSystemMessage(Component.translatable("message.kingdomsatwar.arena.rules").withStyle(ChatFormatting.GRAY));
+        Fight fight = new Fight(kind, arena.dimension(), slot, center, center, level.dimension(), home, List.of(fighter), server.overworld().getGameTime(), false, 0L, 0);
+        fights.add(fight);
+        fights.save(server);
+        KingdomsAtWar.LOGGER.info("Kampfdimension {}: {} allein (Arena {})", kind.id(), player.getGameProfile().name(), slot);
+        return fight;
+    }
+
+    /** Der Boss einer Arena ohne Hort ist gefallen: Der Kampf um {@code trigger} ist gewonnen (er vergeht womöglich noch eine Weile, siehe {@link #lingers}). */
+    public static void fallen(ServerLevel arena, BlockPos trigger) {
+        MinecraftServer server = arena.getServer();
+        BossFights fights = BossFights.of(server);
+        for (Fight fight : fights.all()) {
+            if (fight.kind().lairless() && fight.arenaLevel() == arena.dimension() && fight.trigger().equals(trigger) && !fight.won()) {
+                fight.win(server.overworld().getGameTime());
+                fights.save(server);
+            }
+        }
+    }
+
+    /** Der Kampf, in dem dieser Spieler gerade steckt (oder {@code null}). */
+    public static @Nullable Fight fightOf(ServerPlayer player) {
+        return BossFights.of(player.level().getServer()).byFighter(player.getUUID());
+    }
+
     /** Wer am Hort steht und mitgezogen wird (lebend, weder im Kreativ- noch im Zuschauermodus). */
     public static List<ServerPlayer> challengers(ServerLevel level, BossLair lair) {
         BossArenaKind kind = lair.arenaKind();
@@ -329,8 +404,8 @@ public final class BossArenas {
             finish(server, arena, fights, fight, false);
             return true;
         }
-        if (now % 20 == 0 && replica != null && entitiesLoaded(arena, fight)) {
-            if (replica.arenaBoss(arena) != null) {
+        if (now % 20 == 0 && (replica != null || kind.lairless()) && entitiesLoaded(arena, fight)) {
+            if (replica != null ? replica.arenaBoss(arena) != null : lingers(arena, fight)) {
                 if (fight.bossless() != 0) {
                     fight.setBossless(0);
                     return true;

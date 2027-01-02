@@ -13715,6 +13715,629 @@
     ],
     "subtitle": "subtitles.kingdomsatwar.entity.ignara.wave"
   },
+  "entity.iridia.bite": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/bite1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/bite2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/bite3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.bite"
+  },
+  "entity.iridia.bite_warn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/bite_warn1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/bite_warn2",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.bite_warn"
+  },
+  "entity.iridia.bristle_hit": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/bristle_hit1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/bristle_hit2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/bristle_hit3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/bristle_hit4",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.bristle_hit"
+  },
+  "entity.iridia.bristles": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/bristles1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/bristles2",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.bristles"
+  },
+  "entity.iridia.bristles_warn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/bristles_warn1",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.bristles_warn"
+  },
+  "entity.iridia.burst": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/burst1",
+        "attenuation_distance": 90
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.burst"
+  },
+  "entity.iridia.butterfly_ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/butterfly_ambient1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/butterfly_ambient2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/butterfly_ambient3",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/butterfly_ambient4",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.butterfly_ambient"
+  },
+  "entity.iridia.butterfly_hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/butterfly_hurt1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/butterfly_hurt2",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/butterfly_hurt3",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.butterfly_hurt"
+  },
+  "entity.iridia.butterfly_rage": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/butterfly_rage1",
+        "attenuation_distance": 90
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.butterfly_rage"
+  },
+  "entity.iridia.call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/call1",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.call"
+  },
+  "entity.iridia.caterpillar_ambient": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/caterpillar_ambient1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/caterpillar_ambient2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/caterpillar_ambient3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/caterpillar_ambient4",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.caterpillar_ambient"
+  },
+  "entity.iridia.caterpillar_hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/caterpillar_hurt1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/caterpillar_hurt2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/caterpillar_hurt3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.caterpillar_hurt"
+  },
+  "entity.iridia.chrysalis_hurt": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/chrysalis_hurt1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/chrysalis_hurt2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/chrysalis_hurt3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/chrysalis_hurt4",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.chrysalis_hurt"
+  },
+  "entity.iridia.claw": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/claw1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/claw2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/claw3",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.claw"
+  },
+  "entity.iridia.claw_warn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/claw_warn1",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.claw_warn"
+  },
+  "entity.iridia.crack": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/crack1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/crack2",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/crack3",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.crack"
+  },
+  "entity.iridia.crash": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/crash1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/crash2",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.crash"
+  },
+  "entity.iridia.crawl": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/crawl1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/crawl2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/crawl3",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/crawl4",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/crawl5",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.crawl"
+  },
+  "entity.iridia.dazed": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/dazed1",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.dazed"
+  },
+  "entity.iridia.death": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/death1",
+        "attenuation_distance": 90
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.death"
+  },
+  "entity.iridia.dew": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/dew1",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.dew"
+  },
+  "entity.iridia.dive": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/dive1",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.dive"
+  },
+  "entity.iridia.dive_warn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/dive_warn1",
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.dive_warn"
+  },
+  "entity.iridia.eyes": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/eyes1",
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.eyes"
+  },
+  "entity.iridia.eyes_warn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/eyes_warn1",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.eyes_warn"
+  },
+  "entity.iridia.flap": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/flap1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/flap2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/flap3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/flap4",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.flap"
+  },
+  "entity.iridia.flitter_break": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/flitter_break1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/flitter_break2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/flitter_break3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/flitter_break4",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.flitter_break"
+  },
+  "entity.iridia.flitter_cut": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/flitter_cut1",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/flitter_cut2",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/flitter_cut3",
+        "attenuation_distance": 20
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/flitter_cut4",
+        "attenuation_distance": 20
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.flitter_cut"
+  },
+  "entity.iridia.gust": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/gust1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/gust2",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/gust3",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.gust"
+  },
+  "entity.iridia.heartbeat": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/heartbeat1",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.heartbeat"
+  },
+  "entity.iridia.hiss": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/hiss1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/hiss2",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.hiss"
+  },
+  "entity.iridia.impact": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/impact1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/impact2",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.impact"
+  },
+  "entity.iridia.pulse": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/pulse1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/pulse2",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.pulse"
+  },
+  "entity.iridia.pulse_warn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/pulse_warn1",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.pulse_warn"
+  },
+  "entity.iridia.roll": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/roll1",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/roll2",
+        "attenuation_distance": 56
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/roll3",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.roll"
+  },
+  "entity.iridia.shatter": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/shatter1",
+        "attenuation_distance": 100
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.shatter"
+  },
+  "entity.iridia.spin": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/spin1",
+        "attenuation_distance": 72
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.spin"
+  },
+  "entity.iridia.spit": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/spit1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/spit2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/spit3",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.spit"
+  },
+  "entity.iridia.spit_warn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/spit_warn1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/spit_warn2",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.spit_warn"
+  },
+  "entity.iridia.storm": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/storm1",
+        "attenuation_distance": 80
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.storm"
+  },
+  "entity.iridia.storm_warn": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/storm_warn1",
+        "attenuation_distance": 56
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.storm_warn"
+  },
+  "entity.iridia.swarm_call": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/swarm_call1",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.swarm_call"
+  },
+  "entity.iridia.swarm_drop": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/swarm_drop1",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.swarm_drop"
+  },
+  "entity.iridia.swarm_gather": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/swarm_gather1",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.swarm_gather"
+  },
+  "entity.iridia.swarm_lift": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/swarm_lift1",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.swarm_lift"
+  },
+  "entity.iridia.unfold": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/unfold1",
+        "attenuation_distance": 90
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.unfold"
+  },
+  "entity.iridia.whirl": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/whirl1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/whirl2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/whirl3",
+        "attenuation_distance": 28
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.whirl"
+  },
   "entity.jackal_warden.ambient": {
     "sounds": [
       {
@@ -24691,6 +25314,22 @@
     "sounds": [
       {
         "name": "kingdomsatwar:music/battle_dragon_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_glass_1": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_glass_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.battle_glass_2": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:music/battle_glass_2",
         "stream": true
       }
     ]

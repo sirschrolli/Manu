@@ -56,6 +56,8 @@ public final class BeastAnimator {
         public long gone;
         /** Wo im Schritt es gerade ist (0–1), wenn es das selbst weiß ({@link SpiderGait#pace}); kleiner 0: Der Weg zählt. */
         public float pace = -1.0f;
+        /** Ein langer Leib, der sich um Kurven legt (Iridia als Raupe): je Knochen, wie weit er sich gegen den davor dreht (Grad um die Hochachse) und hebt (Bildpunkte). */
+        public float @Nullable [] bends;
     }
 
     private static final String REST = "ruhe";
@@ -325,6 +327,12 @@ public final class BeastAnimator {
                 }
                 this.q.set(this.solver.bends[limb % 3]);
             }
+            if (in.bends != null) {
+                if (Math.abs(in.bends[i * 2]) > 0.01f) {
+                    this.q.premul(new Quaternionf().rotationY(in.bends[i * 2] * Mth.DEG_TO_RAD));
+                }
+                b[o + 5] -= in.bends[i * 2 + 1];
+            }
             BeastShape.Look look = this.watches(i);
             if (look != null && Math.abs(this.headYaw) + Math.abs(this.headPitch) > 0.05f) {
                 float yaw = this.headYaw * look.yaw() * this.lookShare * Mth.DEG_TO_RAD;
@@ -475,6 +483,11 @@ public final class BeastAnimator {
         float mx = -x / 16.0f;
         float mz = z / 16.0f;
         return first ? mx * cos + mz * sin : -mx * sin + mz * cos;
+    }
+
+    /** Die Häute dieses Wesens, wie sie gerade zwischen seinen Knochen gespannt sind (Iridias Flügel); erst nach {@link #update}. */
+    public io.github.sirschrolli.kingdomsatwar.client.dragon.DragonSkin skin(float wind) {
+        return new io.github.sirschrolli.kingdomsatwar.client.dragon.DragonSkin(this.shape, this.frames, this.places, wind);
     }
 
     /** Wo ein Punkt eines Knochens gerade ist – in Blöcken vom Ort des Wesens aus, wenn es nach Süden schaut (für Seile, Funken, Laute). */

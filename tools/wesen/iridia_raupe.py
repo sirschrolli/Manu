@@ -40,7 +40,7 @@ def mitte(i: int):
 def raupe() -> Wesen:
     rng = random.Random(11)
     w = Wesen("iridia_raupe", weit=110, verborgen=[], einzeln=[], spinne={}, fein=1.0, feiner={"kopf": 2, "kiefer_l": 2, "kiefer_r": 2}, hoch=50.0, hohl=4)
-    wurzel = 5
+    wurzel = 4
     reihe = [wurzel] + list(range(wurzel - 1, -1, -1)) + list(range(wurzel + 1, GLIEDER))
     glied = {}
     for i in reihe:

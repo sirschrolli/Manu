@@ -328,6 +328,9 @@ final class BossArenaGameTests {
         Field field = Field.of(level);
         BossArenaKind[] kinds = BossArenaKind.values();
         for (int i = 0; i < kinds.length; i++) {
+            if (kinds[i].lairless()) {
+                continue;     // (die Riesenwiese hat keinen Hort: siehe IridiaGameTests)
+            }
             field.hold(new BlockPos(base.getX() + 20_000 + i * 600, 120, base.getZ() - 12_000), 40);
             // die Schöpfung ist riesig: für die Probe genügt ihre Mitte (den Rest lädt der Bau selbst)
             field.hold(new BlockPos(base.getX() + 20_000 + i * 600, 120, base.getZ() - 14_000),
@@ -352,6 +355,9 @@ final class BossArenaGameTests {
                 BlockPos at = new BlockPos(base.getX() + 20_000 + i * 600, 120, base.getZ() - 12_000);
                 BlockPos center = new BlockPos(base.getX() + 20_000 + i * 600, 120, base.getZ() - 14_000);
                 i++;
+                if (kind.lairless()) {
+                    continue;
+                }
                 BlockPos lairPos = lair(level, kind, at);
                 if (!(level.getBlockEntity(lairPos) instanceof BossLair lair)) {
                     problems.add(kind.id() + ": kein Hort");

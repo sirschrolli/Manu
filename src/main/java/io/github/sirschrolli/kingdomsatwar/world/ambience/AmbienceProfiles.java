@@ -1025,6 +1025,15 @@ public final class AmbienceProfiles {
                 .voice(WORLD_TEAR, 0.7f).voice(HEARTBEAT, 1.4f).voice(GIANT_BREATH, 0.5f).voice(ROCK_GRIND, 0.5f).cave(CaveFlavor.NONE));
         put(BossArenaKind.CREATOR.biome(), b -> b.everywhere("creation_air", 0.55f, 1.0f).wind("wind_light", 0.25f)
                 .voice(VOID_CHOIR.pitched(1.25f), 0.5f).voice(STAR_SONG, 0.4f).voice(SPARKLE, 0.8f).voice(CHIMES, 0.6f).cave(CaveFlavor.NONE));
+        // die Riesenwiese (2.0): Wer klein ist wie ein Käfer, hört alles tief und gewaltig – Hummeln brummen wie Motoren, Heuschrecken sägen wie Maschinen, und der Wind geht durch Halme,
+        // die hoch sind wie Türme
+        put(BossArenaKind.IRIDIA.biome(), b -> b.everywhere("wind_grass", 0.55f, 1.0f).everywhere("wind_leaves", 0.20f, 1.0f).everywhere("bees", 0.16f, 1.0f)
+                .voice(GRASS_WIND.pitched(0.62f).at(Habitat.HORIZON, 14, 46), 2.4f)
+                .voice(BUMBLEBEE_PASS.pitched(0.58f).when(When.ALWAYS).at(Habitat.SKY, 18, 40), 1.6f)
+                .voice(BEE_PASS.pitched(0.62f).when(When.ALWAYS).at(Habitat.SKY, 18, 40), 1.0f)
+                .voice(GRASSHOPPER.pitched(0.55f).when(When.ALWAYS).at(Habitat.HORIZON, 22, 52), 1.5f)
+                .voice(BEETLE_PASS.pitched(0.6f).when(When.ALWAYS).at(Habitat.HORIZON, 20, 44), 0.6f)
+                .voice(CHIMES.pitched(0.8f).at(Habitat.HORIZON, 18, 46), 0.4f).cave(CaveFlavor.NONE));
     }
 
     private static void fallbacks() {

@@ -27,8 +27,8 @@ def _s(v):
 
 
 class Ding:
-    def __init__(self, nz, haeute=None, pose=None, ort=(0, 0, 0), yaw=0.0, gross=1.0, wind=0.0, glut=1.0, ohne=()):
-        self.nz, self.haeute, self.pose, self.ort, self.yaw, self.gross, self.wind, self.glut, self.ohne = nz, haeute, pose or {}, ort, yaw, gross, wind, glut, ohne
+    def __init__(self, nz, haeute=None, pose=None, ort=(0, 0, 0), yaw=0.0, gross=1.0, wind=0.0, glut=1.0, ohne=(), augen=1.0):
+        self.nz, self.haeute, self.pose, self.ort, self.yaw, self.gross, self.wind, self.glut, self.ohne, self.augen = nz, haeute, pose or {}, ort, yaw, gross, wind, glut, ohne, augen
         self.lg = lagen(nz.wesen, self.pose)
 
     def lage(self):
@@ -108,7 +108,7 @@ def szene(buehne, auge, ziel, dinge, licht: dict, w=960, h=540, feld=64.0, ss=2,
     for x in sorted(dinge, key=lambda x: -np.linalg.norm(np.array(x.ort) - np.array(auge))):
         b.zeige(x.nz, x.pose, glut=x.glut, ohne=x.ohne, licht=helligkeit, **x.lage())
         if x.haeute:
-            glas(b, x.haeute, x.lg, wind=x.wind, glut=x.glut, licht=helligkeit, **x.lage())
+            glas(b, x.haeute, x.lg, wind=x.wind, glut=x.glut, licht=helligkeit, augen=x.augen, **x.lage())
     a_ = np.clip(b.rgb, 0, 255)
     if bloom:
         import cv2

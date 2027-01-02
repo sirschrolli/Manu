@@ -141,7 +141,9 @@ public final class Hardness {
         return entity instanceof ElementalBoss || entity.is(Tags.EntityTypes.BOSSES)
                 || entity instanceof RealmWarriorEntity warrior && warrior.role() == WarriorRole.LORD
                 // die Mini-Bosse (seit 1.15) sind auf ihre Kraft abgestimmt: Bossregeln der Härte, nicht die der Monster
-                || entity instanceof io.github.sirschrolli.kingdomsatwar.entity.miniboss.MiniBoss;
+                || entity instanceof io.github.sirschrolli.kingdomsatwar.entity.miniboss.MiniBoss
+                // seit 2.0: Iridia auf ihrer Wiese
+                || entity instanceof io.github.sirschrolli.kingdomsatwar.entity.boss.iridia.IridiaEntity;
     }
 
     @SubscribeEvent

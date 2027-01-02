@@ -338,6 +338,10 @@ public final class BossBarRenderer {
                 new Motes(Drift.TWINKLE, 1.2f, 0xFFF0C4, 0xFFB03A)));
         // die Elster (2.0, tools/elster_leiste.py): schwarze Federn treiben, Münzen blitzen
         STYLES.put("magpie", style("magpie", 0x9CCBFF, new float[] {0.5f}, new Motes(Drift.LEAF, 2.2f, 0x1A1E2A, 0xEEF2F8, 0x2F62C8), new Motes(Drift.GLITTER, 1.2f, 0xFFF0A8, 0xE6B43C)));
+        // Iridia (2.0, tools/iridia_leiste.py): je Gestalt eine eigene Leiste – Dornen und Blätter, Seide und Tau, buntes Glas in Blei mit ihren Flügeln hinter dem Medaillon
+        STYLES.put("iridia_raupe", style("iridia_raupe", 0xA8F070, new float[0], new Motes(Drift.LEAF, 2.4f, 0x4C9A2E, 0x9AD84A, 0x23561C), new Motes(Drift.EMBER, 0.8f, 0xFFD86A, 0xFF7A24)));
+        STYLES.put("iridia_kokon", style("iridia_kokon", 0xBFF2FF, new float[0], new Motes(Drift.DUST, 2.0f, 0xFFFFFF, 0xD8E6FF, 0xA4B2CC), new Motes(Drift.TWINKLE, 1.6f, 0xFFFFFF, 0x7FE6E0)));
+        STYLES.put("iridia", style("iridia", 0xFFC85A, new float[] {0.44f}, new Motes(Drift.CONFETTI, 2.6f, 0xFF7AC8, 0x4AE0E8, 0xFFD86A, 0x8A7AFF, 0x7CF09A), new Motes(Drift.TWINKLE, 1.4f, 0xFFFFFF, 0xFFF2C4)));
         // die Kämpfer der Großen Arena (2.0, tools/arena_leiste.py): Sonnensegel und Lorbeer, Blütenblätter rieseln; beim Bäcker stäubt das Mehl, beim Fuchs fliegt Sand
         Object[][] fighters = {{"baecker", 0xFFF0CC, Drift.DUST, 0xFFFFFF}, {"kessel", 0xFFB080, Drift.SPARK, 0xFFD0A0}, {"netz", 0x9CF0E0, Drift.BUBBLE, 0xD8FFF6}, {"fuchs", 0xFFB060, Drift.DUST, 0xE8CC90},
                 {"eber", 0xFF9C80, Drift.DUST, 0xB08C60}, {"nord", 0xB8DCFF, Drift.SNOW, 0xF0F8FF}, {"turm", 0xFFE080, Drift.LEAF, 0x6C8CF0}, {"fecht", 0xFF8890, Drift.GLITTER, 0xFFD8D8},

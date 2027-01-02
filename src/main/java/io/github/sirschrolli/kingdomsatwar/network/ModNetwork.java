@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
 public final class ModNetwork {
     /** Erhöhen, wenn sich Nachrichten ändern – Client und Server müssen zusammenpassen. */
-    private static final String PROTOCOL = "56";   // 2.0, Vorschau 36: die Hängenden Gärten
+    private static final String PROTOCOL = "57";   // 2.0, Vorschau 37: Iridia
 
     /** Eine angemeldete Nachricht: ihre Art, ihr Codec und die Richtung ({@code toServer}: vom Spiel zum Server). */
     public record Registered(CustomPacketPayload.Type<?> type, StreamCodec<? super RegistryFriendlyByteBuf, ?> codec, boolean toServer) {}
@@ -99,6 +99,8 @@ public final class ModNetwork {
         toClient(registrar, OpenMercenaryBoardPayload.TYPE, OpenMercenaryBoardPayload.STREAM_CODEC);
         toClient(registrar, RecruitResultPayload.TYPE, RecruitResultPayload.STREAM_CODEC);
         toClient(registrar, ScreenShakePayload.TYPE, ScreenShakePayload.STREAM_CODEC);
+        toClient(registrar, IridiaHexPayload.TYPE, IridiaHexPayload.STREAM_CODEC);
+        toClient(registrar, IridiaCallPayload.TYPE, IridiaCallPayload.STREAM_CODEC);
         toClient(registrar, DungeonClockPayload.TYPE, DungeonClockPayload.STREAM_CODEC);
         toClient(registrar, OpenChroniclePayload.TYPE, OpenChroniclePayload.STREAM_CODEC);
         toClient(registrar, OpenFishBookPayload.TYPE, OpenFishBookPayload.STREAM_CODEC);
