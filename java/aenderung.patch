@@ -18,10 +18,10 @@ index e3fb9bee..ec6e95bc 100644
      /** Baut die Wiese auf einmal und stellt die Raupe hinein (für Prüfungen; sonst entsteht sie nebenher, siehe IridiaCall). */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/IridiaShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/IridiaShowcase.java
 new file mode 100644
-index 00000000..cfa435a3
+index 00000000..c6a22cc9
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/IridiaShowcase.java
-@@ -0,0 +1,216 @@
+@@ -0,0 +1,217 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -187,8 +187,9 @@ index 00000000..cfa435a3
 +        for (Step step : before) {
 +            steps.add(step);
 +        }
++        steps.add(Step.server(any -> any.getServer().tickRateManager().setFrozen(true)));
 +        steps.add(Step.frozen());
-+        steps.add(Step.waitTicks(6));
++        steps.add(Step.waitTicks(4));
 +        steps.add(Step.screenshot(name));
 +        steps.add(Step.thaw());
 +    }
