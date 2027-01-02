@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/arena_duel",
+  "criteria": {
+    "won": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.arena_hunt.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.arena_hunt.title"
+    }
+  },
+  "requirements": [
+    [
+      "won"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

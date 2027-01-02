@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/arena_duel",
+  "criteria": {
+    "won": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.arena_champion.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:arena_laurel"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.arena_champion.title"
+    }
+  },
+  "requirements": [
+    [
+      "won"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
