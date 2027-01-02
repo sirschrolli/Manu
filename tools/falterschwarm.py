@@ -38,8 +38,9 @@ def main() -> None:
     yy, xx = np.mgrid[0:32, 0:32]
     r = np.hypot(xx - 15.5, yy - 15.5) / 15.5
     kern = np.clip(1.0 - r, 0, 1)
-    a = np.clip(kern ** 2.4 * 200 + (r < 0.17) * 255, 0, 255)
-    farbe = np.stack([210 + 45 * (r < 0.2), 255 * np.ones_like(r), 120 + 110 * (r < 0.2), a], -1)
+    rund = r < 0.192                                                                                 # (6×6 ohne die vier Ecken: wirklich rund)
+    a = np.clip(kern ** 2.4 * 200 + rund * 255, 0, 255)
+    farbe = np.stack([210 + 45 * rund, 255 * np.ones_like(r), 120 + 110 * rund, a], -1)
     aus.paste(Image.fromarray(farbe.clip(0, 255).astype(np.uint8), "RGBA"), (208, 0))
     ziel = T / "gardens/butterflies.png"
     ziel.parent.mkdir(parents=True, exist_ok=True)

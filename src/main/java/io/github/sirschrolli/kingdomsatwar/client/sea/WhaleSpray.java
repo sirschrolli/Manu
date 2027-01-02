@@ -52,6 +52,29 @@ public final class WhaleSpray implements WhaleShow {
         }
     }
 
+    /**
+     * Wo ein Wasserfall aufschlägt (die Hängenden Gärten): Schaum, der auf dem Becken auseinanderläuft, feine Tropfen und ein Hauch von Nebel. {@code x/y/z}: mitten im Strahl auf dem Wasser,
+     * {@code ox/oz}: wohin das Wasser läuft. Einmal je Tick aufgerufen.
+     */
+    public static void fall(RandomSource random, double x, double y, double z, double ox, double oz, double wide) {
+        ParticleStatus status = Minecraft.getInstance().options.particles().get();
+        if (status == ParticleStatus.MINIMAL || status == ParticleStatus.DECREASED && random.nextBoolean()) {
+            return;
+        }
+        double side = (random.nextDouble() - 0.5) * 2.0 * wide;
+        double px = x - oz * side;
+        double pz = z + ox * side;
+        if (random.nextInt(3) == 0) {
+            foam(px + ox * 0.35, y, pz + oz * 0.35, ox * 0.018 + random.nextGaussian() * 0.004, oz * 0.018 + random.nextGaussian() * 0.004, 0.10, 0.34, 30.0, 0);
+        }
+        if (random.nextInt(2) == 0) {
+            spray(px + ox * 0.3, y + 0.05, pz + oz * 0.3, ox * 0.03 + random.nextGaussian() * 0.02, 0.07 + random.nextDouble() * 0.06, oz * 0.03 + random.nextGaussian() * 0.02, 0.05, 0.11, 14.0, 0, y);
+        }
+        if (random.nextInt(7) == 0) {
+            mist(px + ox * 0.3, y + 0.15, pz + oz * 0.3, ox * 0.012, 0.012, oz * 0.012, 0.12, 0.42, 34.0, 0);
+        }
+    }
+
     /** Weniger, wenn der Spieler es so eingestellt hat oder der Wal weit weg ist. */
     private static int count(WhaleEntity whale, double wish) {
         ParticleStatus status = Minecraft.getInstance().options.particles().get();

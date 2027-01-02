@@ -88,9 +88,9 @@ final class TerraceShowcase {
         film(steps, y, "film_treppe", 150, t -> new Vec3[] {mix(0.0, 1.8, -36.0, 0.0, 22.5, -2.5, t), mix(0.0, 8.0, -12.0, 0.0, 23.5, 9.0, t)});
         film(steps, y, "film_wasser", 100, t -> new Vec3[] {mix(-15.0, 2.2, -30.0, -11.0, 3.0, -31.0, t), new Vec3(-6.5, 5.5, -19.0)});
         // am Wasserfall vorbei in die Grotte
-        film(steps, y, "film_grotte", 170, t -> t < 0.5
-                ? new Vec3[] {mix(10.5, 1.7, -27.0, 11.5, 1.7, -12.5, t * 2.0), mix(11.5, 1.6, -18.0, 9.0, 1.4, -4.0, t * 2.0)}
-                : new Vec3[] {mix(11.5, 1.7, -12.5, 8.6, 1.7, -10.0, t * 2.0 - 1.0), mix(9.0, 1.4, -4.0, -3.0, 1.0, -3.0, t * 2.0 - 1.0)});
+        film(steps, y, "film_grotte", 180, t -> t < 0.55
+                ? new Vec3[] {mix(11.0, 1.7, -28.0, 11.5, 1.7, -13.0, t / 0.55), mix(11.5, 1.5, -12.0, 11.3, 1.5, -2.0, t / 0.55)}
+                : new Vec3[] {mix(11.5, 1.7, -13.0, 10.6, 1.9, -7.4, (t - 0.55) / 0.45), mix(11.3, 1.5, -2.0, -2.0, 0.7, -6.0, (t - 0.55) / 0.45)});
     }
 
     /** Ein Strauß für den Gesandten, und die Blütenkrone im Gehen. */
@@ -206,7 +206,6 @@ final class TerraceShowcase {
     static void planting(Deque<Step> steps) {
         int[] y = new int[1];
         gardens(steps, y, 3_000);
-        steps.add(Step.command("gamemode creative"));
         steps.add(Step.server(level -> {
             Garden garden = open(level, y);
             GardenTestAccess.fill(garden, List.of(Bloom.LAVENDER, Bloom.BLUE_ORCHID, Bloom.FIREWEED));
@@ -216,10 +215,10 @@ final class TerraceShowcase {
         steps.add(Step.server(level -> {
             Garden garden = open(level, y);
             GardenPlan.Bed bed = bed(Bloom.GARDEN_ROSE);
-            GardenTestAccess.stand(garden, GardenTestAccess.at(garden, bed.stand().x - 5.5, bed.stand().y, bed.stand().z + 1.0), -90.0f);
+            GardenTestAccess.stand(garden, GardenTestAccess.at(garden, 3.6, bed.stand().y, -18.5), -90.0f);   // (sie kommt über den Steg)
             GardenTestAccess.give(garden, me(), Bloom.GARDEN_ROSE);
         }));
-        film(steps, y, "film_pflanzt", 470, t -> new Vec3[] {mix(14.2, 6.9, -20.6, 12.6, 6.5, -20.0, t), new Vec3(11.0, 5.8, -16.6)});
+        film(steps, y, "film_pflanzt", 480, t -> new Vec3[] {mix(14.2, 6.9, -20.6, 12.6, 6.5, -20.0, t), mix(9.0, 5.9, -17.4, 11.0, 5.8, -16.6, Math.min(1.0, t * 4.0))});
         steps.add(Step.screenshot("gepflanzt"));
         // dasselbe von oben auf der obersten Terrasse, mit einer seltenen
         steps.add(Step.server(level -> {
@@ -357,7 +356,7 @@ final class TerraceShowcase {
                     c -> GardenSites.inside(town, c.position())).size();
             KingdomsAtWar.LOGGER.info("[Showcase] {} Leute gehen in den Gärten spazieren", there);
         }));
-        film(steps, y, "film_stadt", 200, t -> new Vec3[] {mix(28.0, 14.0, 20.0, 15.0, 12.0, -14.0, t), mix(0.0, 5.0, -20.0, -1.0, 7.0, -44.0, t)});
+        film(steps, y, "film_stadt", 200, t -> new Vec3[] {mix(-9.0, 17.0, 33.0, 3.0, 13.5, -13.0, t), mix(0.0, 4.0, -12.0, -1.0, 8.0, -46.0, t)});
         steps.add(Step.screenshot("stadt"));
         film(steps, y, "film_spaziergang", 200, t -> new Vec3[] {mix(14.5, 7.4, -28.4, 5.0, 7.8, -27.4, t), mix(10.0, 5.8, -33.4, 12.0, 5.6, -33.0, t)});
         steps.add(Step.screenshot("spaziergang"));

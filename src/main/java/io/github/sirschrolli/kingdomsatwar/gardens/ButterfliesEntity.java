@@ -2,8 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.gardens;
 
 import io.github.sirschrolli.kingdomsatwar.architect.WonderSite;
 import io.github.sirschrolli.kingdomsatwar.registry.HangingGardens;
-import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
-import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,7 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
+
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.storage.ValueInput;
@@ -26,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Was in den Hängenden Gärten fliegt (seit 2.0): bei Tag Falter, bei Nacht Glühwürmchen – je mehr Beete blühen, desto mehr. Ein einziges Wesen; gezeichnet wird der ganze Schwarm in
- * {@code client/renderer/gardens/ButterfliesRenderer}. Auf dem Bildschirm wehen von hier auch die Blütenblätter und der Dunst der Wasserfälle herüber.
+ * {@code client/renderer/gardens/ButterfliesRenderer}. Auf dem Bildschirm wehen von hier auch die Blütenblätter herüber, und {@code client/gardens/GardenClient} lässt die Wasserfälle schäumen.
  */
 public class ButterfliesEntity extends Entity {
     private static final EntityDataAccessor<Byte> DATA_TURN = SynchedEntityData.defineId(ButterfliesEntity.class, EntityDataSerializers.BYTE);
@@ -110,16 +109,11 @@ public class ButterfliesEntity extends Entity {
         }
         this.lit = (this.lit + 1) % 21;
         this.look(this.lit);
-        Player player = this.level().getNearestPlayer(this, 72.0);
-        if (player == null) {
-            return;
-        }
-        this.petals(player);
-        this.mist(player);
+        this.petals();
     }
 
     /** Aus den Beeten weht hin und wieder ein Blütenblatt herüber. */
-    private void petals(Player player) {
+    private void petals() {
         int mask = this.blooms();
         if (mask == 0 || this.random.nextInt(3) != 0) {
             return;
@@ -131,26 +125,7 @@ public class ButterfliesEntity extends Entity {
         GardenPlan.Bed bed = GardenPlan.beds().get(number);
         Bloom bloom = Bloom.ALL.get(number);
         Vec3 at = this.position().add(this.off(bed.middle().add((this.random.nextDouble() - 0.5) * bed.wide(), bloom.tall() ? 1.7 : 0.8, (this.random.nextDouble() - 0.5) * bed.deep())));
-        if (player.distanceToSqr(at) < 34.0 * 34.0) {
-            this.level().addParticle(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF000000 | bloom.color), at.x, at.y, at.z, 0.0, 0.0, 0.0);
-        }
-    }
-
-    /** Wo das Wasser aufschlägt, steht ein feiner Dunst. */
-    private void mist(Player player) {
-        List<Vec3> falls = GardenPlan.falls();
-        for (int i = 0; i < falls.size(); i++) {
-            Vec3 at = this.position().add(this.off(falls.get(i)));
-            double far = player.distanceToSqr(at);
-            if (far > 40.0 * 40.0 || this.random.nextInt(far < 18.0 * 18.0 ? 2 : 5) != 0) {
-                continue;
-            }
-            Vec3 along = this.off(new Vec3((this.random.nextDouble() - 0.5) * 2.0, 0.0, -0.15 - this.random.nextDouble() * 0.6));
-            this.level().addParticle(ParticleTypes.SPLASH, at.x + along.x, at.y + 0.1, at.z + along.z, along.x * 0.1, 0.1, along.z * 0.1);
-            if (this.random.nextInt(4) == 0) {
-                this.level().addParticle(ModParticles.SEA_MIST.get(), at.x + along.x, at.y + 0.15 + this.random.nextDouble() * 0.3, at.z + along.z, along.x * 0.02, 0.012, along.z * 0.02);
-            }
-        }
+        this.level().addParticle(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF000000 | bloom.color), at.x, at.y, at.z, 0.0, 0.0, 0.0);
     }
 
     public AABB stands() {

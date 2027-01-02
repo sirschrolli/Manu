@@ -203,6 +203,11 @@ public final class TerraceGameTests {
             helper.assertTrue(plot.all(ItemEntity.class).isEmpty(), "Es fällt etwas ab: " + plot.all(ItemEntity.class).stream().map(i -> i.getItem() + " bei " + plot.site.from(i.position())).limit(6).toList());
             helper.assertTrue(GardenPlan.beds().size() == 20 && Bloom.ALL.size() == 20, "Nicht zwanzig Beete");
             helper.assertTrue(GardenPlan.benches().size() >= 8, "Zu wenige Bänke: " + GardenPlan.benches().size());
+            for (int x : new int[] {-12, -11, 11, 12}) {
+                for (int z = -20; z <= -12; z++) {
+                    helper.assertTrue(plan.at(x, 0, z).isAir() && plan.at(x, 1, z).isAir() && plan.at(x, 2, z).isAir() == (z >= -12), "Der Gang in die Grotte ist bei " + x + "/" + z + " zu oder oben offen");
+                }
+            }
             Garden garden = plot.garden();
             ServerPlayer guest = player(helper, plot, new Vec3(0.0, 0.05, -29.5), 1);
             ModGameTests.await(helper, () -> garden.gardener() != null && garden.gardener().onGround(), 100, () -> "Es kommt keine Gärtnerin", () -> {

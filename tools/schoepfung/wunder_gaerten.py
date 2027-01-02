@@ -209,8 +209,9 @@ def grotte(b: Buehne):
     u = w.random(x.shape)
     b.flach(halle & (u < 0.34), -1, "moosblock")
     b.flach(halle & (u > 0.93), -1, "leuchtmoos")
-    b.flach((ax <= 14) & (z >= -13) & (z <= 3) & ~halle & (u < 0.3), 1, "leuchtmoos", 1)
-    b.flach((ax <= 14) & (z >= -13) & (z <= 3) & ~halle & (u > 0.72), 0, "moosblock", 2)
+    wand = (ax <= 14) & (z >= -13) & (z <= 3) & ~halle & ~gang                                     # (nicht in den Gängen: Dort muss man durch)
+    b.flach(wand & (u < 0.3), 1, "leuchtmoos", 1)
+    b.flach(wand & (u > 0.72), 0, "moosblock", 2)
     b.flach(gang & (z == -20), 0, "hohl", 2)
     # das Becken in der Mitte
     teich = (ax <= 3) & (z >= -8) & (z <= -3)
@@ -338,7 +339,7 @@ def beete(b: Buehne):
         abstand = np.maximum(ax - nx, np.maximum(nv - z, z - nh))
         rasen = frei & ~stein & (abstand > 2)
         b.flach(rasen, y - 1, "gras")
-        b.flach(rasen, y - 2, "erde")
+        b.flach(rasen & ~((i == 0) & (ax >= 10) & (ax <= 13) & (z <= -10)), y - 2, "erde")         # (dort ist darunter die Decke der Gänge in die Grotte)
         u = w.random(x.shape)
         blumen = ("margerite", "kornblume", "tulpe_rot", "tulpe_rosa", "tulpe_orange", "lauch", "mohn", "farn", "lavendel", "gartenrose")
         for a, c in np.argwhere(rasen & (u < 0.62)):

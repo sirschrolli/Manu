@@ -127,14 +127,15 @@ public final class GardenPlan {
         return benches;
     }
 
-    /** Wo das Wasser aufschlägt: links und rechts der Treppe, je Terrasse eine Stelle (die Mitte zwischen den beiden Strahlen). */
+    private static final List<Vec3> FALLS = List.of(fall(-6.5, 0), fall(6.5, 0), fall(-6.5, 1), fall(6.5, 1), fall(-6.5, 2), fall(6.5, 2), fall(-6.5, 3), fall(6.5, 3));
+
+    private static Vec3 fall(double x, int step) {
+        return new Vec3(x, (step == 0 ? 1.0 : step * HIGH) - 0.11, STEPS[step][1] - 1.0);
+    }
+
+    /** Wo das Wasser aufschlägt: links und rechts der Treppe, je Terrasse eine Stelle (die Mitte zwischen den beiden Strahlen, auf dem Wasserspiegel des Beckens). */
     public static List<Vec3> falls() {
-        List<Vec3> out = new ArrayList<>();
-        for (int i = 0; i < STEPS.length; i++) {
-            out.add(new Vec3(-6.5, i == 0 ? 1.0 : i * HIGH, STEPS[i][1] - 1.0));
-            out.add(new Vec3(6.5, i == 0 ? 1.0 : i * HIGH, STEPS[i][1] - 1.0));
-        }
-        return out;
+        return FALLS;
     }
 
     /** Ist diese Stelle der Zeichnung irgendwo in den Gärten, auf dem Platz davor oder gleich daneben? */
