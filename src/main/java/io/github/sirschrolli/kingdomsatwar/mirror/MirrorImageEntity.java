@@ -42,7 +42,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
+
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.BowItem;
@@ -391,7 +391,7 @@ public class MirrorImageEntity extends Monster implements RangedAttackMob, Cross
         }
         ItemStack bow = held.getItem() instanceof BowItem ? held : new ItemStack(Items.BOW);
         ItemStack arrowStack = new ItemStack(Items.ARROW);
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, arrowStack, power, bow);
+        AbstractArrow arrow = io.github.sirschrolli.kingdomsatwar.entity.combat.Quiver.arrow(this, arrowStack, power, bow);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         double dy = target.getY(0.3333) - arrow.getY();
         Projectile.spawnProjectileUsingShoot(arrow, level, arrowStack, dx, dy + distance * 0.2, dz, 1.6f, spread);

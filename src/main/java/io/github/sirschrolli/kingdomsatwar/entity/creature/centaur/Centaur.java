@@ -322,7 +322,7 @@ public class Centaur extends PathfinderMob implements RangedAttackMob {
         }
         ItemStack bow = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof BowItem));
         ItemStack arrowStack = new ItemStack(Items.ARROW);
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, arrowStack, power, bow);
+        AbstractArrow arrow = io.github.sirschrolli.kingdomsatwar.entity.combat.Quiver.arrow(this, arrowStack, power, bow);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         // vorhalten: dorthin, wo das Ziel sein wird, wenn der Pfeil ankommt
         double flight = this.distanceTo(target) / 2.2;

@@ -1298,7 +1298,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
         }
         ItemStack bow = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof BowItem));
         ItemStack arrowStack = new ItemStack(Items.ARROW);
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, arrowStack, power, bow);
+        AbstractArrow arrow = io.github.sirschrolli.kingdomsatwar.entity.combat.Quiver.arrow(this, arrowStack, power, bow);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         if (this.led.contains(io.github.sirschrolli.kingdomsatwar.war.captain.Quirk.TORCH)) {
             arrow.igniteForSeconds(6.0f);
@@ -1971,7 +1971,7 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
     private void shootBolt(ServerLevel level, LivingEntity target, ItemStack crossbow) {
         crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
         ItemStack bolt = new ItemStack(Items.ARROW);
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, bolt, 1.25f, crossbow);   // der schwere Bolzen
+        AbstractArrow arrow = io.github.sirschrolli.kingdomsatwar.entity.combat.Quiver.arrow(this, bolt, 1.25f, crossbow);   // der schwere Bolzen
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         arrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
         double dx = target.getX() - this.getX();

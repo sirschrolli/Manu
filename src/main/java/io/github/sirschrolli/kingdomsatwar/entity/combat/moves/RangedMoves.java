@@ -23,7 +23,7 @@ import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
+
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
@@ -93,7 +93,7 @@ public final class RangedMoves {
             }
         } else {
             ItemStack weapon = mob.getMainHandItem();
-            AbstractArrow arrow = ProjectileUtil.getMobArrow(mob, new ItemStack(Items.ARROW), 1.0f, weapon);
+            AbstractArrow arrow = io.github.sirschrolli.kingdomsatwar.entity.combat.Quiver.arrow(mob, new ItemStack(Items.ARROW), 1.0f, weapon);
             Vec3 eye = mob.getEyePosition().subtract(0.0, 0.1, 0.0);
             arrow.setPos(eye.x, eye.y, eye.z);
             double dx = target.getX() - eye.x;

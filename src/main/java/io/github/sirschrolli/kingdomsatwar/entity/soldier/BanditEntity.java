@@ -698,7 +698,7 @@ public class BanditEntity extends Monster implements Fencer, RangedAttackMob {
         }
         ItemStack bow = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof BowItem));
         ItemStack arrowStack = new ItemStack(Items.ARROW);
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, arrowStack, power, bow);
+        AbstractArrow arrow = io.github.sirschrolli.kingdomsatwar.entity.combat.Quiver.arrow(this, arrowStack, power, bow);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         double dx = target.getX() - this.getX();
         double dy = target.getY(0.3333) - arrow.getY();
