@@ -90,10 +90,10 @@ index 00000000..6459704e
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 90d61531..d2e46209 100644
+index 90d61531..e8a9e88a 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -199,6 +199,11 @@ final class Showcase {
+@@ -199,6 +199,12 @@ final class Showcase {
                  case "arena_film2" -> GamesShowcase.duels(steps, 5, 9);
                  case "arena_gesichter" -> GamesShowcase.faces(steps);
                  case "gaerten_bau" -> TerraceShowcase.building(steps);     // seit 2.0: die Hängenden Gärten
@@ -102,11 +102,12 @@ index 90d61531..d2e46209 100644
 +                case "gaerten_fenster" -> TerraceShowcase.windows(steps);
 +                case "gaerten_dinge" -> TerraceShowcase.things(steps);
 +                case "gaerten_stadt" -> TerraceShowcase.city(steps);
++                case "gaerten_riecht" -> TerraceShowcase.smelling(steps);
                  case "arena_nacht" -> GamesShowcase.night(steps);
                  case "elster_duell" -> MagpieShowcase.duel(steps);
                  case "elster_bund" -> MagpieShowcase.pact(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
-index 424df3db..02d4378a 100644
+index 424df3db..c5ba9c86 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
 @@ -7,10 +7,33 @@ import static io.github.sirschrolli.kingdomsatwar.client.dev.HonourShowcase.OZ;
@@ -143,7 +144,7 @@ index 424df3db..02d4378a 100644
  import net.minecraft.world.level.block.Rotation;
  import net.minecraft.world.phys.AABB;
  import net.minecraft.world.phys.Vec3;
-@@ -62,4 +85,235 @@ final class TerraceShowcase {
+@@ -62,4 +85,266 @@ final class TerraceShowcase {
          film(steps, y, "film_treppe", 150, t -> new Vec3[] {mix(0.0, 1.8, -36.0, 0.0, 22.5, -2.5, t), mix(0.0, 8.0, -12.0, 0.0, 23.5, 9.0, t)});
          film(steps, y, "film_wasser", 100, t -> new Vec3[] {mix(-15.0, 2.2, -30.0, -11.0, 3.0, -31.0, t), new Vec3(-6.5, 5.5, -19.0)});
      }
@@ -236,8 +237,25 @@ index 424df3db..02d4378a 100644
 +            GardenTestAccess.stand(garden, GardenTestAccess.at(garden, bed.stand().x, bed.stand().y, bed.stand().z), 90.0f);
 +            GardenTestAccess.give(garden, me(), Bloom.VOID_BLOOM);
 +        }));
-+        steps.add(HonourShowcase.look(y, 13.6, 17.6, 1.4, 10.6, 15.6, 5.6));
-+        film(steps, y, "film_pflanzt2", 380, t -> new Vec3[] {mix(8.9, 17.3, 1.6, 9.6, 17.0, 2.2, t), mix(11.2, 15.8, 6.0, 11.4, 15.8, 6.0, t)});
++        steps.add(HonourShowcase.look(y, 13.2, 17.2, 2.2, 10.6, 15.6, 5.6));
++        film(steps, y, "film_pflanzt2", 380, t -> new Vec3[] {mix(13.6, 17.3, 2.0, 12.6, 16.9, 1.6, t), mix(10.8, 15.8, 6.0, 10.6, 15.9, 6.0, t)});
++    }
++
++    /** Nur das Riechen, aus der Nähe. */
++    static void smelling(Deque<Step> steps) {
++        int[] y = new int[1];
++        gardens(steps, y, 3_200);
++        steps.add(Step.server(level -> GardenTestAccess.fill(open(level, y), Bloom.ALL)));
++        steps.add(HonourShowcase.look(y, -13.4, 6.9, -20.4, -11.0, 5.9, -16.4));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.server(level -> {
++            Garden garden = open(level, y);
++            GardenPlan.Bed bed = bed(Bloom.LAVENDER);
++            GardenTestAccess.stand(garden, GardenTestAccess.at(garden, bed.stand().x, bed.stand().y, bed.stand().z), 180.0f);
++            GardenTestAccess.order(garden, Bloom.LAVENDER, true);
++        }));
++        steps.add(Step.waitTicks(150));
++        film(steps, y, "film_riecht", 110, t -> new Vec3[] {new Vec3(-13.4, 6.9, -20.4), new Vec3(-11.0, 6.0, -16.4)});
 +    }
 +
 +    private static void say(Deque<Step> steps, String shot) {
@@ -278,11 +296,18 @@ index 424df3db..02d4378a 100644
 +            ModNetwork.send(me(), GardenTestAccess.book(garden));
 +        }));
 +        say(steps, "herbarium_voll");
++        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
 +        steps.add(Step.server(level -> {
-+            GardenTestAccess.fill(open(level, y), List.of(Bloom.LAVENDER), me().getGameProfile().name());
++            me().getInventory().clearContent();
++            GardenTestAccess.credit(open(level, y), Bloom.LAVENDER, me());
 +            GardenTalk.open(me(), open(level, y).gardener());
 +        }));
 +        say(steps, "fenster_voll");
++        steps.add(Step.server(level -> {
++            GardenTalk.open(me(), open(level, y).gardener());
++            open(level, y).gardener().answered(me(), 0);
++        }));
++        say(steps, "fenster_krone");
 +        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
 +    }
 +
@@ -334,7 +359,13 @@ index 424df3db..02d4378a 100644
 +            }
 +            KingdomsAtWar.LOGGER.info("[Showcase] Gärten der Stadt: {}", garden == null ? "keine" : garden.count() + " Arten");
 +        }));
-+        steps.add(Step.waitTicks(900));                                                        // (bis die Leute dort sind)
++        steps.add(Step.waitTicks(1100));                                                       // (bis die Leute dort sind)
++        steps.add(Step.server(level -> {
++            Town town = Towns.of(level.getServer()).byOwner(CourtShowcase.LORD[0].getUUID());
++            long there = level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.economy.citizen.CitizenEntity.class, new AABB(new BlockPos(OX, y[0], OZ - 44)).inflate(60.0),
++                    c -> GardenSites.inside(town, c.position())).size();
++            KingdomsAtWar.LOGGER.info("[Showcase] {} Leute gehen in den Gärten spazieren", there);
++        }));
 +        film(steps, y, "film_stadt", 200, t -> new Vec3[] {mix(28.0, 14.0, 20.0, 15.0, 12.0, -14.0, t), mix(0.0, 5.0, -20.0, -1.0, 7.0, -44.0, t)});
 +        steps.add(Step.screenshot("stadt"));
 +        film(steps, y, "film_spaziergang", 200, t -> new Vec3[] {mix(14.5, 7.4, -28.4, 5.0, 7.8, -27.4, t), mix(10.0, 5.8, -33.4, 12.0, 5.6, -33.0, t)});
@@ -349,8 +380,7 @@ index 424df3db..02d4378a 100644
 +        steps.add(Step.server(level -> {
 +            for (int i = 0; i < 3; i++) {
 +                guests[i] = ShowcaseGuest.join(level, List.of("Queeni1i", "Killerbanny", "ArchitektP").get(i), new Vec3(OX + 0.5 + (i - 1) * 1.7, y[0], OZ + 0.5), new float[] {180.0f, 130.0f, 0.0f}[i],
-+                        new ItemStack(HangingGardens.BOUQUET.get()), GameType.CREATIVE);
-+                guests[i].setItemSlot(EquipmentSlot.HEAD, new ItemStack(HangingGardens.CROWN.get()));
++                        new ItemStack(HangingGardens.BOUQUET.get()), GameType.CREATIVE, guest -> guest.setItemSlot(EquipmentSlot.HEAD, new ItemStack(HangingGardens.CROWN.get())));
 +            }
 +        }));
 +        steps.add(HonourShowcase.look(y, 0.0, 1.7, -4.2, 0.0, 1.15, 0.0));
@@ -364,6 +394,7 @@ index 424df3db..02d4378a 100644
 +        steps.add(Step.screenshot("krone_hinten"));
 +        steps.add(Step.command("gamemode creative"));
 +        steps.add(HonourShowcase.look(y, 0.0, 1.62, 6.0, 0.0, 1.5, 14.0));
++        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = false));
 +        steps.add(Step.server(level -> me().setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(HangingGardens.BOUQUET.get()))));
 +        steps.add(Step.hud(true));
 +        steps.add(Step.waitTicks(30));
@@ -371,6 +402,7 @@ index 424df3db..02d4378a 100644
 +        steps.add(Step.server(level -> me().setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(HangingGardens.CROWN.get()))));
 +        steps.add(Step.waitTicks(30));
 +        steps.add(Step.screenshot("krone_ich"));
++        steps.add(Step.once(minecraft -> ShowcaseRunner.hideHand = true));
 +        steps.add(Step.hud(false));
 +        steps.add(Step.server(level -> {
 +            for (ServerPlayer guest : guests) {
@@ -406,10 +438,10 @@ index 00000000..83d63398
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/gardens/HerbariumScreen.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/gardens/HerbariumScreen.java
 new file mode 100644
-index 00000000..8954e797
+index 00000000..bf578579
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/gardens/HerbariumScreen.java
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,183 @@
 +package io.github.sirschrolli.kingdomsatwar.client.gardens;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -441,6 +473,8 @@ index 00000000..8954e797
 +    private static final int COLUMN = 76;
 +    private static final int ROW = 35;
 +    private static final int ROWS = 5;
++    /** So breit ist der Platz neben einer Karte. */
++    private static final float ROOM = 42.0f;
 +    private static final int INK = 0xFF2E2014;
 +    private static final int MUTED = 0xFF7D6650;
 +    private static final int GREEN = 0xFF2F5E33;
@@ -503,6 +537,12 @@ index 00000000..8954e797
 +        g.pose().popMatrix();
 +    }
 +
++    private void fitted(GuiGraphicsExtractor g, String text, float x, float y, int color, float scale) {
++        int wide = this.font.width(text);
++        float fit = wide * scale > ROOM ? ROOM / wide : scale;
++        this.write(g, Component.literal(text).getVisualOrderText(), x, y + (scale - fit) * 4.0f, color, fit);
++    }
++
 +    private void centered(GuiGraphicsExtractor g, Component text, float x, float y, int color, float scale) {
 +        this.write(g, text.getVisualOrderText(), x - this.font.width(text) * scale / 2.0f, y, color, scale);
 +    }
@@ -550,19 +590,20 @@ index 00000000..8954e797
 +            piece(g, x + 6, y + 18, 764 + 40 * (number * 3 % 4), 68, 18, 10);
 +        }
 +        float tx = x + 33;
-+        List<FormattedCharSequence> name = this.font.split(bloom.block().getName(), 62);
 +        float ty = y + 3;
 +        if (here) {
-+            for (FormattedCharSequence line : name.subList(0, Math.min(2, name.size()))) {
-+                this.write(g, line, tx, ty, INK, 0.68f);
++            // (jedes Wort bekommt notfalls eine kleinere Schrift, aber nie einen Bruch in der Mitte)
++            for (String word : bloom.block().getName().getString().split(" ", 2)) {
++                this.fitted(g, word, tx, ty, INK, 0.68f);
 +                ty += 7;
 +            }
-+            Component from = Component.translatable("gardens.kingdomsatwar.herbarium.from", giver);
-+            List<FormattedCharSequence> who = this.font.split(from, 76);
 +            ty += 2;
-+            for (FormattedCharSequence line : who.subList(0, Math.min(2, who.size()))) {
-+                this.write(g, line, tx, ty, GREEN, 0.55f);
-+                ty += 6;
++            Component from = Component.translatable("gardens.kingdomsatwar.herbarium.from", giver);
++            if (this.font.width(from) * 0.55f <= ROOM) {
++                this.write(g, from.getVisualOrderText(), tx, ty, GREEN, 0.55f);
++            } else {
++                this.write(g, Component.translatable("gardens.kingdomsatwar.herbarium.from", "").getVisualOrderText(), tx, ty, GREEN, 0.55f);
++                this.fitted(g, giver, tx, ty + 6, GREEN, 0.55f);
 +            }
 +        } else {
 +            List<FormattedCharSequence> lines = this.font.split(Component.translatable(bloom.hintKey()), 76);
@@ -586,10 +627,10 @@ index 00000000..8954e797
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/gardens/ButterfliesRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/gardens/ButterfliesRenderer.java
 new file mode 100644
-index 00000000..3e923b91
+index 00000000..76c5d972
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/gardens/ButterfliesRenderer.java
-@@ -0,0 +1,331 @@
+@@ -0,0 +1,333 @@
 +package io.github.sirschrolli.kingdomsatwar.client.renderer.gardens;
 +
 +import com.mojang.blaze3d.vertex.PoseStack;
@@ -629,7 +670,9 @@ index 00000000..3e923b91
 +    private static final Identifier TEXTURE = KingdomsAtWar.id("textures/entity/gardens/butterflies.png");
 +    private static final int PER_BED = 3;
 +    private static final int STRAYS = 7;
-+    private static final int GLOWS = 5;
++    private static final int GLOWS = 8;
++    /** Welche Arten wie oft vorkommen (ihre Nummern in der Tafel): die bunten häufiger als die dunklen. */
++    private static final int[] KINDS = {0, 1, 1, 2, 2, 3, 3, 3, 4, 5, 5};
 +
 +    public static class State extends EntityRenderState {
 +        int mask;
@@ -796,7 +839,7 @@ index 00000000..3e923b91
 +        }
 +        Flight f = flight(state, beds, who);
 +        float size = (0.19f + (float) dice(who, 3) * 0.06f);
-+        int kind = (int) (dice(who, 4) * 6.0);
++        int kind = KINDS[(int) (dice(who, 4) * KINDS.length)];
 +        float yaw = f.yaw * Mth.DEG_TO_RAD;
 +        float sy = Mth.sin(yaw);
 +        float cy = Mth.cos(yaw);
@@ -877,11 +920,11 @@ index 00000000..3e923b91
 +        Quaternionf turned = new Quaternionf().rotationY(90.0f * state.turn * Mth.DEG_TO_RAD).mul(state.camera);
 +        Vector3f across = new Vector3f(1.0f, 0.0f, 0.0f).rotate(turned);
 +        Vector3f upward = new Vector3f(0.0f, 1.0f, 0.0f).rotate(turned);
-+        for (int i = 0; i < 12; i++) {
-+            firefly(state, GardenPlan.hedge((i + 0.5) / 12.0).add(0.0, 0.3, -0.8), 500 + i, 3.2, glow, across, upward, pose, buffer);
++        for (int i = 0; i < 20; i++) {
++            firefly(state, GardenPlan.hedge((i + 0.5) / 20.0).add(0.0, 0.3, -0.8), 500 + i, 3.0, glow, across, upward, pose, buffer);
 +        }
-+        for (int i = 0; i < 6; i++) {
-+            firefly(state, new Vec3(-10.0 + i * 4.0, 0.8, -27.0), 600 + i, 3.0, glow, across, upward, pose, buffer);
++        for (int i = 0; i < 12; i++) {
++            firefly(state, new Vec3(-11.0 + i * 2.0, 0.8, -27.5), 600 + i, 2.6, glow, across, upward, pose, buffer);
 +        }
 +        for (int bed = 0; bed < 20; bed++) {
 +            if ((state.mask & 1 << bed) != 0) {
@@ -904,7 +947,7 @@ index 00000000..3e923b91
 +        if (bright < 0.02f) {
 +            return;
 +        }
-+        float size = 0.10f + 0.05f * bright;
++        float size = 0.15f + 0.08f * bright;
 +        int color = ARGB.color((int) (bright * 255.0f), 255, 255, 255);
 +        Vector3f n = new Vector3f(0.0f, 1.0f, 0.0f);
 +        float u0 = 208.0f / 256.0f;
@@ -921,12 +964,24 @@ index 00000000..3e923b91
 +        buffer.addVertex(pose, at.x, at.y, at.z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
+index 33c8403d..fed048ad 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/CivilRenderer.java
+@@ -297,6 +297,7 @@ public class CivilRenderer<T extends Mob & Townsfolk> extends WardrobeRenderer<T
+             boolean first = habit.act == Integer.MIN_VALUE;
+             habit.act = act;
+             int number = act & (1 << Townsfolk.ACT_BITS) - 1;
++            io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Geste] {} act {} Nummer {} zuerst {} um {}", mob.trade(), act, number, first, time);
+             if (!first && number > 0 && number < Townsfolk.ACTS.size()) {
+                 habit.gesture = null;
+                 habit.told = Townsfolk.ACTS.get(number);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/GardenerRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/GardenerRenderer.java
 new file mode 100644
-index 00000000..1e73dc80
+index 00000000..10fa6da0
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/GardenerRenderer.java
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,51 @@
 +package io.github.sirschrolli.kingdomsatwar.client.renderer.ruler;
 +
 +import io.github.sirschrolli.kingdomsatwar.gardens.GardenerEntity;
@@ -937,6 +992,17 @@ index 00000000..1e73dc80
 +public class GardenerRenderer extends CivilRenderer<GardenerEntity> {
 +    public GardenerRenderer(EntityRendererProvider.Context context) {
 +        super(context);
++    }
++
++    /** Die Nummer ihrer Haut, ihrer Haare und Augen in {@code TroopData.PEOPLE}: hell, rot, grün. */
++    private static final int REDHEAD = 4;
++
++    /** Es gibt nur eine Rosalinde: Sie sieht immer gleich aus. */
++    @Override
++    TroopLook dress(GardenerEntity who, TroopRenderState state, String kind, @Nullable String weapon) {
++        super.dress(who, state, kind, weapon);
++        state.folk = TroopTextures.folk(REDHEAD);
++        return TroopLook.dignitary("gardener", true, 0, "f1", "tail", null, weapon == null || weapon.isEmpty() || weapon.equals(EMPTY) ? null : weapon, kind);
 +    }
 +
 +    @Override
@@ -985,9 +1051,24 @@ index 57d5d1cf..7115925a 100644
      /** Für Vorführungen: im Reiter Bauen die eigenen Baupläne zeigen. */
      public void showPlans() {
          this.tab = Tab.BUILD;
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenLang.java
+index 7c907fa8..8550ceea 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/GardenLang.java
+@@ -15,8 +15,8 @@ final class GardenLang {
+                 "Aus weißem Kalzit gehauen – am schönsten auf einem Sockel");
+         // die Hängenden Gärten (seit 2.0, Vorschau 36)
+         text.add("building.kingdomsatwar.hanging_gardens", "Hanging Gardens", "Hängende Gärten");
+-        text.add("building.kingdomsatwar.hanging_gardens.description", "Four terraces full of flowers and water, and twenty beds for rare blooms. One per settlement",
+-                "Vier Terrassen voller Blumen und Wasser, zwanzig Beete für seltene Blüten. Einer je Siedlung");
++        text.add("building.kingdomsatwar.hanging_gardens.description", "Terraces, waterfalls and twenty beds for rare flowers. Only one per settlement",
++                "Terrassen, Wasserfälle und zwanzig Beete für seltene Blumen. Nur einmal je Siedlung");
+         text.add("building.kingdomsatwar.hanging_gardens.design.0", "Terraces below a blue dome", "Terrassen unter blauer Kuppel");
+         text.add("block.kingdomsatwar.purple_blossom_vine", "Purple Blossom Vine", "Violette Blütenranke");
+         text.add("block.kingdomsatwar.pink_blossom_vine", "Pink Blossom Vine", "Rosa Blütenranke");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HangingGardensLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HangingGardensLang.java
 new file mode 100644
-index 00000000..e5153636
+index 00000000..89dd77f9
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/HangingGardensLang.java
 @@ -0,0 +1,106 @@
@@ -1005,7 +1086,7 @@ index 00000000..e5153636
 +    }
 +
 +    static void register(WarLang.Text text) {
-+        text.add("entity.kingdomsatwar.gardener", "Rosalind the Gardener", "Rosalinde die Gärtnerin");
++        text.add("entity.kingdomsatwar.gardener", "Rosalind", "Rosalinde");
 +        text.add("entity.kingdomsatwar.garden_butterflies", "Butterflies", "Schmetterlinge");
 +        text.add("effect.kingdomsatwar.blossom_scent", "Scent of Blossoms", "Blütenduft");
 +        text.add("item.kingdomsatwar.blossom_bouquet", "Bouquet", "Blumenstrauß");
@@ -1042,7 +1123,7 @@ index 00000000..e5153636
 +                "%1$s! Heute früh hättest du hier sein sollen, alles war voller Schmetterlinge. Nur noch %3$s Beete sind leer.");
 +        text.add(t + "hello.all", "All twenty. I never thought I would live to see it. Sit down and stay as long as you like, %1$s.",
 +                "Alle zwanzig. Ich hätte nicht gedacht, dass ich das noch erlebe. Setz dich und bleib, so lange du magst, %1$s.");
-+        text.add(t + "curious", "But wait, what do you have in your bag there?", "Aber warte, was hast du da in der Tasche?");
++        text.add(t + "curious", "Wait, what do you have in your bag there? I do not have that one yet!", "Warte, was hast du da in der Tasche? Die fehlt mir noch!");
 +        text.add(t + "give", "Give her: %s", "Schenken: %s");
 +        text.add(t + "thanks", "Oh! %s! I have just the place for it. Come along and watch me plant it.", "Oh! %s! Dafür habe ich genau den richtigen Platz. Komm mit und sieh zu, wie ich sie pflanze.");
 +        text.add(t + "busy", "One moment, my hands are full of earth!", "Einen Moment, ich habe die Hände voller Erde!");
@@ -1161,22 +1242,36 @@ index 91f5a53d..12b44fc9 100644
      private static void solid(ItemModelGenerators items, Item item) {
          var flat = net.minecraft.client.data.models.model.ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenGoals.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenGoals.java
-index 76e6ebd4..2f4d6fc2 100644
+index 76e6ebd4..33a41cb2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenGoals.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/economy/citizen/CitizenGoals.java
-@@ -522,6 +522,11 @@ final class CitizenGoals {
+@@ -522,6 +522,14 @@ final class CitizenGoals {
                      tavern = b.bounds();
                  }
              }
-+            // seit 2.0: Gibt es Hängende Gärten, sitzt man am liebsten dort zwischen den Blumen
-+            if (!rain && this.citizen.getRandom().nextBoolean()
-+                    && this.citizen.seating().choose(io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.benches(town), level::isLoaded)) {
++            // seit 2.0: Wer schon in den Hängenden Gärten ist, sitzt dort zwischen den Blumen
++            if (!rain && io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.inside(town, this.citizen.position())) {
++                this.citizen.seating().choose(io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.benches(town), level::isLoaded);
 +                return;
++            }
++            if (this.spot != null && io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.inside(town, Vec3.atBottomCenterOf(this.spot))) {
++                return;                                                                        // (er ist auf dem Weg dorthin)
 +            }
              if (tavern != null && (rain || this.citizen.getRandom().nextInt(3) > 0) && this.citizen.seating().choose(tavern, pos -> true)) {
                  return;
              }
-@@ -610,6 +615,11 @@ final class CitizenGoals {
+@@ -539,6 +547,10 @@ final class CitizenGoals {
+             }
+             Vec3 at = Vec3.atBottomCenterOf(this.spot);
+             if (this.citizen.position().distanceToSqr(at) > 1.5 * 1.5) {
++                Town home = this.citizen.town();
++                if (home != null) {
++                    at = Vec3.atBottomCenterOf(io.github.sirschrolli.kingdomsatwar.gardens.GardenSites.way(home, this.citizen.position(), this.spot));
++                }
+                 if (--this.repath <= 0 || this.citizen.getNavigation().isDone()) {
+                     this.repath = 40;
+                     this.citizen.getNavigation().moveTo(at.x, at.y, at.z, 0.55);
+@@ -610,6 +622,11 @@ final class CitizenGoals {
              }
              BlockPos banner = town.banner();
              net.minecraft.world.level.Level level = this.citizen.level();
@@ -1330,7 +1425,7 @@ index cbfe4ffc..f145f8a9 100644
          CivilGameTests.register(event);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/TerraceGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/TerraceGameTests.java
 new file mode 100644
-index 00000000..b7b029fe
+index 00000000..bbe60b6a
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/TerraceGameTests.java
 @@ -0,0 +1,409 @@
@@ -1529,7 +1624,7 @@ index 00000000..b7b029fe
 +                        boolean water = !plot.level.getFluidState(plot.site.block(x, y, z)).isEmpty();
 +                        if (!plan.at(x, y, z).getFluidState().isEmpty()) {
 +                            planned++;
-+                        } else if (water) {
++                        } else if (water && !(y >= 20 && y <= 22 && Math.abs(x) <= 1 && Math.abs(z - 8) <= 1)) {          // (oben quillt es aus dem Stein)
 +                            wet.add(x + "/" + y + "/" + z);
 +                        }
 +                    }
@@ -2047,7 +2142,7 @@ index 00000000..f8b306d6
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/Garden.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/Garden.java
 new file mode 100644
-index 00000000..bdfdbae2
+index 00000000..0d4cee8f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/Garden.java
 @@ -0,0 +1,600 @@
@@ -2535,7 +2630,7 @@ index 00000000..bdfdbae2
 +        Vec3 at = this.site.at(GardenPlan.beds().get(gift.bloom.ordinal()).middle());
 +        this.level.playSound(null, at.x, at.y + 0.5, at.z, HangingGardens.BLOOMED.get(), SoundSource.NEUTRAL, 1.0f, 1.0f);
 +        this.level.sendParticles(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF000000 | gift.bloom.color), at.x, at.y + 1.0, at.z, 40, 1.1, 0.5, 1.1, 0.05);
-+        this.level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x, at.y + 0.7, at.z, 14, 1.2, 0.4, 1.2, 0.0);
++
 +        if (this.flock != null) {
 +            this.flock.bloom(book.mask(this.id));
 +        }
@@ -3198,10 +3293,10 @@ index 00000000..b6beb60f
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenSites.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenSites.java
 new file mode 100644
-index 00000000..5fa70ef0
+index 00000000..902a17ac
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenSites.java
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,170 @@
 +package io.github.sirschrolli.kingdomsatwar.gardens;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -3218,7 +3313,9 @@ index 00000000..5fa70ef0
 +import net.minecraft.server.MinecraftServer;
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.RandomSource;
 +import net.minecraft.world.entity.Entity;
++import net.minecraft.world.phys.Vec3;
 +import net.neoforged.bus.api.SubscribeEvent;
 +import net.neoforged.fml.common.EventBusSubscriber;
 +import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -3322,35 +3419,57 @@ index 00000000..5fa70ef0
 +        List.copyOf(OPEN.keySet()).forEach(GardenSites::shut);
 +    }
 +
-+    /** Die Bänke in den Gärten dieser Siedlung (leer: Sie hat keine). */
-+    public static List<BlockPos> benches(Town town) {
++    private static @Nullable WonderSite site(Town town) {
 +        for (Town.Building building : town.buildings()) {
 +            if (building.type() == BuildingType.HANGING_GARDENS) {
-+                WonderSite site = new WonderSite(building);
-+                List<BlockPos> out = new ArrayList<>();
-+                GardenPlan.benches().forEach(b -> out.add(site.block(b.getX(), b.getY(), b.getZ())));
-+                return out;
-+            }
-+        }
-+        return List.of();
-+    }
-+
-+    /** Wo man am Abend in den Gärten spazieren geht: an irgendeinem Beet der unteren beiden Terrassen oder auf dem Platz davor ({@code null}: Die Siedlung hat keine). */
-+    public static @Nullable BlockPos stroll(Town town, net.minecraft.util.RandomSource random) {
-+        for (Town.Building building : town.buildings()) {
-+            if (building.type() == BuildingType.HANGING_GARDENS) {
-+                WonderSite site = new WonderSite(building);
-+                int number = random.nextInt(20);
-+                net.minecraft.world.phys.Vec3 at = number < 16 ? GardenPlan.beds().get(number).stand() : new net.minecraft.world.phys.Vec3(random.nextInt(25) - 12, 0.0, -29.0);
-+                return BlockPos.containing(site.at(at).add(0.0, 0.1, 0.0));
++                return new WonderSite(building);
 +            }
 +        }
 +        return null;
 +    }
++
++    /** Steht er in den Gärten seiner Siedlung (oder auf dem Platz davor)? */
++    public static boolean inside(Town town, Vec3 at) {
++        WonderSite site = site(town);
++        return site != null && GardenPlan.inside(site.from(at));
++    }
++
++    /** Wohin er zuerst muss, um in den Gärten nach {@code to} zu kommen: von draußen erst einmal auf den Platz vor der Treppe (auf dem kürzesten Weg stünde er vor einer Wand). */
++    public static BlockPos way(Town town, Vec3 from, BlockPos to) {
++        WonderSite site = site(town);
++        if (site == null || !GardenPlan.inside(site.from(Vec3.atBottomCenterOf(to)))) {
++            return to;
++        }
++        Vec3 local = site.from(from);
++        boolean there = Math.abs(local.x) < 14.5 && local.z > -33.0 && local.z < -20.0 || Math.abs(local.x) < 24.0 && local.z >= -20.0 && local.z < 21.0 && local.y > 2.0;
++        return there ? to : BlockPos.containing(site.at(0.0, 0.1, -29.0));
++    }
++
++    /** Die Bänke in den Gärten dieser Siedlung (leer: Sie hat keine). */
++    public static List<BlockPos> benches(Town town) {
++        WonderSite site = site(town);
++        if (site == null) {
++            return List.of();
++        }
++        List<BlockPos> out = new ArrayList<>();
++        GardenPlan.benches().forEach(b -> out.add(site.block(b.getX(), b.getY(), b.getZ())));
++        return out;
++    }
++
++    /** Wo man am Abend in den Gärten spazieren geht: an irgendeinem Beet der unteren beiden Terrassen oder auf dem Platz davor ({@code null}: Die Siedlung hat keine). */
++    public static @Nullable BlockPos stroll(Town town, RandomSource random) {
++        WonderSite site = site(town);
++        if (site == null) {
++            return null;
++        }
++        int number = random.nextInt(20);
++        Vec3 at = number < 16 ? GardenPlan.beds().get(number).stand() : new Vec3(random.nextInt(25) - 12, 0.0, -29.0);
++        return BlockPos.containing(site.at(at).add(0.0, 0.1, 0.0));
++    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenTalk.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenTalk.java
 new file mode 100644
-index 00000000..0ea84dd8
+index 00000000..b2c47263
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenTalk.java
 @@ -0,0 +1,180 @@
@@ -3445,22 +3564,22 @@ index 00000000..0ea84dd8
 +            page.choice(said("crown"), true, p -> crown(p, who, garden));
 +        }
 +        List<Bloom> news = garden.news(player);
-+        for (Bloom bloom : news.subList(0, Math.min(2, news.size()))) {
++        for (Bloom bloom : news.subList(0, Math.min(3, news.size()))) {
 +            page.choice(said("give", bloom.block().getName()), true, p -> give(p, who, garden, bloom));
 +        }
 +        page.choice(said("book"), true, p -> book(p, garden));
 +        long day = PlayerRealms.day(player.level().getServer());
 +        boolean today = book.bouquetToday(player.getUUID(), day);
 +        page.choice(said(count < FOR_BOUQUET ? "bouquet.few" : today ? "bouquet.today" : "bouquet"), count >= FOR_BOUQUET && !today, p -> bouquet(p, who, garden));
++        if (!news.isEmpty()) {
++            page.show(said("curious"));                                                        // (alles andere ist ihr jetzt egal – und für mehr ist im Fenster kein Platz)
++            return;
++        }
 +        if (!full) {
 +            page.choice(said("where"), true, p -> where(p, who, garden));
 +        }
 +        page.choice(said("scent"), true, p -> back(new Page(p, who), garden).show(said(count == 0 ? "scent.none" : "scent.text")));
-+        MutableComponent text = said(count == 0 ? "hello.none" : full ? "hello.all" : count < 10 ? "hello.some" : "hello.many", player.getDisplayName(), count, all - count);
-+        if (!news.isEmpty()) {
-+            text = text.append(" ").append(said("curious"));
-+        }
-+        page.show(text);
++        page.show(said(count == 0 ? "hello.none" : full ? "hello.all" : count < 10 ? "hello.some" : "hello.many", player.getGameProfile().name(), count, all - count));
 +    }
 +
 +    private static Page back(Page page, Garden garden) {
@@ -4117,6 +4236,268 @@ index 81210b47..c5797c3b 100644
              "architect.WonderPlans#PLANS",       // die Baupläne der Wunder
              "abyss.AbyssFeatures#ENTRIES", "army.Formation#OFFSETS", "command.DimensionCommand#NAMES", "command.KawPlaces#SITES",
              "command.KawPlaces#BOSSES", "dungeon.DungeonPlan#CACHE", "economy.town.BuildingType#PLANS", "end.EndRealms#ENTRIES",
+diff --git a/src/main/resources/assets/kingdomsatwar/creator/wunder_gaerten.stage b/src/main/resources/assets/kingdomsatwar/creator/wunder_gaerten.stage
+index 9bff039c6765353aa1809b4531fce1cd3f3b0f12..6dd425ba09f22c0a82447050a6e6d8769ff993a4 100644
+GIT binary patch
+literal 6690
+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
+VMl}Dhm@b|~Yv5pBr=?6m_CM@Rj|>0+
+
+literal 6743
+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
+RFS}`s#O47mc~u6w{{uMAkG%i@
+
 diff --git a/src/main/resources/assets/kingdomsatwar/models/item/gardens/blossom_bouquet.json b/src/main/resources/assets/kingdomsatwar/models/item/gardens/blossom_bouquet.json
 new file mode 100644
 index 00000000..4d8eea32
@@ -6608,124 +6989,160 @@ HcmV?d00001
 
 diff --git a/src/main/resources/assets/kingdomsatwar/textures/entity/gardens/butterflies.png b/src/main/resources/assets/kingdomsatwar/textures/entity/gardens/butterflies.png
 new file mode 100644
-index 0000000000000000000000000000000000000000..c271005c7bdbbaf685754fbcf53264fa3e3da7a9
+index 0000000000000000000000000000000000000000..0b72da35cfd53512eb8748ab769156002219474b
 GIT binary patch
-literal 6086
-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
-NUof&XEW^1*{ts_C8;}41
+literal 7984
+zcmdT}`8U)L)c$<NjK*XcvJ;anOR_H^GZ<?^p-|bfWfx^PV@cNROB92Woyr!2L0PiQ
+zNS4Z0gpv$nn{4m-zCXPG!~6UJ&$;J3_dNHx_a<7H8L}Yw5dZ+N7#m@)0{{pB0Dy-x
+z0syeo)Pev2p*>@)j#bFl^*fRNoUTPt%VkQuB22~>3=jb^FfWJUvetzM0kvFHw~%+p
+zX`iaz9;%PF=i`yKwh#5365p_MO5ATZocJ|6Y1`7?QX$#0_G50YEqrqQqpd|v0#vM2
+zX7y<t_Kf`a`0QT)_BZ;Drr%x=Ifxv$6j{~wX`D8Sl%R!2kvG=X;bLN9TYcbSM&|KB
+zplBf?Eb{g-6RrRKNB&rC?TPs_8O2HOzr?8n!_RKGQ_TgB7F@=<hWjvqlN;=ntGsUw
+zRBHcTVFUzEDgyUu3AtQHH1)_uS6f`(R^EJ4cBX&$L7P&sq1b)ZDD<-^_cAdk_4-{|
+zV4-}}ca5ot(?ka@a-H`|9OYmA9RUB!^7mQe63#f3$RlTD&#N>uM!?ilGx~Sc*SA+6
+z=?|EzLFAK+8Jm%K_U=k@S3})w;C+$-{G|w_2-(NMKGReyv&Jt9(=+FLDF!J*CK*FH
+zv%Z>5!=0e)I`4lX`MOpmS-}MA?K_XeVmN-dkg1_}MyM(Vh`UeW&pvm<MIdgg*Y0Bn
+z$Z+>V4f@~{iwXRS*n*8njKDW@fv#`rT!8;h8{6hq!B*yx@YAtmcyv|lYcpupSF?q2
+z!}GVWNUuwd$<<fVWfoY_ZbDjo7{~2`Q0zdHg%Rra9*jI;z3{FLvAz9jAsZve^e%>w
+zWqwA+E9F1(Kg7?T7*2_qrrOivuav(g5I!Ttk;&}b9)s^FnSr&pqn&sS5>wD_8g?)Y
+zA3gvW4N&iU>cvS@Q2=eT4M2dDy0QCJ$dW^{iNjG0`GTW0Z1!<apuKq9J*w4i_y~__
+z@%6Mt;RihwO9P|{;W*VC5q3mZ;o&ddKCE1wXX9q2#5u9+LZlBWH^*c7)T{x1yfQGM
+zRl026sq2`H1*v`HGu<B7A;S&0mH=t2!DyDw^wxa!<~L(U7pZ8P*G1(R)jzk%uha2W
+zu_6^}a|cS~V)>4UOZZJd8hGX<#I@XXKk#adWVD4frqN<iI8}@i?kyg5TqZLX?)@^A
+zQ<9G&2#UsCk3V%c5n7=`b3s)h8`e4^XIIzPSd|3*w~np;rJa%oG2(b>T7`0bDw!RD
+zjgg3!+{*4Vvv2Saqy9J^X6InKK=h2(XZ(ZYLr31m%8BM+SYvrgj4pxfpqOcykYCs#
+z6CeSpP)$o*ZVDVxSsb29fD;;xF)gk6KcPv^ho!Xi?laL@9Pmu2jS#+`aY+xt!Piq!
+zSJjk&dS8IEA^;z+iq<Q#bWLhijd-mTc!j`_4}J;5^8oDDNdatSp#Zj`-q%~!p-3{q
+z--HY($RLA^DSImlCe{F?;3s@~Ka`84i$?&~d4!j{9F1Ccg_<Nlt8^r(k^?Epgzf$3
+zuO}W|xROXtHiej7ib3T7Dq&rN7(jjO?t+(3zd@wr!cACQKHGpk<Yyki6@u>{^b%65
+z&k2`5{t*wzk?Tg=b_+Y)sf8WxCI>8Sq4s8ra?q}mjgF#v%}1b4SV2UJFd#97m4D~9
+zt$L-+8ahMj!HdK}BFqRWN>Rzs;T5cLmqp5a1|U(Sc`+F}-F=?8-(Pc=>dgk@wr>I^
+zl$yVGDJwPqkUROuVnv?zyu3#fzVpinu9Jx=*}^qSKxdaB#7^HAVm{ZZ0vypHp$}CW
+zXyiCLm|>@0*nR%+SvAa$us3aDMb7uUlFs-=a!L7&{EcoqT!+0}Gx<B~bLD?8fCxhZ
+zr1P$Jp6b-^54;Fz$x|dNP;i;i;7o`LN(7P1<LCqkvqEk8sLqGy!<hSTlRT7<Z@YFI
+z`<#En|H$Sd3c5ITsrM!r0WNF{XB-YIhYanHc)c1?kv4>e*@z*HIH*6rOjJ}}&@(=O
+zBvAyHxZ3}I`!TI=V`^HLxIpLHDXSA934~r8Bp10enh)ZCf)JE@Z|r6<C=U=e(u^LS
+zun(RZDHFgH(`WeD#2iyvrAdJgxLQ}1@G7$EH@deN%;GZ0JgIpnQCncJ&sq;n=JzHU
+zSJ>xKx4xnnk?w|4mEzT{AY}nc$DFidKwB-fg9p<Rx?M1(eO?-+Z-il!;e@|rR=;kH
+z8cx*V7D*_0gv1;b^G9jFKG~K^Eh~WD=hJooSJ&72UNoO^dIS*ngcVc6D9T%8;F%&z
+z*Ob=DaD*@Awx*Z`D5?bI9eLe#>(IPDIYk>T0v8!G4CX97IQ?Yulfy;wXd4)Q&{m5?
+zp*Z9P;V6Awyw3Ra!PWYC_adB|cCY~fXl&R5?%!O1{5T<8j=Z=im(5&me((KennrDL
+zna<Y1;6K{??ko%mfpX@r`*_DZT=10JWA5d0RP<v&^bRbJkC7sXL5f|g_#^yFny~hf
+zrk6!Gv&BVW)iE0z<&f)Q%<6ah=&>^a1tBNr@-k7Q(lB`rRRq)cbSMMamHKk7CNuQp
+zx-Xvr3wl0P7n=hd+g)_Ubl^xhp4dMtr*xbtYq^g9625T^*CQlN_|j7uS9sZ3?O+yn
+z-HRNu<p^srtFVe{DN~qf@h6)%il~hpniNCQeSq$=-L!Oj=-@Gh#lyePlm?ozQ$)oR
+z4w~ds(Vv}ADI|L!g`$a|pJigLVra-0qdfRY*BzXH@RQzYj2hTF%L3|(fZBqD0Bx19
+z94+ChKXM2#Wikn)z@JE5h9Rs$cfFc4k##ntzYyjHw1S`DlD@3f$=&=%t^mTD7_0Na
+zgmGB}M9-Di_2C2>1Ue@l)<{Z|2G?S}RX?f<?vz2co&(#ukaMhzd@(i-LA)P``Zf#3
+zq;_qKcQQ=bQhM-6WnNKHrUYa#qXAyFNBNu$qTXS^tk;PJRN#>8k%bzhD5b<Z9ro|d
+z`)XeIgh;6<{I<epZHDs+O7HMW%bsSegdB!MCZ)Bbx0^0K&Ktqd6$w1oE9<IccP~Tz
+zZ=^DWD;&F?yqRn3T>HzS-g)xSw0Q4KGSndOo&}cKHxhieTUCELbUUvSkNSHqy?*MX
+zH9W-glRR_p(4C0YS`yKWaqBYZYeHJvP*8hg%mMfv1|fX;v>P)31LKZ)b2#cZm%k;`
+z2P@EQJVu8fSE9xpkaZB{f~y<R(~b<fKRJSZ0l|D%`{F1DWFiHnr19~fSuhu(ol89r
+zvCx6LbG0D}WyH1McKCVR!9vqIgmtMi%i?0$UKZQJ)azw}$egjq_7aeOS70+E1?4BT
+z{Gt8e9GeCUZ}w*KszS|G-5$x)Td%cMqU?_~FF(fr<xJ5kjO`;rsP_#~sJG|frx_m3
+zc7Q{UC$WFq!u4_wg^i{0YEkuDGd|B95*@t#l-@}=e^W@1fYPpkJAM()k3f5Iw8~*x
+zJGxN{MDLvm+S<3@g8EJX&DRDzZh-7S$iZ5kOXL}|$YXtbsDH%C`WKFI<>QrCQnukR
+z3l2$rANwWxm8Z{NIW#ZflHQK#4B||Hlbu!OZv>=xbVD<B`7&A<0qojFZ#NI`DbHsX
+z=Yb+^x$z8TIZ((DsD-}TeMh+BNn+>9E2%QOUC||Nyu2D9JJI}|=d)Rp5ys`vm#JO1
+zAez{jD-Aw{ZW}>RIbg<En$;IHhgRn;K6z#iLi|bh;GSstikt?Mdgx&WHCRg5GCl79
+z@cv8UJ0*ACK=)C37f}jt_gOXE#BTrbW^z{!SOy){faG8Dd9$8ebC17G``?RIhvlsP
+zDVNvov)j80UREs^?l@O?@{=#W7QCEjI^?^Ux59Ho3;DHnn%TO^Pbz9{?I7tmd?sN1
+zCNr@AVJ^*od*nHQH|BAWF>bMdcxa=QTDo?y=y-t#5&{L~=eUzW;7OE!>8fyJ`78ge
+zeSW=h%Y>(2eq|WJ+lq9R<Nnaqa?woI)|=F-F5O@e%U4}{Ua1Db&Wx()9jIq~n}yQJ
+zEpfV*q?DwIpxTkA-)dKXb755tZMmF#)e{kX`+!UDre%WkQ}RiFSJW*I-Oh8QkApds
+zAeLB%iUdQY_!ILZJyl)FTt&)u_5&f&z7O#4J^yMmGF<jG=#jB8RaF&dfA{og7Gupz
+zg;eyOvd<kS88p^~!JG8@DfCfoQEyia%k$^eo?pXis_q>gl+q1eXLmOjRyn?~1U|AS
+zx@(_s$?e!m>)f>5|FxkZ&K@ETT%9u28{)mJ6a};%%&7ku<9)bY#K^+aa~=BmTmNmM
+z^l2W07?A{nA>DHTuqv9GWxdRJ<p{`~*$M{mlh$4!aQVPq9^lkxw-7-}F#sh}5Ygvv
+zQi_gV{3Zm<>fA>AWpZ6K(qFg+zE2oS_V=@fY<gS>(qC}dPT`f*iPMM9hd-<jSjw4r
+zda|M>+<$k^fh#~UVk|V>(V*B2;DyXtu66%a8Oy5Z=L&8vbE`PbRv*SYo5-jBaLK3a
+zK0(P}WT69nBxTpD8%N**Rl<_`9-JC`7r@Hu=YbKkk6(R|1_3mNXM<hpNQ=rS(U``%
+zb3W3sjdiwF3!NXKf2&O$7fhGg?x250h?;&euixx5uRp2ua&_!_T*Bt(#GNSN-#_A@
+z;(M!^vOo7WJoQ_ytg`Q|<_3?KMaM}7L4`~t?QU6~MU(PxZ@w25e^1i<wmH4!2jaQ-
+zIZvBa;U6*TgyM?e(@nhs{NBGYxLTHfUOpbap3x=cRNN{198F72DPZnEsn`8G5KdfQ
+z)TuT>CV#lV@n6fcV~rL*9Ecinor8-b6D1T4nu3NJ9^1C@#cR6^Mpkk3^em*uY?ild
+z2m|Q@bHuXygfroDmsl21+_-mwD#6-`;giQeVR0DbKY?N_AZv4I7M0p07IdAuwtM8m
+zad*Dw{cMIkTgSsxDIIxh0AN#XvY~@~9IcYT)v1~YV1(g)nS%F02(qADXIxo;NnT{(
+zN}`S=IJY<+c-7o?&3R05?b0==F}Zvv;kk(v(fXSBx>pyj19;mZ4evx!!;h0qCg;Ov
+z{Ts%gZ>?}%xG?=WNOPAM`1K<TXEv0Rx0T~&&C2w<GdeEW&i*Wl!wr@F?ogd#O=1c7
+zTwsN;I7zFK28URTLZ*>%8366jmsdTDRauZ)%Dj(^E}{4n$|4nR9A9N9y4N*ofG|8+
+z)U*{FYYkH3&-0D1d-cDv?JpB7Tm%#%CWRaJhki~r@xQ%KY4eobB?f9V`jbYeQlat?
+zrX(n<pGQLmC>}kU8W`u)+gw;hd3`zY$+|HgD-}x8>Z(AHme91r*EY;Na^I5r#BX`0
+z>Y1{0RzaU-M%sGq;$o(c%>^ACDmd~3#$2$aOk!%XJ-Z`UC}W-KL;LPgv;b@=lYl~k
+z1~gW2zqJ%qTV+(u7we3cD@30<;!0hu_h>YE1o(e=zV30SiCabQPP8QGMm614>Mcj;
+zB+5K_Pk7IzY*y?Fy#{kchsM70+E3TP)v{b262@SqdS5+`k~K!%<VfdNSBi4m|F6hd
+zO3_P5&(^=@20X9!<zUfNT^eZ0C#EL*<^@iypkcsq@(rtuJLxk9WlV}T6(>9_{b7R4
+z<_+W6SvCH=_=X<XaQxbxO06=aIE?YOO}%=LvdfdXX<?*|4-LC!gP97N2@@(Pw4-=0
+z!^FUR1377i@&_z~S+Tj@O2c(G<=eGsr<RQ|pX~(WzPCSOh<Hh=ZBiHRU6ElpyPnLR
+znrqufW-hK{ih*+K>)gIZsFJp_Zn_UK`wmp|H^}2FqyN5VeqpV$VSx{Q;5OrX36wjh
+zbFKuR^}Ssj@rys~A`OfYLv0*YerJ<`%!WM?QWk`_X?avbZkwoPv<6kx1|*zMKxM{c
+zLq*1*%#rZ3>&b6>Al!&yyGf@V7^exun(LtoN-<)YKL0fsi3<tr+PRI>7kyF&zRimi
+zE-dh6yTIwM7-7O}3Zuk|47?y%a^cUzxVb42BpWu^4__uyW1Z6n*rJay=IS`rH%~(B
+zv1tX;@B;VSo_G|?yxUBk*^VK<_U2s1#oM1Pie2}&HHyy=T=ndkmNca*s&-9)tb@aM
+z6*vGWUxXu1wY_`cRFVVO9n-EOn6DpO_7*oCC**JjNuNogG#-N39K}^n>4s|y42Eg?
+z`?R+bOh$_*Og|UBuVSvQq`rMJI$P}%KmRVg>8k9^t(=CGc|XYovAxQ3<6FX)gTv8X
+z(j>}b|7&`e3#R_Oe#9V~Mtt(>coS7H^+(5Y&6oEd^2UsstQR+agN?GoxphzIx;0l)
+zDdrld)s1PEqP|0BTmW6`TVM`D@7|GD>xz4;`#LK?dM)ZF5S3aS7T`%OO~>cLf6<5t
+zY9W$y@MttO(0gv)=oO{)FJb*Pe6X<k!lLj{31;SsfP5`;O@Sh~Kd%aW`Pt3IlM>8w
+z79q9w^Y>|F$IVV-9XG1gkK}l~$QaaZw18!S!F!$v9r221>2mtTEg0(BG@+htUftl_
+zchZYM1=`yx2y#$MNUpRMmmK(FQj9wOYsuZGL{d8LDS0Toz63uW9(s+%cN6V(#3cm@
+zn>FTYSgS!}mI3GpCc-$~9I0rH5r_jELm#}W4YTmzU6@Gk5M!q4Tdw&U>bYUNw;)Pg
+zbam#)0R&Ub$5WKsq=ob!6;NI?7XAvp-?~3B=Tp+y?(U|phlEUshCT*;F9ENX2$IYL
+z{rmcnC&R1vmL06PU)0}C)deU4YoRwTVmR<a78W!5=iZkoG=5Gs{BY?<knXubOg$IS
+zi6C{=QEWjy;WsL<L?aUAag8))Xrc?dB2(LAfhyj2$X++Eu99arnlcv@?*9864FExD
+z)oLpUxBVing|)*{DoOU{Lhk8-^L$3B!hl;X`iC9pXn+gRV|YT`^ix&L52ed`*c}7D
+z?QLVcv{VdnWkn$7Q;altE8Nc-q8Vm>Ydoeg7$ux$o;p{3KG<$$<uaCWqz59W*cmz^
+z)Tp(kQFO1%%!5j=01A%kpI5Z*LaAc^+0}Fh?Nlo+gH@&0&I$10m42a|Z@z&SC<z&4
+zpz7(E*%$L`->N>TV#)C8Ocvla)miDg)aumD36SLWaCVdxovbMLD-cRK@GK0R(L$r;
+zNN-NOH}DZO;GG?gZVPJ5p$hmM+fUO68K@lqQOzCdw5sP3y7T~B$|S>#WH;yx#eYpi
+z^qse|y5VA_vnOS}x>Flctjzd<3zo!TxK`EFip#KX=uXbWnOy=q6%y1QcJ-NG3H62Q
+zuoOE8C+3y7y2@xYpMU-1rFM|Fx%0sjVLL3!9c-1yhebsx=l4hEB$E1~^?T92Ox?Fl
+zMCJn=bB}li_fJg`-E!diOubKbKTI}QbTa6bvOCtFjb=W*5%Ea_=W<|PW7ge3YC(iQ
+zJwvsGIWmq0)1!wG)U(kG4>>*Uj)BZuYIm1^wh-P`x(+XcrDg$WzkOnVFu(9}H4w!S
+zZC?#UEot4_SWzLatfUr-Gqm{G|L~eZEh(@*Q*8%qB`Ijs?!GBIv1tP}_cfT3E8rOS
+z-&FgN<g5aN-J^W&O`hDWCr=&F6159H2Nr+}S@<B+e4mRNH*Up7-UNTl#Gg}^OP^G^
+zP=Aqp<zIU$G?~~@;i`V~FRIuDl|wI;2F$sy*0zs*Zu=HSjHGdV^E#9SB@XCXz*WTc
+zN^>1!V1SuX%0%K?`0SAnER8|a8YJ?n-lF~1U$j^?YRGDFFY7Mdbkq<TCgLnubjmyh
+zr>}6Kcw%N0hrOgM#w|-WzyXdZt)hEftmH<Ayd12{{;#@u!yew#ZjO;aqcGn0Z|IJ-
+z8UTN|f$5rySj_vl`Efg+el#HGWMCMhf4AFIDj^JJ(@Ju|1zHZ}&tjFU5g5am4l58_
+z(jA$TNOXr(^zVt#RW8GPHo|)syZs{bl_IE_%r1<>c6fc`%l!QEWO8P-+1l2uS;`aW
+zl-cl;onLfU+RC&pLlwkE(qh0dU2<^c2IC9p=5PH)`6*tBKGz34|Nb(%^qGlwS&HL#
+znG*V9`Iu6EDLU4P5hUk$tijb?C%B`A{LR^U#oxS@koWJc@wx>u*a@H$flST)0*|Q|
+zX}~%v+by?q4x~Zb#ToUj0TXE6Nb%juSY2Zh8Tx&kX9_Nk3-5)_cL2T}C!c$hnTv75
+znbFr?dYd*wzx74m70QZuryJ8)_kFGkJEw@A8t~KBgwa_}Kl_L;<(;d&Jzx~0!a*Md
+z8!iD+Vm8X$e>gd)1Zk2VQ@SwI!*A!)e@rCzegBaia<h^l1B-ISTqEP^?w?D4$`sO2
+z2^*{}bY;a0GmXANkS0HrDcsVPPuO&nUJT?@MvDk8<;y>ZAwSSX?k8Z+G{+HyxkzbH
+z+THF5Lln!YW9o907dHQF-pp2Z4wBikUEcn8^*t_uE~~%!tD07-LRZqfZ1#@t&7X}{
+zrfoEyNgqe1dth7ti+FSR*X5AXs5AJ0$7kdCoc^pf2^Vn7c}S2fxfVWE?uy2Vl~f=o
+zM7Ol+J+i)tJtfklsR^nX8b0PB@4&<>kqx&}S-%1cnT5wyLbWGXQgI_0<Sn5y<(t}B
+zhc#!XllOvkX}ngDYuD)JG!(s3*O9!jI;a(OzxQV|gAuCsLu4h8QPTDkN_+x8kY!4G
+zLr;Nv+)q<IRIdNBXal2WA+4<47acb*)Amd2FseckUk)!dKe%VzlmiQ_1k^-dW<|au
+z9!DEN=0i44YXw!D_c9Ifx_|oNdc;^Bf?!{i3QPWd9AS@n!8-l?k&w41pJidZ1}g)-
+z67u4~h}+?yTCVM>cJ8zffY|*^U}LjGbu(o4Ft)S!+rcMke6cOwqjC7FTDmmsA?3lC
+zhpichV<Zr(m!xt$L_86mn<<{y@0EdEyOi#{-qQ8BwKRkkwl58c!`13>s7z8p*-_6*
+zvqX!{MqV;BA5`L!_c~%X^dtY}#2!H0YSEc5xxH~{@o{Ob8%8MUt$q6{fRnrnZrU)L
+zqaVVGj@LPY{@SPNwcq$bsmlrZ*K*|o$AF6PLh!SjjdMQSq_yz&CI~HF){e}P5abZO
+zRIYF2Yv<x~KG*y)!Lr(~Zc1JJ)XCvwf225aR)b;I`N)sB2b=7`eSICa(4=Rfe6*r^
+zJQN-_$wLa}coRDp+3M;lv(y37Y9N&SlMaU(9mQst?9IOr+0z=c#sg_%2bB=@+Lum1
+z$D(|fK!aqwI}6(PHwMd!G=*#U@Rds<{xSYp?8@PKibZYA($B^&$jf7=syz8+3U9q`
+zx~rry|HWN>)^+-q0V=ST9Qtf}P5Ad~`xcc;MAxq$b0;Pb-URNpMtx-Nt<)Jv9((K4
+zL$m_-GoAZ)#oX+pt}F*?2bYeW&?^(3!3L~hls9VZt^$wV+=*4W`gZb?IIM%Wu{a%H
+zN9Gbz=j*cEdSVUEWP=Vcf;Gdd+4zt}cWeB|r0<iCEz<ZrgVNU0h4D^KGZy~*jz0%{
+zvEIHrmq#_HzAL%f7n?-69Y(-6mn;jt-!J6)QJpE-sApBM(p23qYdce4|2to_I(26&
+zD4gR3@jj>H+X*)6^81gHmIieU2hCDjU;1i2-1e9ze!u_TSwUvk-NSAlVmH<Gln&|p
+z#H~Y>#^){{s&0hXZoClMKVbUA@qB)rNUV9q1+?Yf1W%|vU~i>D!YE|vE9&z-y$s9P
+zr!BbPsTS~m_s9VK?v(g??2PKVzvAI;Jd?VWsu0^#`{Fd36j<YJn_4?4s~WqK1K`lz
+z=9xG7O25S=H=kO}ihjolif82V95h7sv(<tnV-aYbWME$lqYVWBbM!;~$*+$)56}Sq
+zr;38sH#HYaL^c!)Ma{6QKh~uN3Ml-h&%*IxQF49j&1O~*mo+J-R(5>x*_h`hk5YgT
+z4glasSU~(0j~SLXHeB1~n&ZQwiU7xvOy<Xs6re)KlDy%1%BjVt*JG6M^Mkh5+spTU
+zLJVY>-s@WfBhTo2&WEpUB$W3Lj1~T@PEZ?u{kms^O#9G4)L6dPYvDN%MQkf>z;~Fr
+z9E#}eE>3jZKoF(lkE2r#-OIZ9nAoOlf%9qPdZ)S8Dv_Arky{a(PIXt{5AcV__RY|{
+zUik>eQ2cFy__~lvwzh(v9h!vG<Ui5Ys5!AWmG0#wt32W8H^#xLKY6S_)~w0c{~oeC
+z5AkB<A1UhzSdqs6_1G2>9c?^eMbC|8ZSF^WqL70K^LJv7#F%DN<~J^M4J15w(T*@X
+z^+wUr8b(oD7#Y&cfIwMv_?!XzsGSKo@F&8x#eEUIuywN4c12z#0zDpW))(FzBb6Jl
+z<|*wp<zN7xA{V-_$FCku2Q8$@b#in3|AZ*t2^*>+kk50S9RA-!+*scXTc_(7^FKN3
+BfH(jE
 
 literal 0
 HcmV?d00001
