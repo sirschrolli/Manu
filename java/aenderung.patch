@@ -107,10 +107,10 @@ index e308b558..fbf3fc75 100644
              UiMotion.end(g);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FallShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FallShowcase.java
 new file mode 100644
-index 00000000..d5fcf9d6
+index 00000000..e162c2ae
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FallShowcase.java
-@@ -0,0 +1,234 @@
+@@ -0,0 +1,263 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -132,8 +132,10 @@ index 00000000..d5fcf9d6
 +import io.github.sirschrolli.kingdomsatwar.war.feud.FeudTestAccess;
 +import io.github.sirschrolli.kingdomsatwar.war.feud.Feuds;
 +import io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity;
++import io.github.sirschrolli.kingdomsatwar.war.feud.Vassals;
 +import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
 +import java.util.Deque;
++import java.util.List;
 +import java.util.function.DoubleFunction;
 +import net.minecraft.client.Minecraft;
 +import net.minecraft.client.player.LocalPlayer;
@@ -268,24 +270,51 @@ index 00000000..d5fcf9d6
 +            Feuds.reset(level);
 +            level.getEntitiesOfClass(RealmLordEntity.class, AABB.of(piece[0].getBoundingBox())).forEach(RealmLordEntity::discard);
 +        }));
-+        steps.add(Step.screenshot("burg_vorher"));
 +        steps.add(Step.server(level -> {
 +            Successions.fall(level, old, now, Hold.Cause.HARVEST.ordinal());
 +            boolean goes = FallTestAccess.enter(level, piece[0], old, now);
 +            lord[0] = Takeover.lord(now) == null ? new Vec3(0.0, 1.0, c) : Takeover.lord(now).position().subtract(OX, y[0], OZ);
-+            KingdomsAtWar.LOGGER.info("[Showcase] Einzug: {}, {} Krieger, er steht bei {}", goes, level.getEntitiesOfClass(RealmWarriorEntity.class, AABB.of(piece[0].getBoundingBox())).size(), lord[0]);
++            List<RealmWarriorEntity> men = level.getEntitiesOfClass(RealmWarriorEntity.class, AABB.of(piece[0].getBoundingBox()));
++            for (RealmWarriorEntity man : men) {
++                Vec3 off = man.position().subtract(OX, y[0], OZ).subtract(lord[0]);
++                if (man.badge() != null) {
++                    man.showBadge("");                                                         // (ein Name über dem Kopf stünde mitten im Bild)
++                } else if (!(man instanceof RealmLordEntity) && off.z > 5.0 && off.z < 24.0 && Math.abs(off.x) < 3.6) {
++                    man.discard();                                                             // dort fährt die Kamera
++                }
++            }
++            KingdomsAtWar.LOGGER.info("[Showcase] Einzug: {}, {} Krieger, er steht bei {}", goes, men.size(), lord[0]);
 +        }));
 +        steps.add(Step.waitTicks(2));
 +        // erst vor ihm, dann hinauf, bis die Banner an Mauern und Türmen wechseln
 +        film(steps, y, "film_einzug", 210, t -> {
 +            double u = Math.max(0.0, t * 1.3 - 0.3);
 +            Vec3 to = lord[0].add(mix(new Vec3(0.0, 1.5, 0.0), new Vec3(0.0, 5.0, -4.0), u));
-+            return new Vec3[] {clear(y, lord[0].add(0.0, 2.6, 0.0), lord[0].add(mix(new Vec3(2.6, 1.9, 7.0), new Vec3(1.5, 10.0, 19.0), u))), to};
++            return new Vec3[] {clear(y, lord[0].add(0.0, 2.6, 0.0), lord[0].add(mix(new Vec3(1.9, 2.1, 6.6), new Vec3(0.6, 10.0, 19.0), u))), to};
 +        });
-+        film(steps, y, "film_jubel", 110, t -> new Vec3[] {clear(y, lord[0].add(0.0, 1.6, 0.0), lord[0].add(mix(new Vec3(-4.6, 2.4, 7.4), new Vec3(-2.6, 2.0, 6.2), t))), lord[0].add(0.0, 1.5, 0.0)});
-+        steps.add(stand(y, new Vec3(0.0, 24.0, c + 34.0), new Vec3(0.0, 4.0, c)));
-+        steps.add(Step.waitTicks(20));
-+        steps.add(Step.screenshot("burg_nachher"));
++        film(steps, y, "film_jubel", 90, t -> new Vec3[] {clear(y, lord[0].add(0.0, 1.6, 0.0), lord[0].add(mix(new Vec3(-1.7, 2.3, 7.2), new Vec3(-1.3, 1.9, 5.6), t))), lord[0].add(0.0, 1.6, 0.0)});
++        // noch einmal von außen: Die Welle geht über Mauern und Türme
++        int[] south = new int[1];
++        steps.add(Step.server(level -> {
++            Takeover.stop();
++            Successions.reset(level);
++            for (BlockPos pos : Vassals.banners(level, piece[0].getBoundingBox())) {
++                Vassals.paint(level, pos, old);
++            }
++            south[0] = piece[0].getBoundingBox().maxZ() - OZ;
++        }));
++        steps.add(Step.once(minecraft -> {
++            eye(y, new Vec3(24.0, 13.0, south[0] + 24.0), new Vec3(0.0, 9.0, c + 12.0));
++            LocalPlayer player = minecraft.player;
++            player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
++        }));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.waitForChunks(1500));
++        steps.add(Step.server(level -> {
++            Successions.fall(level, old, now, Hold.Cause.HARVEST.ordinal());
++            FallTestAccess.enter(level, piece[0], old, now);
++        }));
++        film(steps, y, "film_welle", 200, t -> new Vec3[] {mix(new Vec3(24.0, 13.0, south[0] + 24.0), new Vec3(-8.0, 20.0, south[0] + 20.0), t), new Vec3(0.0, 9.0, c + 12.0)});
 +        steps.add(Step.server(level -> {
 +            Takeover.stop();
 +            Successions.reset(level);
@@ -715,10 +744,10 @@ index d62bee35..79f98721 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FallGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FallGameTests.java
 new file mode 100644
-index 00000000..0fb9030e
+index 00000000..76be198f
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/FallGameTests.java
-@@ -0,0 +1,252 @@
+@@ -0,0 +1,264 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import com.mojang.serialization.DynamicOps;
@@ -924,6 +953,16 @@ index 00000000..0fb9030e
 +    }
 +
 +    /** Der Einzug: Ein Banner nach dem anderen wechselt die Farben, der neue Herrscher steht im Hof, und die Teppiche folgen. */
++    /** Sobald die ganze Burg geladen ist. */
++    private static void whenLoaded(GameTestHelper helper, BoundingBox box, int tries, Runnable then) {
++        if (Vassals.loaded(helper.getLevel(), box)) {
++            then.run();
++            return;
++        }
++        helper.assertTrue(tries > 0, "Die Burg wird nicht geladen");
++        helper.runAfterDelay(10, () -> whenLoaded(helper, box, tries - 1, then));
++    }
++
 +    private static void takeover(GameTestHelper helper) {
 +        ServerLevel level = helper.getLevel();
 +        over(level);
@@ -940,8 +979,10 @@ index 00000000..0fb9030e
 +        Realm now = FallTestAccess.pretender(level, old);
 +        Successions.fall(level, old, now, 0);
 +        helper.assertTrue(piece.realm() == now, "Die Burg gehört noch dem alten Reich");
-+        helper.runAfterDelay(30, () -> {
-+            helper.assertTrue(FallTestAccess.enter(level, piece, old, now), "Im Hof ist kein Platz");
++        whenLoaded(helper, box, 20, () -> {
++            net.minecraft.world.phys.Vec3 mid = net.minecraft.world.phys.Vec3.atBottomCenterOf(piece.center()).add(0.0, 1.0, 0.0);
++            helper.assertTrue(FallTestAccess.enter(level, piece, old, now), "Im Hof ist kein Platz: Mitte " + mid + ", Boden " + io.github.sirschrolli.kingdomsatwar.court.Court.ground(level, mid, 3)
++                    + ", Höhe " + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, piece.center().getX(), piece.center().getZ()));
 +            helper.runAfterDelay(60, () -> helper.assertTrue(Takeover.progress(now)[1] < banners.size(), "Alle Banner wechseln auf einmal"));
 +            helper.runAfterDelay(420, () -> {
 +                int wrong = 0;
@@ -2099,10 +2140,10 @@ index 00000000..009f2cd7
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Takeover.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Takeover.java
 new file mode 100644
-index 00000000..319b0b58
+index 00000000..83c12706
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Takeover.java
-@@ -0,0 +1,445 @@
+@@ -0,0 +1,462 @@
 +package io.github.sirschrolli.kingdomsatwar.war.fall;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -2185,6 +2226,7 @@ index 00000000..319b0b58
 +        final List<RealmWarriorEntity> escort = new ArrayList<>();
 +        final List<RealmWarriorEntity> kneeling = new ArrayList<>();
 +        @Nullable RealmLordEntity lord;
++        @Nullable BlockPos seat;
 +        int t;
 +        int turned;
 +        int dyed;
@@ -2275,13 +2317,15 @@ index 00000000..319b0b58
 +        banners.sort(Comparator.comparingDouble(pos -> middle.distanceToSqr(Vec3.atCenterOf(pos))));
 +        Show show = new Show(old, now, piece.getBoundingBox(), middle, piece.southYaw(), banners);
 +        RealmState state = RealmState.of(level);
-+        BlockPos seat = seat(piece, now);
++        show.seat = seat(piece, now);
++        // (brach ein Einzug mit dem Server ab, steht der Herr schon hier: Dann fängt er noch einmal von vorn an)
++        level.getEntitiesOfClass(RealmLordEntity.class, AABB.of(piece.getBoundingBox()), other -> other.fate() == RealmLordEntity.FREE).forEach(RealmLordEntity::discard);
 +        RealmLordEntity lord = Dynasty.ruler(level, now);
 +        if (lord != null) {
 +            lord.snapTo(middle.x, middle.y, middle.z, show.yaw, 0.0f);
 +            lord.setYBodyRot(show.yaw);
 +            lord.setYHeadRot(show.yaw);
-+            lord.setPost(seat == null ? BlockPos.containing(middle) : seat, piece.center());
++            lord.setPost(BlockPos.containing(middle), piece.center());
 +            lord.finalizeSpawn(level, level.getCurrentDifficultyAt(lord.blockPosition()), EntitySpawnReason.EVENT, null);
 +            lord.setPersistenceRequired();
 +            level.addFreshEntity(lord);
@@ -2330,6 +2374,12 @@ index 00000000..319b0b58
 +    /** Ein freier Platz im Hof, unter offenem Himmel, mit ein wenig Raum ringsum. */
 +    private static @Nullable Vec3 yard(ServerLevel level, RealmCastlePiece piece) {
 +        Vec3 center = Vec3.atBottomCenterOf(piece.center()).add(0.0, 1.0, 0.0);
++        for (RealmCastle.Post post : piece.plan().garrison(piece.realm())) {
++            if (WarriorRole.byId(post.role()) == WarriorRole.CAPTAIN) {
++                // der Hauptmann steht mitten im Hof: Der neue Herr tritt ihm gegenüber
++                center = Vec3.atBottomCenterOf(piece.world(new BlockPos(post.x(), post.y(), post.z()))).subtract(Vec3.directionFromRotation(0.0f, piece.southYaw()).scale(3.5));
++            }
++        }
 +        Vec3 best = null;
 +        double wish = Double.MAX_VALUE;
 +        for (int x = -9; x <= 9; x++) {
@@ -2339,13 +2389,7 @@ index 00000000..319b0b58
 +                        || level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)) > at.y + 0.6) {
 +                    continue;
 +                }
-+                int room = 0;
-+                for (int i = 0; i < 12; i++) {
-+                    double a = i * Math.PI / 6.0;
-+                    Vec3 near = ground(level, at.add(Math.cos(a) * 3.0, 0.0, Math.sin(a) * 3.0));
-+                    room += near != null && Math.abs(near.y - at.y) < 0.6 ? 1 : 0;
-+                }
-+                double cost = Math.hypot(x, z) + (12 - room) * 2.2;
++                double cost = Math.hypot(x, z) * 0.7 + walls(level, at, 3.0) * 2.4 + walls(level, at, 5.5) * 1.3;
 +                if (cost < wish) {
 +                    wish = cost;
 +                    best = at;
@@ -2353,6 +2397,17 @@ index 00000000..319b0b58
 +            }
 +        }
 +        return best;
++    }
++
++    /** Wie viele von zwölf Stellen im Kreis ringsum verbaut sind. */
++    private static int walls(ServerLevel level, Vec3 at, double far) {
++        int walls = 0;
++        for (int i = 0; i < 12; i++) {
++            double a = i * Math.PI / 6.0;
++            Vec3 near = ground(level, at.add(Math.cos(a) * far, 0.0, Math.sin(a) * far));
++            walls += near == null || Math.abs(near.y - at.y) > 0.6 ? 1 : 0;
++        }
++        return walls;
 +    }
 +
 +    // =====================================================================================
@@ -2422,6 +2477,9 @@ index 00000000..319b0b58
 +        }
 +        if (t == GOES) {
 +            done(level, show.now);
++            if (lord != null && !lord.isRemoved() && show.seat != null) {
++                lord.setPost(show.seat, BlockPos.containing(show.middle));                     // nun geht er hinauf zu seinem Thron
++            }
 +        }
 +        // seine Getreuen bleiben, bis niemand mehr hinsieht
 +        if (t > GOES) {
