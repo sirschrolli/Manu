@@ -89,5 +89,12 @@ if [ "$R" = 0 ] && [ -n "${SZENEN:-}" ]; then
   done
 fi
 # eigener Diagnosebefehl (BEFEHL='…'), läuft zuletzt im Ordner der Mod
-if [ -n "${BEFEHL:-}" ]; then echo "BEFEHL BEGINNT"; bash -c "$BEFEHL" 2>&1 | cut -c1-300 | head -400; echo "BEFEHL ENDET"; fi
+if [ -n "${BEFEHL:-}" ]; then
+  echo "BEFEHL BEGINNT"; bash -c "$BEFEHL" > /tmp/befehl.log 2>&1; cut -c1-300 /tmp/befehl.log | head -900; echo "BEFEHL ENDET"
+  # Bilder, die der Befehl nach /tmp/bilder gelegt hat
+  for f in /tmp/bilder/*.jpg; do
+    [ -e "$f" ] || continue
+    B=$(basename "$f" .jpg); echo "BILD BEGINNT $B"; base64 -w 900 "$f"; echo "BILD ENDET $B"
+  done
+fi
 echo "PROBE ENDET"
