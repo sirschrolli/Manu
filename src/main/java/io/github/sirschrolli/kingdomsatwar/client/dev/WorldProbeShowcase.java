@@ -99,7 +99,7 @@ final class WorldProbeShowcase {
         CommandSourceStack source = level.getServer().createCommandSourceStack().withSuppressedOutput().withCallback((success, result) -> worked[0] = success ? 1 : -1);
         String command = "place structure " + id + " " + x + " " + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) + " " + z;
         level.getServer().getCommands().performPrefixedCommand(source, command);
-        KingdomsAtWar.LOGGER.info("[Showcase] Getümmel: Bauwerk {}: {}", id.getPath(), worked[0] > 0 ? "steht" : "ging hier nicht");
+        KingdomsAtWar.LOGGER.info("[Showcase] Getümmel: Bauwerk {}: {} ({}/{})", id.getPath(), worked[0] > 0 ? "steht" : "ging hier nicht", x, z);
     }
 
     // ------------------------------------------------------------------ Befehle

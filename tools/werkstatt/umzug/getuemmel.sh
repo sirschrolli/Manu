@@ -12,7 +12,10 @@ printf '%s\n' onboardAccessibility:false tutorialStep:none narrator:0 skipMultip
 JAVA_TOOL_OPTIONS="-Dkingdomsatwar.showcase=${SZENE:-getuemmel}" LIBGL_ALWAYS_SOFTWARE=1 timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > /tmp/spiel.log 2>&1
 echo "SPIEL $?"; kill "$ENDET" 2>/dev/null
 
-grep -a "Getümmel\|Fertig, beende" /tmp/spiel.log | sed -E 's/^\[([0-9:]+)\] \[[^]]*\] \[[^]]*\]: /\1 /' | cut -c1-260 | head -60
+kurz() { sed -E 's/^\[([0-9:]+)\] \[[^]]*\] \[[^]]*\]: (\[Showcase\] )?/\1 /' | cut -c1-260; }
+grep -a "FEHLER .*×\|Getümmel überstanden\|ging hier nicht\|Fertig, beende" /tmp/spiel.log | kurz | head -120
+echo "-- Ablauf"; grep -a "Getümmel" /tmp/spiel.log | grep -av "FEHLER\|ging hier nicht\|Teil [2-6]:\|: steht" | kurz | head -230
+echo "-- Blockwesen ohne Block"; grep -a "Tried to load" /tmp/spiel.log | kurz | head -12
 echo "-- Fehlerhafte Wesen (mit Bericht)"
 python3 - /tmp/spiel.log <<'P'
 import collections, re, sys
