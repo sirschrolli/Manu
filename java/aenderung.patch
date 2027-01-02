@@ -91,10 +91,10 @@ index 31918bfc..e308b558 100644
          for (int i = 0; i < Math.min(room, lines.size()) && left > 0; i++) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/EmbassyShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/EmbassyShowcase.java
 new file mode 100644
-index 00000000..a4009302
+index 00000000..ab8f06d0
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/EmbassyShowcase.java
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,277 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -257,6 +257,9 @@ index 00000000..a4009302
 +                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
 +                }
 +            }
++            // (sonst käme ausgerechnet jetzt noch eine ganz gewöhnliche Gesandtschaft)
++            Goodwill.set(level, REALM, lord().getUUID(), 0);
++            Embassies.reset(level.getServer());
 +            Embassies.edge = 26.0;
 +            Smugglers.around = 1;
 +            Embargoes.impose(level, lord().getUUID(), REALM);
@@ -938,6 +941,19 @@ index 00000000..d22452ef
 +        text.add("embassy.kingdomsatwar.command.off", "All envoys and wards are gone.", "Alle Boten und Mündel sind fort.");
 +    }
 +}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EnvoyLang.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EnvoyLang.java
+index 81464d47..4bd921ac 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EnvoyLang.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/EnvoyLang.java
+@@ -68,7 +68,7 @@ final class EnvoyLang {
+         // das Fenster
+         text.add("gui.kingdomsatwar.envoy.title", "Envoy", "Gesandter");
+         text.add("gui.kingdomsatwar.envoy.title.realm", "Envoy of %s", "Gesandter von %s");
+-        text.add("gui.kingdomsatwar.envoy.ruler", "Sent by %s", "Gesandt von %s");
++        text.add("gui.kingdomsatwar.envoy.ruler", "Sent by %s", "Dort herrscht %s");
+         text.add("gui.kingdomsatwar.envoy.receive", "You receive %s", "Du erhältst %s");
+         text.add("gui.kingdomsatwar.envoy.prisoners", "Captives: %s · Paroles: %s", "In Haft: %s · Ehrenworte: %s");
+         text.add("gui.kingdomsatwar.envoy.nothing", "The court has lost its ruler – there is no one left to negotiate with.",
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
 index e560601f..a6eab79c 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/datagen/ModAdvancements.java
@@ -4308,10 +4324,10 @@ index f432521d..19967c5e 100644
          helper.assertValueEqual(before - Coins.total(player), peace.price(), "Sühnegeld");
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/EmbassyGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/EmbassyGameTests.java
 new file mode 100644
-index 00000000..87ef1d05
+index 00000000..17da7439
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/EmbassyGameTests.java
-@@ -0,0 +1,378 @@
+@@ -0,0 +1,379 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import io.github.sirschrolli.kingdomsatwar.economy.Coins;
@@ -4374,7 +4390,7 @@ index 00000000..87ef1d05
 +    static void register(RegisterGameTestsEvent event) {
 +        TownGameTests.own(event, VISIT, "embassy_visit", 1600);
 +        TownGameTests.own(event, GIFTS, "embassy_gifts", 300);
-+        TownGameTests.own(event, WARD, "embassy_ward", 1600);
++        TownGameTests.own(event, WARD, "embassy_ward", 2400);
 +        TownGameTests.own(event, TREASON, "embassy_treason", 300);
 +        TownGameTests.own(event, PLEDGE, "embassy_pledge", 400);
 +        TownGameTests.own(event, EMBARGO, "embassy_embargo", 2400);
@@ -4520,7 +4536,8 @@ index 00000000..87ef1d05
 +        helper.assertTrue(Math.floorMod(clock, 24_000L) < 12_000L, "Es ist schon Abend: " + Math.floorMod(clock, 24_000L));
 +        Wards.take(level, home.id(), REALM);
 +        helper.assertTrue(Wards.binds(level, REALM, home.id()), "Sein Reich hält sich nicht an den Frieden");
-+        ModGameTests.await(helper, () -> Wards.here(server, home.id(), REALM) != null, 100, () -> "Er kommt nicht", () -> {
++        // (ganz früh am Morgen schläft er noch)
++        ModGameTests.await(helper, () -> Wards.here(server, home.id(), REALM) != null, 740, () -> "Er kommt nicht: " + Math.floorMod(server.overworld().getOverworldClockTime(), 24_000L), () -> {
 +            RevellerEntity who = Wards.here(server, home.id(), REALM);
 +            helper.assertTrue(who.getCustomName() != null && !who.garb().isEmpty(), "Er hat keinen Namen oder trägt nicht die Farben seines Reichs");
 +            int mood = Wards.mood(server, home.id(), REALM);
