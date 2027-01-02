@@ -212,7 +212,7 @@ final class MagpieShowcase {
                 flock.birds().stream().filter(b -> b.sits).map(b -> rel(y, b.at)).min(java.util.Comparator.comparingDouble(at -> at.distanceToSqr(1.0, 29.0, 9.0))).ifPresent(at -> bird[0] = at);
             }
         }));
-        film(steps, y, "film_vogel", 110, t -> new Vec3[] {bird[0].add(mix(-2.2, 0.7, 2.6, 1.6, 0.9, 2.9, t)), bird[0].add(0.0, 0.3, 0.0)});
+        film(steps, y, "film_vogel", 110, t -> new Vec3[] {bird[0].add(mix(-1.3, 0.55, 1.5, 1.3, 0.6, 1.5, t)), bird[0].add(0.0, 0.25, 0.0)});
         film(steps, y, "film_tand", 90, t -> new Vec3[] {mix(6.0, 6.4, 15.0, 9.5, 7.6, 13.0, t), mix(3.0, 12.0, 6.0, 5.0, 12.6, 5.0, t)});
         film(steps, y, "film_tor", 90, t -> new Vec3[] {mix(2.0, 1.8, 15.0, 0.2, 1.5, 7.2, t), mix(0.0, 3.0, 0.0, 0.0, 0.4, 0.0, t)});
         steps.add(Step.screenshot("tor"));
@@ -277,7 +277,7 @@ final class MagpieShowcase {
 
     private static void say(Deque<Step> steps, String shot) {
         steps.add(Step.hud(true));
-        steps.add(Step.waitTicks(16));
+        steps.add(Step.waitTicks(70));                                                         // (bis der Satz ganz dasteht)
         steps.add(Step.screenshot(shot));
         steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
         steps.add(Step.hud(false));

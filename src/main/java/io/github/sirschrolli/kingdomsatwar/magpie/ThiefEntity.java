@@ -147,7 +147,7 @@ public class ThiefEntity extends BanditEntity implements TalkPayload.Partner {
 
     @Override
     public String fencing() {
-        return this.mood() == HOME && !this.isCaptive() && !this.stayed().startsWith("!") ? "alltag" : "dieb";
+        return this.mood() == HOME && !this.isCaptive() && !this.stayed().startsWith("!") && !this.stayed().equals("matte") ? "alltag" : "dieb";
     }
 
     /** Schnell und hinterhältig. */
