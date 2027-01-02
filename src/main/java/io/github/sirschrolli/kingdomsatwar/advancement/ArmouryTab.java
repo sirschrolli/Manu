@@ -149,6 +149,7 @@ final class ArmouryTab {
         trophy(trophies, "water_dragon_scale", "water_dragon_boss");
         trophy(trophies, "shadow_heart", "shadow_dragon_boss");
         trophy(trophies, "star_shard", "asteria");
+        trophy(trophies, "iridia_scale", "iridia");
     }
 
     // =====================================================================================
@@ -208,6 +209,7 @@ final class ArmouryTab {
         trophy(boss, "tuning_fork", "sordin");
         trophy(boss, "bannhammer", "anni_troll");
         trophy(boss, "master_die", "dungeon_master");
+        trophy(boss, "iridia_blade", "iridia");
         trophy(boss, "creator_scepter", "schrolli");
         trophy(boss, "heaven_spear", "schrolli");
         trophy(boss, "light_blade", "schrolli");
@@ -264,6 +266,7 @@ final class ArmouryTab {
         trophy(gear, "fae_elytra", "moth_queen");
         trophy(gear, "star_wings", "asteria");
         trophy(gear, "glitch_wings", "anni_troll");
+        trophy(gear, "iridia_wings", "iridia");
         trophy(gear, "creator_wings", "schrolli");
         trophy(gear, "creator_halo", "schrolli");
         trophy(gear, "creator_rings", "schrolli");

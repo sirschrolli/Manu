@@ -233,7 +233,25 @@ def falter_clips() -> list[Clip]:
             h.dreh("fuehler_" + n, -18 * zerrt)
         h.glut = 0.45 + 0.2 * h.zittern(5.0)
 
-    return [Clip("ruhe", 220, True, schweben), Clip("steckt", 40, True, steckt), Clip("gleiten", 160, True, gleiten), Clip("augen", 86, False, augen, marken={"offen": 30, "zu": 74}),
+    def sitzen(h):                                                                               # (der kleine Falter:) er sitzt, die Flügel stehen zusammengelegt über dem Rücken, einmal breitet er sie weit in die Sonne
+        h.dreh("leib", -7)
+        h.dreh("kopf", 4)
+        for i in range(1, 6):
+            h.dreh(f"hinter{i}", -1.5)
+        for v, n in SEITEN:
+            h.dreh("b1o_" + n, 26, 0, v * 10).dreh("b1u_" + n, -40).dreh("b1f_" + n, 30)
+            h.dreh("b2o_" + n, 6, 0, v * 12).dreh("b2u_" + n, 4)
+            h.dreh("b3o_" + n, -14, 0, v * 10).dreh("b3u_" + n, 10)
+        sonne = kf(h.t, (0, 0.0), (96, 0.0), (124, 1.0), (176, 1.0), (200, 0.0), (240, 0.0))
+        atem = h.welle(0.25, 0.1)
+        zu = 70 + 6 * atem
+        fluegel(h, zu + (24 + 5 * atem - zu) * sonne, zu - 7 + (16 + 4 * atem - zu + 7) * sonne, 5 - 9 * sonne, 4 - 8 * sonne, -4 + 10 * sonne, 0, 6 * (1 - sonne))
+        for v, n in SEITEN:
+            h.dreh("fuehler_" + n, 4 * h.welle(0.5, 0.0 if v > 0 else 0.3), 0, v * 4 * h.welle(0.35, 0.2))
+            h.dreh("fuehler2_" + n, 6 * h.welle(0.7, 0.2 if v > 0 else 0.5))
+        h.glut = 0.8 + 0.15 * h.welle(0.25)
+
+    return [Clip("ruhe", 220, True, schweben), Clip("sitzen", 240, True, sitzen), Clip("steckt", 40, True, steckt), Clip("gleiten", 160, True, gleiten), Clip("augen", 86, False, augen, marken={"offen": 30, "zu": 74}),
             Clip("sturm", 78, False, sturm, marken={"los": 26, "ende": 72}), Clip("spinnen", 52, False, spinnen, marken={"eins": 17, "zwei": 24, "drei": 31}),
             Clip("schwarm", 62, False, schwarm, marken={"los": 14, "ende": 50}), Clip("sturz", 40, True, sturz), Clip("krallen", 26, False, krallen, marken={"links": 9, "rechts": 15}),
             Clip("treffer", 12, False, treffer), Clip("schlupf", 90, False, schlupf, marken={"auf": 72}), Clip("tod", 110, False, tod)]

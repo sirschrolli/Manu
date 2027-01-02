@@ -376,6 +376,8 @@ public final class ModGameTests {
         MagpieGameTests.init();     // seit 2.0: die Diebesgilde
         GamesGameTests.init();      // seit 2.0: die Große Arena
         TerraceGameTests.init();    // seit 2.0: die Hängenden Gärten
+        IridiaGameTests.init();     // seit 2.0: der Schmetterlings-Boss
+        IridiaLootGameTests.init();
         OwnersGameTests.init();
         RuinGameTests.init();       // seit 2.0, Teil 10: Flüchtlinge und geplünderte Dörfer
         OwnTroopGameTests.init();   // seit 2.0: die eigenen Soldaten
@@ -693,6 +695,8 @@ public final class ModGameTests {
         MagpieGameTests.register(event);
         GamesGameTests.register(event);
         TerraceGameTests.register(event);
+        IridiaGameTests.register(event);
+        IridiaLootGameTests.register(event);
         OwnersGameTests.register(event);
         OwnTroopGameTests.register(event);
         RogueGameTests.register(event);

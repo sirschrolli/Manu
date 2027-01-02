@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * Der Flugbann (seit 0.82): Wen der Bannpfeil eines Bosses trifft, der kann eine Weile nicht gleiten – Elytren und alle
  * Schwingen tragen nicht (das Merkmal „Gleitflug“ ist abgeschaltet, siehe {@code ModEffects#FLIGHT_BAN}). Damit der Sturz
  * nicht gleich das Ende ist, tut er um 60 % weniger weh. Milch und Totems heben den Bann nicht auf; gute Schwingen
- * verkürzen ihn (Feen-Elytren um 15 %, Sternenschwingen um 30 %, Fehlerflügel um 40 %, die Schwingen des Schöpfers
+ * verkürzen ihn (Feen-Elytren um 15 %, Iridias Flügel um 25 %, Sternenschwingen um 30 %, Fehlerflügel um 40 %, die Schwingen des Schöpfers
  * um 60 %).
  */
 @EventBusSubscriber(modid = KingdomsAtWar.MODID)
@@ -45,6 +45,9 @@ public final class FlightBan {
         }
         if (StarWings.wearing(entity)) {
             return 0.7f;
+        }
+        if (io.github.sirschrolli.kingdomsatwar.iridia.IridiaWings.wearing(entity)) {
+            return 0.75f;
         }
         if (FaeElytra.wearing(entity)) {
             return 0.85f;

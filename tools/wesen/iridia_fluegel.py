@@ -207,8 +207,8 @@ def male(f: Form, saat: int = 1):
                 ex=ex, ez=ez, ar=ar, rho=rho, x=x, z=z, rand=rand, relief=relief)
 
 
-def fertig(d):
-    """Setzt die Teile zusammen: (Farbe, Leuchten) als RGBA; dazu, was nur die Augen leuchten lässt."""
+def fertig(d, pfau=None):
+    """Setzt die Teile zusammen: (Farbe, Leuchten) als RGBA; dazu, was nur die Augen leuchten lässt. ``pfau``: statt des Raubtierauges ein runder Fleck wie beim Tagpfauenauge (drei Farben)."""
     f, l, a = d["farbe"].copy(), d["leucht"].copy(), d["alpha"].copy()
     dunkel = d["dunkel"]
     blei = d["blei"] | d["saum"] | d["kante"]
@@ -222,6 +222,22 @@ def fertig(d):
     a[d["perle"]] = 255
     # Auge: Ring aus Blei, Gold, Rubin, Bernstein mit Strahlen, schwarzer Spalt, ein Glanzpunkt
     lid, ar = d["lid"], d["ar"]
+    if pfau is not None:
+        er = np.hypot(d["ex"], d["ez"]) / ar
+        for bis, farbe, gl in ((1.10, dunkel, 0.0), (0.98, _rgb(pfau[0]), 0.6), (0.76, _rgb(pfau[1]), 0.6), (0.50, _rgb(pfau[2]), 0.3)):
+            m = er < bis
+            f[m], l[m] = farbe, gl
+        pkt = np.hypot(d["ex"] + ar * 0.20, d["ez"] - ar * 0.20) < ar * 0.15
+        f[pkt], l[pkt] = (255, 255, 250), 1.0
+        a[er < 1.10] = 255
+        weg = ~d["maske"]
+        bild = np.zeros((*f.shape[:2], 4), np.uint8)
+        bild[..., :3] = np.clip(f, 0, 255)
+        bild[..., 3] = np.where(weg, 0, a)
+        glut = bild.copy()
+        glut[..., 3] = np.where(weg, 0, np.clip(l * 255, 0, 255))
+        glut[glut[..., 3] == 0] = 0
+        return bild, glut, np.zeros_like(bild)
     im = lid < 1.34
     f[im], l[im], a[im] = dunkel, 0.0, 255
     for bis, farbe, gl in ((1.22, (255, 214, 92), 0.55), (1.10, (232, 62, 46), 0.50), (1.00, None, 0.0)):
@@ -257,9 +273,9 @@ def fertig(d):
     return bild, glut, nur
 
 
-def tafel():
+def tafel(vorn=VORN, hinten=HINTEN, pfau=None):
     """Beide Flügel einer Seite auf einem Bild: (Farbe, Leuchten, Augen, {Name: (Spalte, Zeile, x0, z1)})."""
-    teile = [(f.name, d, *fertig(d)) for f, d in ((VORN, male(VORN, 3)), (HINTEN, male(HINTEN, 8)))]
+    teile = [(f.name, d, *fertig(d, pfau)) for f, d in ((vorn, male(vorn, 3)), (hinten, male(hinten, 8)))]
     b = sum(t[2].shape[1] for t in teile) + 2
     h = max(t[2].shape[0] for t in teile)
     aus = [np.zeros((h, b, 4), np.uint8) for _ in range(3)]

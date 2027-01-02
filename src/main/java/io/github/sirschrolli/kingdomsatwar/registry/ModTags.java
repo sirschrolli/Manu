@@ -366,6 +366,7 @@ public final class ModTags {
         public static final TagKey<Item> REPAIRS_TIDE_SPEAR = mod("repairs_tide_spear");
         public static final TagKey<Item> REPAIRS_GLIDER = mod("repairs_wyvernit_glider");
         public static final TagKey<Item> REPAIRS_FAE_ELYTRA = mod("repairs_fae_elytra");
+        public static final TagKey<Item> REPAIRS_IRIDIA = mod("repairs_iridia");
         /** Mondstein repariert die Mondsteinrüstung und den Hüterhammer (seit 0.96). */
         public static final TagKey<Item> REPAIRS_MOONSTONE_ARMOR = mod("repairs_moonstone_armor");
         public static final TagKey<Item> REPAIRS_KEEPER_MAUL = mod("repairs_keeper_maul");

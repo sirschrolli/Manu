@@ -257,6 +257,8 @@ public final class ClientSetup {
         io.github.sirschrolli.kingdomsatwar.client.renderer.golem.GolemRenderers.registerSpecialRenderers(event);
         event.register(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("world_eater_trophy"),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.abyss.WorldEaterTrophyRenderer.ItemRenderer.Unbaked.MAP_CODEC);
+        event.register(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("iridia_blade"),
+                io.github.sirschrolli.kingdomsatwar.client.renderer.iridia.ScaleBladeRenderer.Unbaked.MAP_CODEC);
         event.register(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("creator_ware"),
                 io.github.sirschrolli.kingdomsatwar.client.renderer.creator.CreatorWareRenderer.Unbaked.MAP_CODEC);
     }

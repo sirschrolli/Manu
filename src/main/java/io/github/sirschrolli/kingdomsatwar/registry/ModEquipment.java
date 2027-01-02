@@ -50,6 +50,8 @@ public final class ModEquipment {
      * Heiligenschein nicht als Gegenstand auf den Kopf setzt).
      */
     public static final ResourceKey<EquipmentAsset> CREATOR_GEAR_ASSET = asset("creator_gear");
+    /** Iridias Flügel (seit 2.0): Minecraft zeichnet dafür nichts, das tut die IridiaWingsLayer. */
+    public static final ResourceKey<EquipmentAsset> IRIDIA_WINGS_ASSET = asset("iridia_wings");
     public static final ResourceKey<EquipmentAsset> STEEL_DRAGON_ARMOR_ASSET = asset("steel_dragon_armor");
     public static final ResourceKey<EquipmentAsset> DRACONIUM_DRAGON_ARMOR_ASSET = asset("draconium_dragon_armor");
     public static final Map<DragonType, ResourceKey<EquipmentAsset>> SCALE_ASSETS = new EnumMap<>(DragonType.class);

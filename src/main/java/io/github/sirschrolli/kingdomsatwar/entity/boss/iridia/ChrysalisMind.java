@@ -20,6 +20,8 @@ final class ChrysalisMind {
     static final int PULSE_AT = 32;
     private static final double PULSE_RANGE = 10.0;
     private static final int MOST_FLITTERS = 14;
+    private static final net.minecraft.world.item.DyeColor[] GLASS = {net.minecraft.world.item.DyeColor.LIGHT_BLUE, net.minecraft.world.item.DyeColor.CYAN, net.minecraft.world.item.DyeColor.ORANGE,
+            net.minecraft.world.item.DyeColor.YELLOW, net.minecraft.world.item.DyeColor.MAGENTA};
     /** So hoch über dem Boden hängt sie. */
     private static final double HANGS = 0.7;
 
@@ -124,8 +126,12 @@ final class ChrysalisMind {
         i.shake(level, 1.0f, 18, 60.0);
         Vec3 at = i.position().add(0.0, 9.0, 0.0);
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 90, 2.0, 4.5, 2.0, 0.25);
+        for (net.minecraft.world.item.DyeColor dye : GLASS) {                                       // die bunten Scheiben der Hülle fliegen davon
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.STAINED_GLASS.pick(dye).defaultBlockState()),
+                    at.x, at.y, at.z, 60, 2.2, 5.0, 2.2, 0.6);
+        }
         i.become(IridiaForm.BUTTERFLY);
-        i.setPos(i.getX(), i.getY() + 5.6, i.getZ());
+        i.setPos(i.getX(), i.getY() + 9.2 - IridiaEntity.FLOATS, i.getZ());
         i.hatched(this.early);
     }
 }

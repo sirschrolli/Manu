@@ -71,6 +71,7 @@ public class ModRecipeProvider extends RecipeProvider {
         armoryRecipes();
         heroArmsRecipes();
         creatorRecipes();
+        iridiaRecipes();
         naturalChains();
         mirrorRecipes();
         secretRecipes();
@@ -228,6 +229,19 @@ public class ModRecipeProvider extends RecipeProvider {
     // =====================================================================================
     // Schrolli der Schöpfer (0.75)
     // =====================================================================================
+
+    /** Aus Iridias Schuppen (2.0): ihre Klinge um einen Kern aus Netherit, ihre Flügel an einem Gerüst aus Wyvernit. */
+    private void iridiaRecipes() {
+        Item scale = io.github.sirschrolli.kingdomsatwar.registry.Iridia.SCALE.get();
+        shaped(RecipeCategory.COMBAT, io.github.sirschrolli.kingdomsatwar.registry.Iridia.BLADE.get())
+                .pattern("SSS").pattern("SNS").pattern("SHS")
+                .define('S', scale).define('N', Items.NETHERITE_INGOT).define('H', ModItems.REINFORCED_HANDLE.get())
+                .unlockedBy(getHasName(scale), has(scale)).save(output, key("iridia_blade"));
+        shaped(RecipeCategory.TRANSPORTATION, io.github.sirschrolli.kingdomsatwar.registry.Iridia.WINGS.get())
+                .pattern("SWS").pattern("SSS").pattern("S S")
+                .define('S', scale).define('W', ModItems.WYVERNIT.get())
+                .unlockedBy(getHasName(scale), has(scale)).save(output, key("iridia_wings"));
+    }
 
     private void creatorRecipes() {
         Item spark = io.github.sirschrolli.kingdomsatwar.registry.CreatorBlocks.CREATOR_SPARK.get();

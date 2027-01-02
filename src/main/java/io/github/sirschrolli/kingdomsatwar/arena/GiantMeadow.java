@@ -47,7 +47,12 @@ public final class GiantMeadow {
 
     /** Der Auftrag, die Wiese um {@code center} zu bauen (oder wieder herzurichten), Stück für Stück. */
     public static StagePlan.Job begin(ServerLevel arena, BlockPos center) {
-        return StagePlan.of(PLAN).job(arena, center.below(), BUILD, null).bare();
+        return begin(arena, center, BUILD);
+    }
+
+    /** Wie oben, aber nur so weit um die Mitte (für Prüfungen). */
+    public static StagePlan.Job begin(ServerLevel arena, BlockPos center, int radius) {
+        return StagePlan.of(PLAN).job(arena, center.below(), radius, null).bare();
     }
 
     /** Baut die Wiese auf einmal und stellt die Raupe hinein (für Prüfungen; sonst entsteht sie nebenher, siehe IridiaCall). */

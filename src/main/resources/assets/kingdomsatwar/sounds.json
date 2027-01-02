@@ -25862,5 +25862,83 @@
       }
     ],
     "subtitle": "subtitles.kingdomsatwar.war.march"
+  },
+  "entity.iridia.little_munch": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/little_munch1"
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/little_munch2"
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/little_munch3"
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.little_munch"
+  },
+  "entity.iridia.little_chirp": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/little_chirp1"
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/little_chirp2"
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/little_chirp3"
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/little_chirp4"
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.little_chirp"
+  },
+  "entity.iridia.little_chime": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/little_chime1",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/little_chime2",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/little_chime3",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/little_chime4",
+        "attenuation_distance": 18
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.little_chime"
+  },
+  "entity.iridia.blade_swarm": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/blade_swarm1",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.blade_swarm"
+  },
+  "entity.iridia.wings_beat": {
+    "sounds": [
+      {
+        "name": "kingdomsatwar:entity/iridia/wings_beat1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/wings_beat2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "kingdomsatwar:entity/iridia/wings_beat3",
+        "attenuation_distance": 40
+      }
+    ],
+    "subtitle": "subtitles.kingdomsatwar.entity.iridia.wings_beat"
   }
 }

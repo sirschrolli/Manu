@@ -635,6 +635,14 @@ final class Showcase {
                         PirateShowcase.pirates(steps);
                     } else if (scene.equals("burg")) {
                         BurgShowcase.castle(steps);
+                    } else if (scene.equals("iridia")) {
+                        IridiaShowcase.stills(steps);
+                    } else if (scene.equals("iridia_ruf")) {
+                        IridiaShowcase.call(steps);
+                    } else if (scene.equals("iridia_beute")) {
+                        IridiaLootShowcase.stills(steps);
+                    } else if (scene.equals("iridia_beute_film")) {
+                        IridiaLootShowcase.films(steps);
                     } else if (scene.equals("garten")) {
                         GartenShowcase.gardens(steps);
                     } else if (scene.equals("spiegel")) {

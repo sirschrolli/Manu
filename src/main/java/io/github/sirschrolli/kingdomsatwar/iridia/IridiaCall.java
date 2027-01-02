@@ -200,10 +200,10 @@ public final class IridiaCall {
         return Commands.literal("falter").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
             ServerPlayer player = context.getSource().getPlayerOrException();
             if (!begin(player)) {
-                context.getSource().sendFailure(Component.translatable("command.kingdomsatwar.iridia.busy"));
+                context.getSource().sendFailure(Component.translatable("command.kingdomsatwar.iridia.busy", player.getDisplayName()));
                 return 0;
             }
-            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.iridia.called"), true);
+            context.getSource().sendSuccess(() -> Component.translatable("command.kingdomsatwar.iridia.called", player.getDisplayName()), true);
             return 1;
         });
     }

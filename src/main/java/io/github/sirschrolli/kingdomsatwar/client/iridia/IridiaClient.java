@@ -92,6 +92,8 @@ public final class IridiaClient {
         event.registerEntityRenderer(Iridia.BRISTLE.get(), BristleRenderer::new);
         event.registerEntityRenderer(Iridia.WHIRL.get(), PetalWhirlRenderer::new);
         event.registerEntityRenderer(Iridia.SWARM.get(), LiftSwarmRenderer::new);
+        event.registerEntityRenderer(Iridia.LITTLE_IRIDIA.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.iridia.LittleIridiaRenderer::new);
+        event.registerEntityRenderer(Iridia.BLADE_FLITTER.get(), io.github.sirschrolli.kingdomsatwar.client.renderer.iridia.BladeFlitterRenderer::new);
     }
 
     @SubscribeEvent
@@ -125,7 +127,7 @@ public final class IridiaClient {
             return;
         }
         if (hexNow > 0.06f && player.level().getEntity(source) instanceof IridiaEntity iridia && !player.isSpectator()) {
-            drag(player, iridia.position().add(0.0, 4.6, 0.0));
+            drag(player, iridia.position().add(0.0, IridiaEntity.FLOATS + 1.0, 0.0));
         }
     }
 

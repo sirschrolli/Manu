@@ -56,6 +56,7 @@ public final class ModNetwork {
         toServer(registrar, FishBagTakePayload.TYPE, FishBagTakePayload.STREAM_CODEC, FishBagTakePayload::handle);
         toServer(registrar, HealPayload.TYPE, HealPayload.STREAM_CODEC, HealPayload::handle);
         toServer(registrar, FaeFlapPayload.TYPE, FaeFlapPayload.STREAM_CODEC, FaeFlapPayload::handle);
+        toServer(registrar, IridiaWingPayload.TYPE, IridiaWingPayload.STREAM_CODEC, IridiaWingPayload::handle);
         toServer(registrar, StarBoostPayload.TYPE, StarBoostPayload.STREAM_CODEC, StarBoostPayload::handle);
         toServer(registrar, CreatorBoostPayload.TYPE, CreatorBoostPayload.STREAM_CODEC, CreatorBoostPayload::handle);
         toServer(registrar, CreatorLeapPayload.TYPE, CreatorLeapPayload.STREAM_CODEC, CreatorLeapPayload::handle);

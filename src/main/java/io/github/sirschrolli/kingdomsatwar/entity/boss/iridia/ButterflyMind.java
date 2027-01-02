@@ -84,7 +84,7 @@ final class ButterflyMind {
             case STUCK -> this.speed = Vec3.ZERO;
             case CLAWS -> this.claws(level, prey, t);
             case WEARY -> {
-                this.hover(prey, 9.0, 1.2, 0.22);
+                this.hover(prey, 9.0, 1.0, 0.22);
                 if (t % 12 == 0) {
                     Vec3 h = i.head();
                     level.sendParticles(ParticleTypes.WAX_OFF, h.x, h.y + 1.5, h.z, 6, 0.8, 0.3, 0.8, 0.5);
@@ -216,7 +216,7 @@ final class ButterflyMind {
         Vec3 from = i.position().subtract(prey.position());
         this.orbit = Mth.atan2(from.z, from.x) + this.way * 0.34;
         double far = 9.5 + 2.5 * Mth.sin(i.tickCount * 0.021f);
-        double high = 2.4 + 1.3 * Mth.sin(i.tickCount * 0.047f);
+        double high = 2.6 + 1.1 * Mth.sin(i.tickCount * 0.047f);
         Vec3 goal = prey.position().add(Math.cos(this.orbit) * far, 0.0, Math.sin(this.orbit) * far);
         this.glide(new Vec3(goal.x, this.ground(goal.x, goal.z) + high, goal.z), i.furious() ? 0.50 : 0.40, 0.10);
         this.look(prey.position(), 8.0f);
@@ -273,7 +273,7 @@ final class ButterflyMind {
         IridiaEntity i = this.iridia;
         int open = IridiaAct.EYES.at("offen");
         int shut = IridiaAct.EYES.at("zu");
-        this.hover(prey, 11.0, 1.0, 0.25);
+        this.hover(prey, 11.0, 2.2, 0.25);
         if (t == 3) {
             i.voice(Iridia.EYES_WARN.get(), 3.0f, 1.0f);
         }
@@ -284,7 +284,7 @@ final class ButterflyMind {
             this.calm(level);
             return;
         }
-        Vec3 eye = i.position().add(0.0, 4.6, 0.0);
+        Vec3 eye = i.position().add(0.0, IridiaEntity.FLOATS + 1.0, 0.0);
         for (ServerPlayer player : level.players()) {
             if (!IridiaEntity.fair(player) || player.distanceToSqr(i) > 46.0 * 46.0) {
                 continue;
@@ -353,7 +353,7 @@ final class ButterflyMind {
         IridiaEntity i = this.iridia;
         int go = IridiaAct.STORM.at("los");
         int stop = IridiaAct.STORM.at("ende");
-        this.hover(prey, 12.5, 1.6, 0.2);
+        this.hover(prey, 12.5, 2.6, 0.2);
         if (t == 3) {
             i.voice(Iridia.STORM_WARN.get(), 3.0f, 1.0f);
         }
@@ -370,7 +370,7 @@ final class ButterflyMind {
             return;
         }
         Vec3 f = i.ahead();
-        Vec3 from = i.position().add(0.0, 3.6, 0.0);
+        Vec3 from = i.position().add(0.0, IridiaEntity.FLOATS, 0.0);
         if (t % 2 == 0) {
             for (int k = 0; k < 3; k++) {
                 Vec3 p = from.add(f.scale(2.0)).add((i.getRandom().nextDouble() - 0.5) * 9.0, (i.getRandom().nextDouble() - 0.5) * 5.0, (i.getRandom().nextDouble() - 0.5) * 9.0);
@@ -404,18 +404,18 @@ final class ButterflyMind {
 
     private void silk(ServerLevel level, @Nullable LivingEntity prey, int t) {
         IridiaEntity i = this.iridia;
-        this.hover(prey, 11.0, 2.0, 0.25);
+        this.hover(prey, 11.0, 2.6, 0.25);
         if (t == 2) {
             i.voice(Iridia.SPIT_WARN.get(), 2.6f, 1.2f);
         }
         if (prey != null && (t == IridiaAct.SILK.at("eins") || t == IridiaAct.SILK.at("zwei") || t == IridiaAct.SILK.at("drei"))) {
-            CaterpillarMind.silk(level, i, prey, i.position().add(0.0, 1.5, 0.0).add(i.ahead().scale(2.4)), 1.35);
+            CaterpillarMind.silk(level, i, prey, i.position().add(0.0, IridiaEntity.FLOATS - 2.1, 0.0).add(i.ahead().scale(2.4)), 1.35);
         }
     }
 
     private void swarm(ServerLevel level, @Nullable LivingEntity prey, int t) {
         IridiaEntity i = this.iridia;
-        this.hover(prey, 12.0, 3.2, 0.25);
+        this.hover(prey, 12.0, 3.6, 0.25);
         if (t == 3) {
             i.voice(Iridia.SWARM_CALL.get(), 3.4f, 1.0f);
         }
@@ -461,7 +461,7 @@ final class ButterflyMind {
         Vec3 run = prey instanceof ServerPlayer player ? player.getKnownMovement() : prey.getDeltaMovement();
         Vec3 at = prey.position().add(run.multiply(1.0, 0.0, 1.0).scale(5.0));
         this.mark = new Vec3(at.x, this.ground(at.x, at.z), at.z);
-        this.dive = this.mark.subtract(i.position()).normalize();
+        this.dive = this.mark.add(0.0, -1.1, 0.0).subtract(i.position()).normalize();
         i.face(IridiaEntity.yawTo(i.position(), this.mark));
         i.act(IridiaAct.DIVE);
         i.voice(Iridia.DIVE.get(), 4.0f, 1.0f);
@@ -471,7 +471,7 @@ final class ButterflyMind {
         IridiaEntity i = this.iridia;
         double v = Math.min(1.7, 0.5 + t * 0.14);
         Vec3 next = i.position().add(this.dive.scale(v));
-        double low = this.ground(next.x, next.z) + 0.3;
+        double low = this.ground(next.x, next.z) - 1.1;                                          // (die Sicheln bohren sich in den Boden)
         if (next.y > low && t < IridiaAct.DIVE.ticks - 1) {
             i.setPos(next.x, next.y, next.z);
             return;
@@ -497,7 +497,7 @@ final class ButterflyMind {
 
     private void claws(ServerLevel level, @Nullable LivingEntity prey, int t) {
         IridiaEntity i = this.iridia;
-        this.hover(prey, 3.6, 0.9, 0.42);
+        this.hover(prey, 3.6, 0.0, 0.42);
         if (t == 2) {
             i.voice(Iridia.CLAW_WARN.get(), 2.2f, 1.0f);
         }

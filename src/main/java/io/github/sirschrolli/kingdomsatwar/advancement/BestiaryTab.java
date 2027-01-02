@@ -382,6 +382,7 @@ final class BestiaryTab {
         faced(great, "asteria", "sternwarte", "star_lance");
         faced(great, "phasmor", "phasenheiligtum", "phase_blade");
         faced(great, "moth_queen", "mondhain", "fae_elytra");
+        faced(great, "iridia", Where.BUTTERFLIES, "iridia_scale");
         faced(great, "miss_mystik", "zauberbuehne", "mystic_top_hat");
         faced(great, "stone_keeper", "mondsteinbruch", "keeper_maul");
         faced(great, "soul_shepherd", "seelenpferch", "shepherd_crook");

@@ -80,6 +80,74 @@ final class IridiaLang {
         subtitle(text, "death", "Iridia's song breaks off", "Iridias Lied bricht ab");
         subtitle(text, "shatter", "Iridia shatters", "Iridia zerspringt");
         subtitle(text, "dew", "Dewdrop bursts", "Tautropfen zerplatzt");
+        subtitle(text, "little_munch", "Little caterpillar munches", "Kleine Raupe knabbert");
+        subtitle(text, "little_chirp", "Little caterpillar chirps", "Kleine Raupe fiept");
+        subtitle(text, "little_chime", "Little butterfly chimes", "Kleiner Falter klingelt");
+        subtitle(text, "blade_swarm", "Glass butterflies swarm out", "Glasfalter schwärmen aus");
+        subtitle(text, "wings_beat", "Glass wings beat", "Gläserne Flügel schlagen");
+        loot(text);
+    }
+
+    /** Was sie zurücklässt: Schuppen, Flügel, Klinge und die kleine Raupe. */
+    private static void loot(WarLang.Text text) {
+        text.add("item.kingdomsatwar.iridia_scale", "Iridescent Scale", "Schillerschuppe");
+        lore(text, "iridia_scale", "A scale from Iridia's wing. It still shimmers.", "Eine Schuppe aus Iridias Flügel. Sie schillert noch.",
+                "Forge her blade or craft her wings from it, and mend both.", "Daraus werden ihre Klinge und ihre Flügel, und beides lässt sich damit flicken.");
+        text.add("item.kingdomsatwar.iridia_wings", "Iridia's Wings", "Iridias Flügel");
+        lore(text, "iridia_wings", "Her own wings, shrunk to human size.", "Ihre eigenen Flügel, geschrumpft auf Menschenmaß.",
+                "Worn on the chest, they glide like an elytra.", "Am Oberkörper getragen gleiten sie wie Elytren.",
+                "Jump while gliding: one beat carries you upwards.", "Springen im Flug: Ein Flügelschlag trägt dich nach oben.",
+                "After three beats they need to touch the ground.", "Nach drei Schlägen müssen sie erst wieder landen.",
+                "They catch you when you hit a wall.", "Prallst du gegen eine Wand, fangen sie den Stoß ab.");
+        text.add("item.kingdomsatwar.iridia_blade", "Scale Blade", "Schuppenklinge");
+        lore(text, "iridia_blade", "A pane from her wing, set in lead.", "Eine Scheibe aus ihrem Flügel, in Blei gefasst.",
+                "Every full swing sets a glass butterfly on your target.", "Jeder volle Hieb hetzt einen Glasfalter auf den Getroffenen.",
+                "Right-click: a whole swarm falls upon everything in front of you.", "Rechtsklick: Ein ganzer Schwarm fällt über alles vor dir her.",
+                "Then new scales need 15 seconds to grow.", "Danach brauchen neue Schuppen 15 Sekunden zum Nachwachsen.",
+                "It comes from Iridia, and it is still hungry.", "Sie kommt von Iridia, und hungrig ist sie immer noch.");
+        // ---- die kleine Raupe
+        text.add("item.kingdomsatwar.little_iridia", "Little Iridia", "Kleine Iridia");
+        text.add("item.kingdomsatwar.little_iridia.egg", "Shimmering Egg", "Schillerndes Ei");
+        text.add("item.kingdomsatwar.little_iridia.caterpillar", "Little Caterpillar", "Kleine Raupe");
+        text.add("item.kingdomsatwar.little_iridia.chrysalis", "Little Chrysalis", "Kleine Puppe");
+        text.add("item.kingdomsatwar.little_iridia.butterfly", "%s Butterfly", "%s Falter");
+        text.add("color.kingdomsatwar.little_iridia.bunt", "Thousand-Coloured", "Tausendfarbiger");
+        text.add("color.kingdomsatwar.little_iridia.rose", "Rose-Red", "Rosenroter");
+        text.add("color.kingdomsatwar.little_iridia.sonne", "Sun-Yellow", "Sonnengelber");
+        text.add("color.kingdomsatwar.little_iridia.himmel", "Sky-Blue", "Himmelblauer");
+        text.add("color.kingdomsatwar.little_iridia.wald", "Forest-Green", "Waldgrüner");
+        text.add("color.kingdomsatwar.little_iridia.nacht", "Night-Violet", "Nachtvioletter");
+        text.add("color.kingdomsatwar.little_iridia.schnee", "Snow-White", "Schneeweißer");
+        lore(text, "little_iridia.egg", "Something inside is already nibbling at the shell.", "Darin knabbert schon etwas an der Schale.",
+                "Place it on the ground: a little caterpillar hatches, and it's yours.", "Auf den Boden legen: Eine kleine Raupe schlüpft und gehört dir.",
+                "It eats leaves and flowers.", "Sie frisst Blätter und Blüten.");
+        lore(text, "little_iridia.caterpillar", "Eaten: %s of %s", "Gefressen: %s von %s",
+                "Flowers colour its wings, leaves turn them forest green.", "Blüten färben ihre Flügel, Blätter machen sie waldgrün.",
+                "Four different flower colours: as colourful as Iridia.", "Vier verschiedene Blütenfarben: so bunt wie Iridia.");
+        lore(text, "little_iridia.chrysalis", "It sleeps and transforms.", "Sie schläft und verwandelt sich.",
+                "That takes about five minutes, in your bag too.", "Das dauert etwa fünf Minuten, auch in deiner Tasche.",
+                "Place it on the ground: when it's done, your butterfly hatches.", "Auf den Boden legen: Ist sie so weit, schlüpft dein Falter.");
+        lore(text, "little_iridia.butterfly", "Flies with you and catches you when you fall a long way.", "Fliegt mit dir und fängt dich auf, wenn du tief stürzt.",
+                "Scatters pollen over your fields.", "Streut Blütenstaub über deine Felder.",
+                "Place it on the ground: it takes wing.", "Auf den Boden setzen: Er fliegt los.");
+        text.add("entity.kingdomsatwar.little_iridia", "Little Iridia", "Kleine Iridia");
+        text.add("entity.kingdomsatwar.little_iridia.caterpillar", "Little Caterpillar", "Kleine Raupe");
+        text.add("entity.kingdomsatwar.little_iridia.chrysalis", "Little Chrysalis", "Kleine Puppe");
+        text.add("entity.kingdomsatwar.little_iridia.butterfly", "Little Butterfly", "Kleiner Falter");
+        text.add("entity.kingdomsatwar.blade_flitter", "Glass Butterfly", "Glasfalter");
+        text.add("message.kingdomsatwar.little_iridia.born", "A little caterpillar! Feed it leaves and flowers.", "Eine kleine Raupe! Füttere sie mit Blättern und Blüten.");
+        text.add("message.kingdomsatwar.little_iridia.waits", "Waits here for you.", "Wartet hier auf dich.");
+        text.add("message.kingdomsatwar.little_iridia.follows", "Comes with you.", "Kommt mit dir.");
+        text.add("message.kingdomsatwar.little_iridia.full", "Full! It has to digest for a while.", "Satt! Jetzt muss sie erst einmal verdauen.");
+        text.add("message.kingdomsatwar.little_iridia.chrysalis", "It spins itself in. Now it needs a few minutes of rest.", "Sie spinnt sich ein. Jetzt braucht sie ein paar Minuten Ruhe.");
+        text.add("message.kingdomsatwar.little_iridia.hatched", "Hatched: %s Butterfly. It is yours now.", "Geschlüpft: %s Falter. Er gehört jetzt dir.");
+    }
+
+    /** Die Zeilen unter dem Namen, abwechselnd englisch und deutsch. */
+    private static void lore(WarLang.Text text, String name, String... lines) {
+        for (int i = 0; i < lines.length; i += 2) {
+            text.add("lore.kingdomsatwar." + name + "." + (i / 2 + 1), lines[i], lines[i + 1]);
+        }
     }
 
     private static void subtitle(WarLang.Text text, String sound, String english, String deutsch) {

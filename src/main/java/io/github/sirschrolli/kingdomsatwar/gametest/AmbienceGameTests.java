@@ -148,7 +148,7 @@ final class AmbienceGameTests {
                         && io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.themeOf("raid.kingdomsatwar.x") == null,
                 "Zuordnung der Leisten falsch");
         List<String> pieces = io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.pieces();
-        helper.assertTrue(pieces.size() == 13 && Set.copyOf(pieces).size() == 13, "Zwölf Stücke und ein Siegesklang erwartet: " + pieces);
+        helper.assertTrue(pieces.size() == 15 && Set.copyOf(pieces).size() == 15, "Vierzehn Stücke und ein Siegesklang erwartet: " + pieces);
         for (String piece : pieces) {
             helper.assertTrue(sounds.has(piece), "Stück fehlt in sounds.json: " + piece);
             for (JsonElement element : sounds.getAsJsonObject(piece).getAsJsonArray("sounds")) {

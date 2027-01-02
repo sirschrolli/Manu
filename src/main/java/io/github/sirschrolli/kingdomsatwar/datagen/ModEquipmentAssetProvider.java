@@ -66,6 +66,10 @@ public class ModEquipmentAssetProvider extends EquipmentAssetProvider {
         output.accept(ModEquipment.CREATOR_GEAR_ASSET, EquipmentClientInfo.builder()
                 .addLayers(EquipmentClientInfo.LayerType.WOLF_BODY, new EquipmentClientInfo.Layer(ModEquipment.CREATOR_WINGS_ASSET.identifier()))
                 .build());
+        // Iridias Flügel: ebenso (ihre vier Flügel aus Glas zeichnet die IridiaWingsLayer)
+        output.accept(ModEquipment.IRIDIA_WINGS_ASSET, EquipmentClientInfo.builder()
+                .addLayers(EquipmentClientInfo.LayerType.WOLF_BODY, new EquipmentClientInfo.Layer(ModEquipment.CREATOR_WINGS_ASSET.identifier()))
+                .build());
         output.accept(ModEquipment.CREATOR_WINGS_ASSET, EquipmentClientInfo.builder()
                 .addLayers(EquipmentClientInfo.LayerType.WINGS,
                         new EquipmentClientInfo.Layer(ModEquipment.CREATOR_WINGS_ASSET.identifier(), Optional.empty(), false))

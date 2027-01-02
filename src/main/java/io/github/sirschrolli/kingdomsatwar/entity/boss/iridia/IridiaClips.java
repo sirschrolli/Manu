@@ -36,6 +36,7 @@ public final class IridiaClips {
             Map.entry("puppe/treffer", new Time(18, Map.of())),
             Map.entry("puppe/reissen", new Time(60, Map.of())),
             Map.entry("falter/ruhe", new Time(220, Map.of())),
+            Map.entry("falter/sitzen", new Time(240, Map.of())),
             Map.entry("falter/steckt", new Time(40, Map.of())),
             Map.entry("falter/gleiten", new Time(160, Map.of())),
             Map.entry("falter/augen", new Time(86, Map.of("offen", 30, "zu", 74))),

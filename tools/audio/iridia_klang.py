@@ -531,6 +531,62 @@ def shatter(v: int) -> np.ndarray:
     return wiese(warm(y, 1.25), 480 + v, 2.8, 0.3)
 
 
+# ------------------------------------------------------------------------------------------- ihre Beute
+
+def fiep(sek: float, von: float, nach: float, saat: int) -> np.ndarray:
+    """Ein winziges, weiches Stimmchen: ein Ton, der sich hebt, mit etwas Atem."""
+    t = zeit(sek)
+    u = t / sek
+    f = von * (nach / von) ** (u ** 0.7) * (1 + 0.012 * np.sin(TAU * 27 * t + saat))
+    ph = TAU * np.cumsum(f) / SR
+    y = np.sin(ph) + 0.28 * np.sin(2 * ph + 0.4) + 0.10 * np.sin(3 * ph)
+    return raender(y * np.sin(np.pi * np.clip(u, 0, 1)) ** 0.7 + 0.05 * rauschen(sek, 2500, 9000, saat)[:len(t)], 0.006, 0.03)
+
+
+def little_munch(v: int) -> np.ndarray:
+    """Die kleine Raupe frisst ein Blatt: schnelle, winzige Bissen, das Blatt reißt."""
+    r = rng(700 + v)
+    y = leer(0.95)
+    for k in range(6):
+        bei = 0.03 + 0.125 * k + r.uniform(-0.012, 0.012)
+        ab = r.uniform(0.0, 0.8)
+        blatt = q(G("ms/leaves_02", ton=1.35, teil=(ab, ab + 0.12)))[:int(0.075 * SR)]
+        dazu(y, raender(hoch(blatt, 800, 2), 0.003, 0.04), bei, 0.9 * r.uniform(0.7, 1.0))
+        dazu(y, raender(rauschen(0.022, 1800, 7500, 720 + k + 9 * v), 0.001, 0.015), bei + 0.045, 0.55)
+    return wiese(y, 700 + v, 0.25, 0.05)
+
+
+def little_chirp(v: int) -> np.ndarray:
+    toene = [((1250, 1750), (1500, 2150)), ((1700, 1350), (1400, 1950), (1750, 2250)), ((1350, 2050),), ((1600, 1900), (1900, 1500))][v]
+    y = leer(0.75)
+    for k, (a, b) in enumerate(toene):
+        dazu(y, fiep(0.10 + 0.03 * (k % 2), a, b, 730 + k + 5 * v), 0.02 + 0.15 * k, 0.9)
+    return wiese(y, 730 + v, 0.4, 0.10)
+
+
+def little_chime(v: int) -> np.ndarray:
+    """Der kleine Falter: ein paar Töne wie aus einer winzigen Spieluhr, dazu sein Flattern."""
+    toene = [[(96, 1), (100, 1), (103, 2)], [(98, 1), (96, 2)], [(103, .7), (100, .7), (105, 2)], [(100, 1), (96, 1), (93, 2)]][v]
+    y = zusammen(1.5, (spieluhr(toene, 0.15, 750 + v, 0.9), 0.0, 0.8), (flattern(0.7, 760 + v, (20.0, 25.0), 0.7), 0.1, 0.22))
+    return wiese(y, 750 + v, 0.7, 0.16)
+
+
+def blade_swarm(v: int) -> np.ndarray:
+    """Ein Schwarm löst sich aus der Klinge: ein Hieb durch die Luft, Glas, das klingend aufspringt, und lauter kleine Flügel."""
+    y = leer(1.5)
+    for k in range(9):
+        dazu(y, glas(1250 * 1.09 ** k, 0.35, 770 + k, 0.9, 0.5), 0.05 + 0.032 * k, 0.45)
+    y = zusammen(1.6, (schwung(1, 1.0, 0.35), 0.0, 0.8), (y, 0.0, 0.8), (splitter(0.5, 22, 771, 2400, 9800, 2.0, 0.22), 0.06, 0.5), (viele(1.3, 26, 772, ((0, 0.2), (0.25, 1.0), (1.3, 0))), 0.08, 0.9))
+    return wiese(y, 770, 0.9, 0.16)
+
+
+def wings_beat(v: int) -> np.ndarray:
+    """Ein kräftiger Flügelschlag gleich hinter den Ohren: Wind, der unter die Scheiben greift, und ihr feines Klirren."""
+    luft = lege([schwung(v, 0.52 + 0.04 * v), raender(rauschen(0.5, 70, 420, 780 + v), 0.05, 0.35)], [0.0, 0.02], [1.0, 0.9], [1, 1])
+    y = zusammen(1.0, (raender(luft[:int(0.85 * SR)], 0.01, 0.4), 0.0, 1.0), (splitter(0.35, 12, 781 + v, 2600, 8800, 1.3, 0.2), 0.08, 0.24), (glas(820 + 110 * v, 0.6, 783 + v, 0.6, 0.8), 0.06, 0.20))
+    return wiese(y, 780 + v, 0.6, 0.10)
+
+
 def dew(v: int) -> np.ndarray:
     """Ein Tautropfen, so groß wie ein Haus, zerplatzt: ein Schwall, dann fallen die Tropfen, und es klingt frisch."""
     platsch = q(G("lu/big_splash", ton=1.05, teil=(0, 1.3)))[:int(1.2 * SR)]
@@ -552,6 +608,8 @@ LAUTE = {
     "bristle_hit": (bristle_hit, 4, -22, 20), "roll": (roll, 3, -15, 56), "crash": (crash, 2, -10, 80), "dazed": (dazed, 1, -16, 48), "spin": (spin, 1, -14, 72),
     "chrysalis_hurt": (chrysalis_hurt, 4, -16, 48), "heartbeat": (heartbeat, 1, -15, 64), "pulse_warn": (pulse_warn, 1, -15, 56), "pulse": (pulse, 2, -11, 64), "crack": (crack, 3, -15, 56), "burst": (burst, 1, -10, 90),
     "flitter_cut": (flitter_cut, 4, -19, 20), "flitter_break": (flitter_break, 4, -17, 32),
+    "little_munch": (little_munch, 3, -20, 16), "little_chirp": (little_chirp, 4, -21, 16), "little_chime": (little_chime, 4, -22, 18),
+    "blade_swarm": (blade_swarm, 1, -15, 40), "wings_beat": (wings_beat, 3, -15, 40),
     "unfold": (unfold, 1, -12, 90), "butterfly_ambient": (butterfly_ambient, 4, -19, 64), "butterfly_hurt": (butterfly_hurt, 3, -15, 56), "butterfly_rage": (butterfly_rage, 1, -10, 90), "flap": (flap, 4, -19, 48),
     "eyes_warn": (eyes_warn, 1, -14, 64), "eyes": (eyes, 1, -12, 72), "storm_warn": (storm_warn, 1, -15, 56), "storm": (storm, 1, -11, 80), "gust": (gust, 3, -15, 56), "whirl": (whirl, 3, -18, 28),
     "swarm_call": (swarm_call, 1, -14, 64), "swarm_gather": (swarm_gather, 1, -17, 32), "swarm_lift": (swarm_lift, 1, -14, 40), "swarm_drop": (swarm_drop, 1, -16, 40), "dive_warn": (dive_warn, 1, -13, 72),

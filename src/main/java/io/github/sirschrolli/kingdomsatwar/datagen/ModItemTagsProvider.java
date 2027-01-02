@@ -235,6 +235,11 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(ItemTags.DURABILITY_ENCHANTABLE, ModItems.WYVERNIT_GLIDER, io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_ELYTRA);
         add(ItemTags.EQUIPPABLE_ENCHANTABLE, ModItems.WYVERNIT_GLIDER, io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_ELYTRA);
         add(ModTags.Items.REPAIRS_FAE_ELYTRA, io.github.sirschrolli.kingdomsatwar.registry.FaeBlocks.FAE_DUST);
+        // Iridias Flügel und ihre Klinge (2.0): verzauberbar wie Elytren und wie ein Schwert, geflickt mit ihren Schuppen
+        add(ItemTags.DURABILITY_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.Iridia.WINGS);
+        add(ItemTags.EQUIPPABLE_ENCHANTABLE, io.github.sirschrolli.kingdomsatwar.registry.Iridia.WINGS);
+        add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.Iridia.BLADE);
+        add(ModTags.Items.REPAIRS_IRIDIA, io.github.sirschrolli.kingdomsatwar.registry.Iridia.SCALE);
         // die Waffenkammer (0.84): Schwerter, Äxte und Spitzhacken wie die von Minecraft (verzauberbar, Reparatur am Werkstoff)
         add(ItemTags.SWORDS, io.github.sirschrolli.kingdomsatwar.registry.Armory.STEEL_HALBERD,
                 io.github.sirschrolli.kingdomsatwar.registry.Armory.DRACONIUM_WARHAMMER, io.github.sirschrolli.kingdomsatwar.registry.Armory.NIGHTSTEEL_DAGGER,

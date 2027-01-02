@@ -313,6 +313,9 @@ final class ModAdvancements extends AdvancementSubProvider {
                         "Schmiede eine Waffe, ein Werkzeug oder eine Rüstung am Schmiedeamboss");
         node("kingdoms/masterwork", "kingdoms/forge", vanilla(Items.IRON_SWORD)).goal().when("masterwork", p -> granted())
                 .text("Masterwork", "Meisterstück", "Forge something of masterwork quality", "Schmiede etwas Meisterhaftes");
+        node("kingdoms/little_iridia", "kingdoms/root", io.github.sirschrolli.kingdomsatwar.registry.Iridia.LITTLE).challenge().hidden().when("hatched", p -> granted())
+                .text("Metamorphosis", "Verwandlungskünstler", "Raise Iridia's little caterpillar until your own butterfly hatches",
+                        "Zieh Iridias kleine Raupe groß, bis dein eigener Falter schlüpft");
         node("kingdoms/legendary_forge", "kingdoms/masterwork", vanilla(Items.NETHERITE_SWORD)).challenge().when("legendary", p -> granted())
                 .text("Legend of the Forge", "Legende der Esse", "Forge something legendary – five perfect strikes",
                         "Schmiede etwas Legendäres – fünf meisterhafte Schläge");
@@ -1127,7 +1130,9 @@ final class ModAdvancements extends AdvancementSubProvider {
                         {ModEntities.VENTOR, vanilla(Items.WIND_CHARGE), "Calm Winds", "Windstille", "Ventor, Gladiator of the Winds",
                                 "Ventor, den Gladiator der Winde"},
                         {ModEntities.MOTH_QUEEN, vanilla(Items.GLOW_BERRIES), "Lights Out", "Licht aus", "Noctua, the Moth Queen",
-                                "Noctua, die Mottenkönigin"}});
+                                "Noctua, die Mottenkönigin"},
+                        {io.github.sirschrolli.kingdomsatwar.registry.Iridia.IRIDIA, io.github.sirschrolli.kingdomsatwar.registry.Iridia.SCALE, "The Butterfly Effect", "Schmetterlingseffekt",
+                                "Iridia, the Thousand-Coloured", "Iridia, die Tausendfarbige"}});
         group("fire", vanilla(Items.BLAZE_POWDER), "Fire and Ash", "Feuer und Asche", "Defeat a master of fire", "Besiege einen Meister des Feuers",
                 new Object[][] {
                         {ModEntities.IGNARA, vanilla(Items.FIRE_CHARGE), "Extinguished", "Gelöscht", "Ignara, the Flame Priestess",

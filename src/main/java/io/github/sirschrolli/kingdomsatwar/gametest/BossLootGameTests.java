@@ -157,6 +157,8 @@ final class BossLootGameTests {
                         List.of(), 3, null),
                 new Boss(ModEntities.MOTH_QUEEN.get(), List.of(FaeBlocks.FAE_ELYTRA.get()),
                         jewel(io.github.sirschrolli.kingdomsatwar.accessory.Accessory.MOTH_QUEEN_BRACELET), heart, 1, List.of(), 2, null),
+                new Boss(io.github.sirschrolli.kingdomsatwar.registry.Iridia.IRIDIA.get(), List.of(io.github.sirschrolli.kingdomsatwar.registry.Iridia.WINGS.get(),
+                        io.github.sirschrolli.kingdomsatwar.registry.Iridia.BLADE.get(), io.github.sirschrolli.kingdomsatwar.registry.Iridia.LITTLE.get()), List.of(), heart, 1, List.of(), 4, null),
                 new Boss(ModEntities.KRAKEN.get(), List.of(FishingItems.rod(RodType.KRAKEN)), List.of(Items.HEART_OF_THE_SEA), heart, 1,
                         List.of(), 3, null),
                 // Karkinos: der Gezeiten-Speer bricht aus der Kuppel (eigener Code, nicht in der Tabelle)

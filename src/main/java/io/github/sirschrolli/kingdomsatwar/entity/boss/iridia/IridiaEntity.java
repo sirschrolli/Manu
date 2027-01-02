@@ -63,8 +63,11 @@ import org.jspecify.annotations.Nullable;
 public class IridiaEntity extends Monster implements BossLair.Bound {
     /** Mit der Härte der Mod (Bosse haben ein Viertel mehr) sind es 900. */
     public static final float MAX_HEALTH = 720.0f;
-    /** So lange vergeht sie. */
-    public static final int DEATH_TICKS = 110;
+    /** So lange vergeht sie; nach {@link #SHATTERS} Ticks zerspringt sie. */
+    public static final int DEATH_TICKS = 156;
+    public static final int SHATTERS = 98;
+    /** So hoch über ihren Füßen (dem unteren Rand ihrer Trefferzone) schwebt der Leib des Falters: Die Hinterflügel hängen tief. */
+    public static final double FLOATS = 5.0;
     /** Unter diesem Anteil ihrer ganzen Kraft wird der Falter rasend. */
     public static final float FURY = 0.22f;
     private static final int[] PETALS = {0xFF9AC8, 0xFFFFFF, 0x8AB8FF, 0xFFD35A, 0xC89AFF};
@@ -88,7 +91,10 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
     /** Ist sie an eine Arena gebunden (sonst lebt sie, wo man sie hinstellt)? */
     private boolean bound;
     private boolean dying;
+    private @Nullable DamageSource fell;
     int actTicks;
+    /** Wen sie jagt. */
+    private @Nullable LivingEntity quarry;
     /** Welche Tautropfen schon zerplatzt sind (je Nummer in der Liste ein Bit). */
     private long burst;
 
@@ -166,6 +172,11 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
         this.actTicks = 0;
     }
 
+    /** Ticks seit dem Beginn der Handlung (auf dem Server). */
+    public int actTicksNow() {
+        return this.actTicks;
+    }
+
     /** Ticks seit dem Beginn der Handlung (für den Zeichner). */
     public float actTime(float partialTick) {
         return this.tickCount - this.actStart + partialTick;
@@ -209,6 +220,11 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
 
     public Vec3 middle() {
         return Vec3.atBottomCenterOf(this.center());
+    }
+
+    /** Ist sie auf ihrer Wiese (auch der Zeichner weiß es)? */
+    public boolean onMeadow() {
+        return !this.center().equals(BlockPos.ZERO);
     }
 
     @Override
@@ -305,7 +321,7 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
         return switch (this.form()) {
             case CATERPILLAR -> this.parts[0].position().add(0.0, this.parts[0].getBbHeight() * 0.5, 0.0);
             case CHRYSALIS -> this.position().add(0.0, 9.6, 0.0);
-            case BUTTERFLY -> this.position().add(0.0, 5.0, 0.0).add(this.ahead().scale(1.2));
+            case BUTTERFLY -> this.position().add(0.0, FLOATS + 1.4, 0.0).add(this.ahead().scale(1.2));
         };
     }
 
@@ -373,8 +389,8 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
 
     /** Wen sie jagt: den nächsten Spieler auf der Wiese. */
     private @Nullable LivingEntity prey(ServerLevel level) {
-        LivingEntity now = this.getTarget();
-        if (now != null && this.tickCount % 20 != 0 && fair(now) && now.level() == level) {
+        LivingEntity now = this.quarry;
+        if (now != null && this.tickCount % 20 != 0 && fair(now) && !now.isRemoved() && now.level() == level) {
             return now;
         }
         ServerPlayer best = null;
@@ -383,10 +399,9 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
                 best = player;
             }
         }
-        if (best != null || now == null || !now.isAlive() || now instanceof Player) {
-            this.setTarget(best);
-        }
-        return this.getTarget();
+        this.quarry = best;
+        this.setTarget(best);
+        return best;
     }
 
     static boolean fair(LivingEntity e) {
@@ -508,10 +523,19 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
             this.butterfly.end(level);
             level.getEntitiesOfClass(GlassFlitterEntity.class, this.getBoundingBox().inflate(90.0)).forEach(f -> f.scatter(level));
             this.voice(Iridia.DEATH.get(), 4.0f, 1.0f);
+            if (this.getLastHurtByPlayer() != null) {
+                this.setLastHurtByPlayer(this.getLastHurtByPlayer(), SHATTERS + 20);               // (sonst wäre vergessen, wer sie besiegt hat, bis ihre Beute fällt)
+            }
             if (this.bound) {
                 BossArenas.fallen(level, this.center());
             }
         }
+    }
+
+    /** Ihre Beute fällt erst aus den Scherben. */
+    @Override
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+        this.fell = source;
     }
 
     /** Das Licht in ihren Flügeln flackert, sie sinkt – und zerspringt in tausend bunte Scherben. */
@@ -522,16 +546,21 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
             return;
         }
         double ground = this.bound ? this.middle().y + GiantMeadow.ground(this.getX() - this.middle().x, this.getZ() - this.middle().z) : this.getY();
-        if (this.deathTime > 50 && this.form() == IridiaForm.BUTTERFLY) {
-            this.setPos(this.getX(), Math.max(ground, this.getY() - 0.07), this.getZ());
+        if (this.deathTime > 50 && this.deathTime < SHATTERS && this.form() == IridiaForm.BUTTERFLY) {
+            this.setPos(this.getX(), Math.max(ground - 0.6, this.getY() - 0.07), this.getZ());
         }
         if (this.deathTime % 4 == 0) {
-            Vec3 at = this.position().add(0.0, 3.6, 0.0);
+            Vec3 at = this.position().add(0.0, FLOATS, 0.0);
             level.sendParticles(this.petal(), at.x, at.y, at.z, 10, 3.0, 2.0, 3.0, 0.1);
         }
-        if (this.deathTime == DEATH_TICKS - 12) {
+        if (this.deathTime == SHATTERS) {
             this.voice(Iridia.SHATTER.get(), 4.0f, 1.0f);
             this.shake(level, 1.2f, 24, 60.0);
+            level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + FLOATS, this.getZ(), 70, 1.5, 1.5, 1.5, 0.35);
+            if (this.fell != null) {
+                super.dropAllDeathLoot(level, this.fell);
+                this.fell = null;
+            }
         }
         if (this.deathTime >= DEATH_TICKS && !this.isRemoved()) {
             this.bossBar.removeAllPlayers();

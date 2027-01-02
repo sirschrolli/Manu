@@ -145,7 +145,7 @@ final class HeroArmsFilm {
     }
 
     /** {@code before} Ticks Vorlauf, dann {@code frames} Bilder; die Kamera folgt {@code set.eye} und {@code set.aim}. */
-    private static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, java.util.function.DoubleConsumer camera) {
+    static void shot(Deque<Step> steps, Play play, String name, int frames, Script script, java.util.function.DoubleConsumer camera) {
         steps.add(Step.once(minecraft -> {
             camera.accept(0);
             RulerShowcase.look(minecraft, HeroFilmShowcase.at(play.set, play.set.eye), HeroFilmShowcase.at(play.set, play.set.aim));

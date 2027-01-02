@@ -563,6 +563,14 @@ public class ModEntityLootProvider extends EntityLootSubProvider {
                 .withPool(drop(ModItems.GEMSTONE.get(), 0, 1))
                 .withPool(drop(ModItems.GOLD_COIN.get(), 1, 2)));
         this.add(ModEntities.MOON_MOTH.get(), LootTable.lootTable());
+        // Iridia, der Schmetterlings-Boss (2.0): ihre Flügel, ihre Klinge und das Ei der kleinen Raupe selten (wie jedes Sonderstück); sicher sind die Schillerschuppen: Aus ihnen schmiedet man nach zwei
+        // Siegen, was das Glück einem nicht gab
+        EntityType<?> iridia = io.github.sirschrolli.kingdomsatwar.registry.Iridia.IRIDIA.get();
+        this.add(iridia, signature(signature(signature(LootTable.lootTable(), iridia, io.github.sirschrolli.kingdomsatwar.registry.Iridia.WINGS.get()),
+                iridia, io.github.sirschrolli.kingdomsatwar.registry.Iridia.BLADE.get()), iridia, io.github.sirschrolli.kingdomsatwar.registry.Iridia.LITTLE.get())
+                .withPool(hearts(1))
+                .withPool(drop(io.github.sirschrolli.kingdomsatwar.registry.Iridia.SCALE.get(), 4, 6))
+                .withPool(drop(ModItems.GOLD_COIN.get(), 2, 4)));
         // der Steinhüter (mit Mondstein neu zu wecken) – seine Rüstung ist die Mondsteinrüstung: der Hüterhammer selten (auch beim
         // ersten Sieg); der Herzkristall nur selten; sonst nur Werkstoff der Rüstung, maßvoll
         // (Mondstein für etwa ein Teil, Feenstaub); seine Felsbrocken zerschellen ohne Beute
