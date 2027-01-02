@@ -91,6 +91,16 @@ def koepfe(k: Kit) -> None:
         q = k.sub(b, f"band{i}", (x, 0.2, 4.1), (-10 + 4 * (i % 2), 0, 5 * (i - 1)))
         box(m, q, -0.5, 0.5, 0.0, 6.8 - 1.1 * (i % 2), -0.1, 0.1, ("band", "bluete_w", "schal")[i])
 
+    k.piece("x_blossoms")                                                                       # Blüten ringsum auf dem Band des Strohhuts (die Gärtnerin)
+    b = k.on("head", pivot=(0, -6.7, 0), rotation=(-5, 0, 2))
+    for i in range(14):
+        q = k.sub(k.sub(b, f"b{i}", (0, 0, 0), (0, 360 / 14 * i + 6, 0)), "k", (0, -1.0 - 0.45 * (i % 2), -4.9), (-18, 0, 14 * (i % 3) - 14))
+        r = (1.05, 0.78, 0.92)[i % 3]
+        box(m, q, -r, r, -r, r, -0.5, 0.25, blumen[(i * 3 + i // 4) % 4])
+        box(m, q, -0.38, 0.38, -0.38, 0.38, -0.72, 0.0, "bluete_g" if (i * 3 + i // 4) % 4 != 2 else "bluete_w")
+        if i % 2:
+            box(m, k.sub(q, "blatt", (0.9, 0.9, 0.1), (0, 0, 40)), -0.5, 1.3, -0.45, 0.45, -0.12, 0.12, "laub")
+
     k.piece("h_jester")                                                                         # die Kappe eines Gauklers: zwei Farben, zwei Hörner, an jedem ein Glöckchen
     b = k.on("head", pivot=(0, -6.6, 0), rotation=(-5, 0, 0))
     for sx, mat in ((-1, "kappe"), (1, "mieder")):
@@ -259,6 +269,21 @@ def gepaeck(k: Kit) -> None:
     for i, (x, z, r) in enumerate(((-1.0, -1.2, 12), (0.9, 1.0, -18), (0.2, -0.1, 50))):
         q = k.sub(b, f"b{i}", (x, 1.9, z), (0, r, 0))
         box(m, q, -0.95, 0.95, -0.9, 0.7, -1.9, 1.9, "brot")
+    k.piece("k_flowers")                                                                        # derselbe Korb, aber voller Blumen
+    b = k.on("hand_l", pivot=(0.6, 1.6, 0), rotation=(0, 0, 0))
+    box(m, b, -2.6, 2.6, 2.4, 5.6, -3.4, 3.4, "wicker")
+    box(m, b, -2.8, 2.8, 1.9, 2.7, -3.6, 3.6, "strap_plain")
+    for z in (-3.1, 2.7):
+        box(m, b, -0.35, 0.35, -0.6, 2.2, z, z + 0.4, "strap_plain")
+    box(m, b, -0.36, 0.36, -1.0, -0.5, -3.1, 3.1, "strap_plain")
+    strauss = ("bluete_r", "bluete_w", "bluete_b", "bluete_g")
+    for i, (x, z) in enumerate(((-1.6, -2.3), (0.2, -2.5), (1.7, -1.6), (-1.0, -0.6), (1.0, 0.1), (-1.8, 1.0), (0.1, 1.4), (1.6, 2.2), (-0.9, 2.5))):
+        q = k.sub(b, f"f{i}", (x, 1.7, z), (-16 * (z > 0) + 10, 0, -12 * (x > 0) + 6))
+        h = 1.2 + 0.9 * ((i * 7) % 3)
+        box(m, q, -0.16, 0.16, -h, 0.8, -0.16, 0.16, "laub")
+        box(m, q, -0.85, 0.85, -h - 0.8, -h + 0.2, -0.85, 0.85, strauss[i % 4])
+        box(m, q, -0.35, 0.35, -h - 1.05, -h, -0.35, 0.35, "bluete_g" if i % 4 != 3 else "bluete_w")
+        box(m, k.sub(q, "l", (0.4, 0.1, 0), (0, 40 * i, 35)), -0.3, 1.3, -0.4, 0.4, -0.12, 0.12, "laub")
     k.piece("k_bundle")                                                                         # was sie retten konnten: ein verschnürtes Bündel, obenauf die Decke, seitlich der Topf
     c = k.on("chest")
     b = k.sub(c, "last", (0, -3.6, 2.5), (6, 0, 0))
@@ -358,6 +383,19 @@ def geraet(k: Kit) -> None:
     for y in (-3.6, 0.2):
         octa(m, b, y, y + 0.6, 2.15, "iron")
     octa(m, b, -5.0, -3.9, 1.85, "schaum")
+    k.piece("wt_can")                                                                           # die Gießkanne: Kupfer, oben der Bügel, vorn die Tülle mit der Brause
+    b = k.on("weapon_r")
+    for sx in (-1, 1):
+        box(m, k.sub(b, "l" if sx < 0 else "r", (0, 0, 0), (34 * sx, 0, 0)), -0.32, 0.32, -0.3, 3.6, -0.32, 0.32, "kanne_dunkel")
+    box(m, b, -0.38, 0.38, -0.42, 0.42, -1.5, 1.5, "kanne_dunkel")
+    octa(m, b, 2.5, 7.4, 2.7, "kanne")
+    octa(m, b, 2.2, 2.9, 2.95, "kanne_dunkel")
+    octa(m, b, 6.9, 7.6, 2.95, "kanne_dunkel")
+    q = k.sub(b, "tuelle", (0, 6.0, -2.4), (-47, 0, 0))
+    box(m, q, -0.55, 0.55, -0.5, 0.6, -5.8, 0.6, "kanne")
+    q = k.sub(q, "brause", (0, 0, -5.8), (-20, 0, 0))
+    box(m, q, -1.35, 1.35, -1.35, 1.35, -0.9, 0.2, "kanne_dunkel")
+    box(m, q, -1.1, 1.1, -1.1, 1.1, -1.1, -0.8, "kanne")
     k.piece("wt_loaf")
     b = k.on("weapon_r")
     q = k.sub(b, "brot", (0, -0.6, -0.4), (78, 0, 0))
@@ -494,6 +532,7 @@ def materials() -> dict:
         "schal": P.cloth("border", 0.46, 0.18, 1.5, hem=hem("lrb", 0.5, "border", 0.62)), "handtuch": R.ringel("linen", "field", 1.6, 0.56), "brot": P.leather("bone", 0.40), "beutel": lea("leather", 0.46, stitch="lr"),
         "streif_a": F.stripes("field", "charge", 1.15, 0.50), "streif_b": F.stripes("charge", "field", 1.15, 0.48),
         **truppen_ball.materials(hem),
+        "kanne": P.plate("trim", None, 0.56, rnd=0.25, worn=0.25), "kanne_dunkel": P.plate("trim", None, 0.40, rnd=0.2, worn=0.2),
         "papier": R.ringel("linen", "bone", 0.9, 0.74), "fisch": P.plate("steel", None, 0.56, rnd=0.2, worn=0.3), "glut": glut, "krug": P.wood("wood", 0.50), "schaum": P.cloth("white", 0.80, 0.10, 0.8), "feder": P.feathers("white", None, 0.64, row=1.2, width=0.9),
     })
     return out
@@ -550,6 +589,7 @@ def _farbe(field, charge, border=None, leather="brown", hide="brown", cloth="bro
 
 #: Farbkästen: wenige, dafür gut gemischt (jeder kostet das Spiel zwei Texturen)
 PALETTES = {
+    "garten": _farbe("green", "red", "white", leather="tan", cloth="moss", trim="copper"),
     "ocker": _farbe("ochre", "brown"), "moos": _farbe("moss", "ochre", leather="tan", cloth="moss"), "glut": _farbe("red", "orange", hide="black"), "flachs": _farbe("moss", "brown", "ochre"),
     "blau": _farbe("blue", "orange", "white", leather="tan", hide="tan", cloth="night"), "wein": _farbe("wine", "green", "white"), "holz": _farbe("red", "black", cloth="night"),
     "samt": _farbe("blue", "yellow", leather="tan", cloth="night", fur="white", trim="gold", gem="sapphire"), "purpur": _farbe("wine", "yellow", leather="tan", cloth="night", fur="fox", trim="gold", gem="ruby"),
@@ -618,6 +658,8 @@ ROLES = {
     "steward_builder": _rolle("ocker holz moos", ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_tools k_plans", "h_beret+x_feather h_felt", "x_specs -"), ("t_jerkin a_shirt b_wide s_strips l_cuffs n_hands k_tools k_plans", "h_beret+x_feather h_kerchief", "x_specs -")),
     # ---- der Herold, der die Taten seines Herrn verkündet (seit Vorschau 24)
     "crier": _rolle("samt purpur", ("t_court a_court b_sash s_court l_cuffs n_hands h_beret+x_feathers".replace("+", " "),), ("t_court a_court b_sash s_court l_robe n_hands h_beret+x_feathers".replace("+", " "),)),
+    # ---- die Gärtnerin der Hängenden Gärten (seit Vorschau 36)
+    "gardener": _rolle("garten", (f"t_tunic s_tunic b_rope {ARM} l_wraps t_white h_straw x_blossoms",), (f"t_bodice {ARM} b_cord {ROCK} t_white h_straw x_blossoms",)),
     # ---- wer vor dem Krieg flieht (seit Vorschau 23)
     "refugee": _rolle("erde stein hirte flachs", ("a_torn n_arms n_hands b_rope l_wraps k_bundle", "t_rags t_rags t_tunic+s_tunic", "x_bandage h_hood h_felt - h_hood", "p_shawl c_half -"),
                       (f"t_bodice {ARM} b_cord {ROCK} k_bundle", "h_kerchief h_kerchief h_hood x_bandage", "p_shawl p_shawl c_half -")),
@@ -661,11 +703,12 @@ WORK = {
     "glassblower": ("wt_pipe", "werkt_glas", "blaest_glas"), "dragon_keeper": ("wt_crook", "werkt_stab", "weist"), "peasant": ("wt_broom", "werkt_besen", "werkt_besen"), "fisher": ("wt_rod", "werkt_angel", "wirft_aus"),
     "shepherd": ("wt_crook", "werkt_stab", "weist"), "fletcher": (None, "werkt_hand", "werkelt"), "scribe": ("wt_quill", "werkt_feder", "schreibt"), "herbalist": (None, "werkt_hand", "werkelt"),
     "armorer": ("wp_hammer", "werkt_hammer", "haemmert"), "weaponsmith": ("wp_hammer", "werkt_hammer", "haemmert"), "toolsmith": ("wp_hammer", "werkt_hammer", "haemmert"), "butcher": ("wt_cleaver", "werkt_brett", "schneidet"),
-    "tanner": (None, "werkt_hand", "werkelt"), "mason": ("wp_hammer", "werkt_hammer", "haemmert"), "baker": ("-", "werkt_brett", "knetet"),
+    "gardener": ("wt_can", "giesst", "pflanzt"), "tanner": (None, "werkt_hand", "werkelt"), "mason": ("wp_hammer", "werkt_hammer", "haemmert"), "baker": ("-", "werkt_brett", "knetet"),
 }
 
 #: Beruf → Kleider, Farben, Gesicht (Kostprobe: je einer)
 LEUTE = {
+    "gardener": dict(wear="t_bodice a_rolled n_arms n_hands b_cord s_dress l_robe t_white h_straw x_blossoms wt_can", c=dict(field="green", charge="red", border="white", leather="tan", hide="brown", cloth="moss", trim="copper"), face="f1", hair="tail", beard="", people=4),
     "builder": dict(wear="t_tunic s_tunic b_belt a_rolled n_arms n_hands l_hose h_felt wp_hammer k_tools", c=dict(field="ochre", charge="brown", leather="brown", hide="brown", cloth="brown"), face="m1", hair="short", beard="full", people=0),
     "cartographer": dict(wear="t_robe a_robe b_rope s_robe l_robe n_hands h_beret x_specs wt_quill k_plans k_purse", c=dict(field="moss", charge="ochre", cloth="moss", leather="tan", hide="brown"), face="m6", hair="short", beard="full", people=6),
     "dragon_keeper": dict(wear="t_jerkin a_scale p_left b_wide s_strips l_hose g_glove wt_crook k_knives", c=dict(field="red", charge="orange", leather="brown", hide="black", cloth="brown"), face="m6", hair="tail", beard="full", people=3),

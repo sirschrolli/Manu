@@ -176,12 +176,49 @@ _b("glocke_x", "kingdomsatwar:bell_string[axis=x]", "#ffe080", 0.25, 0.35)
 _b("glocke_z", "kingdomsatwar:bell_string[axis=z]", "#ffe080", 0.25, 0.35)
 _b("elsternnest", "kingdomsatwar:magpie_nest", "#6a4c2c")
 
+# für die Hängenden Gärten (wunder_gaerten.py)
+_b("blaukachel", "blue_glazed_terracotta[facing=north]", "#2f4a9e")
+_b("blaukachel_o", "blue_glazed_terracotta[facing=east]", "#2f4a9e")
+_b("hellkachel", "light_blue_glazed_terracotta[facing=north]", "#5fa3cf")
+_b("gras", "grass_block", "#6fa04a")
+_b("moosblock", "moss_block", "#5a7030")
+_b("moosteppich", "moss_carpet", "#5a7030", 0.0, 0.3)
+_b("hecke", "azalea_leaves[persistent=true,distance=7]", "#5b7630", 0.0, 0.85)
+_b("bluehhecke", "flowering_azalea_leaves[persistent=true,distance=7]", "#7f6f4a", 0.0, 0.85)
+_b("kirschstamm", "cherry_log[axis=y]", "#3a2530")
+_b("kirschlaub", "cherry_leaves[persistent=true,distance=7]", "#e7a9c9", 0.0, 0.85)
+_b("zypressenlaub", "spruce_leaves[persistent=true,distance=7]", "#3b5a3a", 0.0, 0.9)
+_b("palmstamm", "jungle_log[axis=y]", "#6b5730")
+_b("palmwedel", "jungle_leaves[persistent=true,distance=7]", "#3f8a2a", 0.0, 0.8)
+_b("orangenlaub", "oak_leaves[persistent=true,distance=7]", "#4f8a35", 0.0, 0.85)
+_b("eichstamm", "oak_log[axis=y]", "#6b5231")
+_b("seerose", "lily_pad", "#2f6a2a", 0.0, 0.25)
+_b("beet", "coarse_dirt", "#77553b")
+for _n, _z, _f in (("margerite", "oxeye_daisy", "#f0f0e8"), ("kornblume", "cornflower", "#4f6fd8"), ("tulpe_rot", "red_tulip", "#d8402c"), ("tulpe_rosa", "pink_tulip", "#eab8d8"), ("tulpe_orange", "orange_tulip", "#ee8c2c"),
+                   ("lauch", "allium", "#b878e0"), ("mohn", "poppy", "#d8281c"), ("maigloeckchen", "lily_of_the_valley", "#f4f8f4"), ("farn", "fern", "#5a8a3a"), ("lavendel", "kingdomsatwar:lavender", "#9a78d0"),
+                   ("gartenrose", "kingdomsatwar:garden_rose", "#d8304a")):
+    _b(_n, _z, _f, 0.0, 0.35)
+_b("grasbueschel", "short_grass", "#6f9a44", 0.0, 0.3)
+for _n, _z, _f in (("rot", "potted_red_tulip", "#d8402c"), ("weiss", "potted_oxeye_daisy", "#f0f0e8"), ("lavendel", "kingdomsatwar:potted_lavender", "#9a78d0"), ("rose", "kingdomsatwar:potted_garden_rose", "#d8304a")):
+    _b(f"topf_{_n}", _z, _f, 0.0, 0.3)
+_b("kugelbaum", "kingdomsatwar:topiary_ball", "#4f7a34", 0.0, 0.7)
+_b("leuchtmoos", "kingdomsatwar:glowing_moss", "#6fd09a", 0.5)
+_b("sockel", "kingdomsatwar:statue_pedestal", "#8a8a88")
+for _d, _z in (("n", "north"), ("s", "south"), ("w", "west"), ("o", "east")):
+    _b(f"bank_{_d}", f"kingdomsatwar:oak_bench[facing={_z}]", "#a5844e", 0.0, 0.5)
+    _b(f"loewe_{_d}", f"kingdomsatwar:lion_statue[facing={_z},half=lower]", "#e8e4dc", 0.0, 0.8)
+    _b(f"loewe_oben_{_d}", f"kingdomsatwar:lion_statue[facing={_z},half=upper]", "#e8e4dc", 0.0, 0.5)
+for _n, _f in (("lila", "#a678e0"), ("rosa", "#f08ac0"), ("weiss", "#f4f2ea"), ("gelb", "#f4c63c")):
+    for _d, _z in (("n", "north"), ("s", "south"), ("w", "west"), ("o", "east")):
+        for _e, _ee in (("", "false"), ("_e", "true")):
+            _b(f"ranke_{_n}_{_d}{_e}", "kingdomsatwar:" + {"lila": "purple", "rosa": "pink", "weiss": "white", "gelb": "yellow"}[_n] + f"_blossom_vine[facing={_z},end={_ee}]", _f, 0.0, 0.6)
+
 _b("stufe_u", "smooth_quartz_slab[type=bottom]", "#ece6df")
 _b("stufe_o", "smooth_quartz_slab[type=top]", "#ece6df")
 
 NAMEN = [LUFT, *_T]
 NUMMER = {n: i for i, n in enumerate(NAMEN)}
-assert len(NAMEN) < 256
+
 
 
 def zustand(nr: int) -> str:

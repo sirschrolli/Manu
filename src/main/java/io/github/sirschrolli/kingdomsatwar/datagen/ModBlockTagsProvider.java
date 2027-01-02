@@ -543,6 +543,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         add(BlockTags.MINEABLE_WITH_HOE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL,
                 io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_TIERS);
         add(BlockTags.MINEABLE_WITH_AXE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.ROSE_ARCH);
+        // die Blütenranken der Hängenden Gärten (2.0): daran klettert man
+        for (var vine : io.github.sirschrolli.kingdomsatwar.registry.Gardens.BLOSSOM_VINES) {
+            add(BlockTags.CLIMBABLE, vine);
+            add(BlockTags.MINEABLE_WITH_HOE, vine);
+        }
         // die Brauerei (2.2)
         add(BlockTags.MINEABLE_WITH_PICKAXE, io.github.sirschrolli.kingdomsatwar.registry.Brewery.BREW_KETTLE,
                 io.github.sirschrolli.kingdomsatwar.registry.Brewery.STILL, io.github.sirschrolli.kingdomsatwar.registry.Smithing.SMITHING_ANVIL);

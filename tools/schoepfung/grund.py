@@ -19,7 +19,7 @@ ZIEL = Path(__file__).resolve().parents[2] / "src/main/resources/assets/kingdoms
 class Buehne:
     def __init__(self, name: str, saat: int = 5):
         self.name = name
-        self.v = np.zeros((2 * WEIT, OBEN - UNTEN, 2 * WEIT), np.uint8)
+        self.v = np.zeros((2 * WEIT, OBEN - UNTEN, 2 * WEIT), np.uint16)
         a = np.arange(-WEIT, WEIT)
         self.x, self.z = np.meshgrid(a, a, indexing="ij")
         self.r = np.hypot(self.x, self.z)
@@ -129,7 +129,8 @@ class Buehne:
     def schreiben(self, ziel: Path = ZIEL) -> dict:
         """``<name>.stage``: gzip; Weiten, die Zustände, dann je belegtem Würfel von 16³ seine Lage und 4096 Nummern (y, z, x)."""
         benutzt = [0, *(int(i) for i in np.unique(self.v) if i)]
-        neu = np.zeros(256, np.uint8)
+        assert len(benutzt) < 256                                                                 # (in einer Ausgabe; die Liste aller Stoffe darf länger sein)
+        neu = np.zeros(len(NAMEN), np.uint8)
         for i, nr in enumerate(benutzt):
             neu[nr] = i
         v = neu[self.v]

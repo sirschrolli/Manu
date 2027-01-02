@@ -198,6 +198,7 @@ final class Showcase {
                 case "arena_film1" -> GamesShowcase.duels(steps, 0, 5);
                 case "arena_film2" -> GamesShowcase.duels(steps, 5, 9);
                 case "arena_gesichter" -> GamesShowcase.faces(steps);
+                case "gaerten_bau" -> TerraceShowcase.building(steps);     // seit 2.0: die Hängenden Gärten
                 case "arena_nacht" -> GamesShowcase.night(steps);
                 case "elster_duell" -> MagpieShowcase.duel(steps);
                 case "elster_bund" -> MagpieShowcase.pact(steps);

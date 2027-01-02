@@ -65,6 +65,8 @@ public enum BuildingType implements StringRepresentable {
     MEMORIAL(TownTier.VILLAGE, 108, 0, 0),
     /** Die Große Arena (seit 2.0), ein Wunder: Kämpfe und Turniere vor Zuschauern (siehe {@link io.github.sirschrolli.kingdomsatwar.games.Games}). */
     GRAND_ARENA(TownTier.CITY, 972, 0, 0),
+    /** Die Hängenden Gärten (seit 2.0), das zweite Wunder: vier Terrassen voller Blumen und Wasser (siehe {@link io.github.sirschrolli.kingdomsatwar.garden.GardenSite}). */
+    HANGING_GARDENS(TownTier.CITY, 810, 0, 0),
     /** Ein eigener Bauplan (Dragon Architect): Preis, Betten und Baustoffe stehen im Plan selbst ({@link io.github.sirschrolli.kingdomsatwar.architect.PlanInfo}). */
     CUSTOM(TownTier.CAMP, 0, 0, 0);
 
@@ -146,6 +148,7 @@ public enum BuildingType implements StringRepresentable {
             case GLASSWORKS -> io.github.sirschrolli.kingdomsatwar.registry.Glassworks.STAINED_WINDOW_ITEM.get();
             case MEMORIAL -> io.github.sirschrolli.kingdomsatwar.registry.Honour.GUARDIAN_STATUE.get().asItem();
             case GRAND_ARENA -> io.github.sirschrolli.kingdomsatwar.registry.ArenaGames.LAUREL.get();
+            case HANGING_GARDENS -> io.github.sirschrolli.kingdomsatwar.registry.Gardens.PINK_BLOSSOM_VINE.get().asItem();
             case CUSTOM -> io.github.sirschrolli.kingdomsatwar.registry.ModItems.SURVEYORS_ROD.get();
         };
     }
@@ -157,7 +160,7 @@ public enum BuildingType implements StringRepresentable {
     public int page() {
         return switch (this) {
             case CASTLE, HERB_GARDEN, ROSE_GARDEN, HEDGE_GARDEN, MEMORIAL -> 1;
-            case GRAND_ARENA -> 2;
+            case GRAND_ARENA, HANGING_GARDENS -> 2;
             default -> 0;
         };
     }

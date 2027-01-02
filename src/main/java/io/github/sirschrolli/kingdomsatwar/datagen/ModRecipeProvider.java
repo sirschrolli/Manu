@@ -2324,6 +2324,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('F', Items.DARK_OAK_FENCE)
                 .unlockedBy("has_rose_bush", has(Items.ROSE_BUSH))
                 .save(output, key("rose_arch"));
+        // die Blütenranken (2.0): gewöhnliche Ranken und die Farbe der Blüten
+        net.minecraft.world.item.Item[] dyes = {Items.DYE.pick(net.minecraft.world.item.DyeColor.PURPLE), Items.DYE.pick(net.minecraft.world.item.DyeColor.PINK),
+                Items.DYE.pick(net.minecraft.world.item.DyeColor.WHITE), Items.DYE.pick(net.minecraft.world.item.DyeColor.YELLOW)};
+        for (int i = 0; i < dyes.length; i++) {
+            var vine = io.github.sirschrolli.kingdomsatwar.registry.Gardens.BLOSSOM_VINES.get(i);
+            shapeless(RecipeCategory.DECORATIONS, vine.get(), 4).requires(Items.VINE, 4).requires(dyes[i]).unlockedBy("has_vine", has(Items.VINE)).save(output, key(vine.getId().getPath()));
+        }
         shaped(RecipeCategory.DECORATIONS, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL.get())
                 .pattern(" L ")
                 .pattern("LLL")

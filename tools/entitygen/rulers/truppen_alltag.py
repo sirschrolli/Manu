@@ -622,10 +622,37 @@ def gesandtschaft() -> list[Clip]:
     return out
 
 
+def garten() -> list[Clip]:
+    """Die Gärtnerin der Hängenden Gärten (seit Vorschau 36): gießen, pflanzen, an einer Blüte riechen."""
+    out = []
+    # ---- gießen: die Kanne weit vor sich gekippt, im Bogen von links nach rechts über das Beet
+    G = S.but(hip=(0, 0.5, 0.2), hipr=(6, 8, 0), belly=(4, 2, 0), chest=(9, 2, 0), look=(20, 4, 0), rh=(-4.6, 2.6, -10.4), rup=(0.04, -0.66, -0.75), redge=(0, 0.75, -0.66), relb=(-0.95, 0.25, 0.3),
+              lh=(6.4, 9.0, -2.6), lup=(0.1, -0.2, -0.97), lelb=(0.95, 0.2, 0.3), fr=(-2.5, 1.0, 16, 0, 0), fl=(2.4, -2.2, 6, 0, 0))
+    c = kreis("giesst", G, 84, lambda a: dict(rh=(3.4 * math.sin(a), 0.5 * math.cos(2 * a), 0.7 * math.cos(a)), chest=(0, 9 * math.sin(a), 0), look=(0, 5 * math.sin(a), 0)), amp=0.5)
+    out.append(c)
+    # ---- die Kanne trägt man aufrecht neben sich
+    T = S.but(rh=(-7.8, 9.2, -2.6), rup=(0, -1, 0.02), redge=(0, -0.02, -1), relb=(-0.9, 0.2, 0.5), hipr=(0, -2, -1), chest=(1, -2, 2))
+    out.append(breathe("steht_kanne", T, 64, amp=0.9, weapon=0.15, weight=0.8))
+    out.append(gait("geht_kanne", T, 22, 23, width=1.75, lift=1.9, bob=0.7, sway=0.8, roll=2.4, twist=5, lean=2, carry=0.35))
+    # ---- pflanzen: auf einem Knie, beide Hände in der Erde
+    K = S.but(hip=(0, 8.6, 1.2), hipr=(16, 4, 0), belly=(9, 0, 0), chest=(14, 2, 0), look=(16, 0, 0), rh=(-3.2, 15.6, -10.6), rup=(0.15, 0.55, -0.82), redge=(0, 0.83, 0.55), relb=(-0.9, 0.0, 0.4),
+              lh=(3.2, 15.6, -10.2), lup=(-0.15, 0.55, -0.82), ledge=(0, 0.83, 0.55), lelb=(0.9, 0.0, 0.4), fr=(-2.7, 6.2, 10, 62, 0), fl=(2.6, -5.0, 4, 0, 0))
+    out.append(kreis("pflanzt", K, 62, lambda a: dict(rh=(1.3 * math.cos(a), 0.9 * math.sin(2 * a), 1.5 * math.sin(a)), lh=(-1.3 * math.cos(a), 0.9 * math.sin(2 * a + 1.2), -1.5 * math.sin(a)),
+                                                      chest=(2.0 * math.sin(a), 4 * math.cos(a), 0), look=(0, 3 * math.cos(a), 0)), amp=0.6))
+    # ---- riechen: tief zu einer Blüte hinab, und dann, oh, ist das schön
+    R = S.but(hip=(0, 2.2, 1.6), hipr=(26, 0, 0), belly=(13, 0, 0), chest=(19, 0, 0), look=(-16, 0, 0), rh=(-3.4, 9.8, -9.4), rup=(0.5, 0.2, -0.84), relb=(-0.9, 0.3, 0.3), lh=(3.0, 11.6, 4.0), lup=(-0.8, 0.2, 0.5), lelb=(0.9, 0.1, 0.5),
+              fr=(-2.4, 1.8, 14, 20, 0), fl=(2.4, -2.6, 6, 0, 0))
+    froh = S.but(hip=(0, 0.0, 0.5), hipr=(-4, 0, 0), chest=(-8, 0, 0), look=(-12, 6, 4), rh=(-2.4, 4.2, -5.0), rup=(0.75, -0.5, -0.4), relb=(-0.95, 0.3, 0.1), lh=(2.4, 4.6, -5.2), lup=(-0.75, -0.5, -0.4), lelb=(0.95, 0.3, 0.1))
+    c = Clip("riecht", S)
+    c.to(13, R).hold(9, R.but(chest=(21, 0, 0), look=(-18, 2, 0))).hold(9, R).to(12, froh, "out").hold(16, froh.but(look=(-13, -5, -4))).to(11, S)
+    out.append(c)
+    return out
+
+
 def everyday() -> list[Clip]:
     from .truppen_moves import _captive, body
     fang = [c for c in _captive(S) if c.name in ("ergibt", "ergeben")]
-    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + kroenung() + tanz() + ball() + gesandtschaft() + spielleute() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
+    return gaenge() + herumstehen() + gesten() + handwerk() + genuss() + schlafen() + fest() + hof() + kroenung() + tanz() + ball() + gesandtschaft() + garten() + spielleute() + fang + [c for c in body(S, weight=0.9) if c.name in ("taumelt", "faellt", "faellt2")]
 
 
 #: Marken und Dauern prüft truppen_export; so viel darf das Werkzeug in den Boden

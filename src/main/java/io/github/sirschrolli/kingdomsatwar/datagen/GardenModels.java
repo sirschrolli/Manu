@@ -455,6 +455,24 @@ final class GardenModels {
         tall(blocks, Gardens.TOPIARY_CONE.get(), topiaryCone(), green, greenEmpty);
         tall(blocks, Gardens.TOPIARY_TIERS.get(), topiaryTiers(), green, greenEmpty);
 
+        // die Blütenranken (seit 2.0): je vier Fassungen, gewürfelt nach dem Ort; die Modelle rechnet tools/ranken.py
+        for (var holder : Gardens.BLOSSOM_VINES) {
+            Block vine = holder.get();
+            String name = holder.getId().getPath();
+            PropertyDispatch.C1<MultiVariant, Boolean> ends = PropertyDispatch.initial(io.github.sirschrolli.kingdomsatwar.block.garden.BlossomVineBlock.END);
+            for (boolean end : new boolean[] {false, true}) {
+                net.minecraft.client.renderer.block.dispatch.Variant[] some = new net.minecraft.client.renderer.block.dispatch.Variant[4];
+                for (int i = 0; i < some.length; i++) {
+                    some[i] = BlockModelGenerators.plainModel(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/garden/" + name + "_" + (end ? "end_" : "") + "abcd".charAt(i)));
+                }
+                ends.select(end, BlockModelGenerators.variants(some));
+            }
+            blocks.blockStateOutput.accept(MultiVariantGenerator.dispatch(vine).with(ends).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+            String color = name.substring(0, name.indexOf('_'));
+            blocks.registerSimpleItemModel(vine, net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM.create(net.minecraft.client.data.models.model.ModelLocationUtils.getModelLocation(vine.asItem()),
+                    TextureMapping.layer0(new Material(io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.id("block/garden/blossom_vine_" + color + "_end1"))), blocks.modelOutput));
+        }
+
         Block arch = Gardens.ROSE_ARCH.get();
         TextureMapping archTextures = new TextureMapping().put(WOOD, vanilla("stripped_dark_oak_log")).put(LEAVES, vanilla("flowering_azalea_leaves"))
                 .put(ROSES, vanilla("rose_bush_top")).put(BLOSSOM, vanilla("red_wool")).put(TextureSlot.PARTICLE, vanilla("flowering_azalea_leaves"));

@@ -477,6 +477,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         // Gärten und Statuen (3.2.1): hohe Stücke nur aus der unteren Hälfte, der Rosenbogen nur aus seinem Fuß
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.STATUE_PEDESTAL.get());
         dropSelf(io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_BALL.get());
+        io.github.sirschrolli.kingdomsatwar.registry.Gardens.BLOSSOM_VINES.forEach(vine -> dropSelf(vine.get()));
         for (DeferredBlock<? extends Block> tall : java.util.List.of(io.github.sirschrolli.kingdomsatwar.registry.Gardens.KNIGHT_STATUE,
                 io.github.sirschrolli.kingdomsatwar.registry.Gardens.KING_STATUE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.DRAGON_STATUE,
                 io.github.sirschrolli.kingdomsatwar.registry.Gardens.LION_STATUE, io.github.sirschrolli.kingdomsatwar.registry.Gardens.TOPIARY_CONE,

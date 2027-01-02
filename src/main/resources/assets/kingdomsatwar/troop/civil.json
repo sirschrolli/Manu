@@ -18,6 +18,9 @@
   "h_wreath": [
    "h_wreath_head"
   ],
+  "x_blossoms": [
+   "x_blossoms_head"
+  ],
   "h_jester": [
    "h_jester_head"
   ],
@@ -88,6 +91,9 @@
   "k_basket": [
    "k_basket_hand_l"
   ],
+  "k_flowers": [
+   "k_flowers_hand_l"
+  ],
   "k_bundle": [
    "k_bundle_chest"
   ],
@@ -123,6 +129,9 @@
   ],
   "wt_mug": [
    "wt_mug_weapon_r"
+  ],
+  "wt_can": [
+   "wt_can_weapon_r"
   ],
   "wt_loaf": [
    "wt_loaf_weapon_r"
@@ -319,6 +328,18 @@
  ],
  "coversFace": [],
  "palettes": {
+  "garten": {
+   "field": "green",
+   "charge": "red",
+   "border": "white",
+   "trim": "copper",
+   "steel": "dark",
+   "leather": "tan",
+   "hide": "brown",
+   "fur": "bear",
+   "cloth": "moss",
+   "gem": "topaz"
+  },
   "ocker": {
    "field": "ochre",
    "charge": "brown",
@@ -2080,6 +2101,38 @@
    "pick": [],
    "moves": "alltag"
   },
+  "gardener_m": {
+   "wear": [
+    "t_tunic",
+    "s_tunic",
+    "b_rope",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "l_wraps",
+    "t_white",
+    "h_straw",
+    "x_blossoms"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
+  "gardener_f": {
+   "wear": [
+    "t_bodice",
+    "a_rolled",
+    "n_arms",
+    "n_hands",
+    "b_cord",
+    "s_dress",
+    "l_robe",
+    "t_white",
+    "h_straw",
+    "x_blossoms"
+   ],
+   "pick": [],
+   "moves": "alltag"
+  },
   "refugee_m": {
    "wear": [
     "a_torn",
@@ -3158,6 +3211,9 @@
    "samt",
    "purpur"
   ],
+  "gardener": [
+   "garten"
+  ],
   "refugee": [
    "erde",
    "stein",
@@ -3371,6 +3427,11 @@
    "tool": "wt_cleaver",
    "stance": "werkt_brett",
    "stroke": "schneidet"
+  },
+  "gardener": {
+   "tool": "wt_can",
+   "stance": "giesst",
+   "stroke": "pflanzt"
   },
   "tanner": {
    "tool": null,

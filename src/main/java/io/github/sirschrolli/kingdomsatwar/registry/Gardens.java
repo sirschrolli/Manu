@@ -1,5 +1,6 @@
 package io.github.sirschrolli.kingdomsatwar.registry;
 
+import io.github.sirschrolli.kingdomsatwar.block.garden.BlossomVineBlock;
 import io.github.sirschrolli.kingdomsatwar.block.garden.GardenDecorBlock;
 import io.github.sirschrolli.kingdomsatwar.block.garden.RoseArchBlock;
 import io.github.sirschrolli.kingdomsatwar.block.garden.TallDecorBlock;
@@ -64,6 +65,21 @@ public final class Gardens {
 
     /** Die Formschnitte in fester Reihenfolge. */
     public static final List<DeferredBlock<? extends Block>> TOPIARIES = List.of(TOPIARY_BALL, TOPIARY_CONE, TOPIARY_TIERS);
+
+    // ---------------------------------------------------------------- Blütenranken (seit 2.0, die Hängenden Gärten)
+
+    public static final DeferredBlock<BlossomVineBlock> PURPLE_BLOSSOM_VINE = vine("purple", MapColor.COLOR_PURPLE);
+    public static final DeferredBlock<BlossomVineBlock> PINK_BLOSSOM_VINE = vine("pink", MapColor.COLOR_PINK);
+    public static final DeferredBlock<BlossomVineBlock> WHITE_BLOSSOM_VINE = vine("white", MapColor.WOOL);
+    public static final DeferredBlock<BlossomVineBlock> YELLOW_BLOSSOM_VINE = vine("yellow", MapColor.COLOR_YELLOW);
+    /** Die Ranken in fester Reihenfolge; der Farbname steht vorn in der Kennung. */
+    public static final List<DeferredBlock<BlossomVineBlock>> BLOSSOM_VINES = List.of(PURPLE_BLOSSOM_VINE, PINK_BLOSSOM_VINE, WHITE_BLOSSOM_VINE, YELLOW_BLOSSOM_VINE);
+
+    private static DeferredBlock<BlossomVineBlock> vine(String color, MapColor map) {
+        return ModBlocks.blockWithItem(color + "_blossom_vine", BlossomVineBlock::new,
+                p -> p.mapColor(map).strength(0.2f).sound(SoundType.VINE).noCollision().noOcclusion().ignitedByLava().pushReaction(PushReaction.POPPED),
+                ip -> ip.component(DataComponents.LORE, ModItems.lore("blossom_vine", 1)), ModBlocks.BUILDING_TAB);
+    }
 
     private static DeferredBlock<TallDecorBlock> statue(String name, VoxelShape lower, VoxelShape upper) {
         return ModBlocks.blockWithItem(name, p -> new TallDecorBlock(lower, upper, p),

@@ -13,6 +13,16 @@ final class GardenLang {
         text.add("block.kingdomsatwar.lion_statue", "Lion Statue", "Löwenstatue");
         text.add("lore.kingdomsatwar.statue.1", "Carved from white calcite – finest on a pedestal",
                 "Aus weißem Kalzit gehauen – am schönsten auf einem Sockel");
+        // die Hängenden Gärten (seit 2.0, Vorschau 36)
+        text.add("building.kingdomsatwar.hanging_gardens", "Hanging Gardens", "Hängende Gärten");
+        text.add("building.kingdomsatwar.hanging_gardens.description", "Four terraces full of flowers and water, and twenty beds for rare blooms. One per settlement",
+                "Vier Terrassen voller Blumen und Wasser, zwanzig Beete für seltene Blüten. Einer je Siedlung");
+        text.add("building.kingdomsatwar.hanging_gardens.design.0", "Terraces below a blue dome", "Terrassen unter blauer Kuppel");
+        text.add("block.kingdomsatwar.purple_blossom_vine", "Purple Blossom Vine", "Violette Blütenranke");
+        text.add("block.kingdomsatwar.pink_blossom_vine", "Pink Blossom Vine", "Rosa Blütenranke");
+        text.add("block.kingdomsatwar.white_blossom_vine", "White Blossom Vine", "Weiße Blütenranke");
+        text.add("block.kingdomsatwar.yellow_blossom_vine", "Yellow Blossom Vine", "Gelbe Blütenranke");
+        text.add("lore.kingdomsatwar.blossom_vine.1", "Hangs down a wall as far as you like, and you can climb it", "Hängt an einer Wand herab, so weit du willst, und du kannst daran klettern");
         text.add("block.kingdomsatwar.rose_arch", "Rose Arch", "Rosenbogen");
         text.add("lore.kingdomsatwar.rose_arch.1", "Three blocks high – you walk through between the posts",
                 "Drei Blöcke hoch – man geht zwischen den Pfosten hindurch");

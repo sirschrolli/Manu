@@ -19,6 +19,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class WonderPlans {
     public static final String ARENA = "wunder_arena";
+    public static final String GARDENS = "wunder_gaerten";
     /** So viele Blöcke baut der Baumeister aus einer Einheit Baustoff. */
     public static final int PAID = 4;
 
@@ -32,6 +33,7 @@ public final class WonderPlans {
     public static @Nullable String id(BuildingType type) {
         return switch (type) {
             case GRAND_ARENA -> ARENA;
+            case HANGING_GARDENS -> GARDENS;
             default -> null;
         };
     }
