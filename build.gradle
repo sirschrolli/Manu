@@ -33,6 +33,13 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // ein zweites Spiel, das gleich mitspielt: ./gradlew runClient -Pspieler=Gast -Pbeitreten=127.0.0.1:25599
+            if (project.hasProperty('spieler')) {
+                programArguments.addAll '--username', project.property('spieler').toString()
+            }
+            if (project.hasProperty('beitreten')) {
+                programArguments.addAll '--quickPlayMultiplayer', project.property('beitreten').toString()
+            }
         }
 
         server {

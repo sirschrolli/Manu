@@ -52,6 +52,8 @@ import org.slf4j.Logger;
 public final class MultiplayerCheck {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Deque<Step> STEPS = new ArrayDeque<>();
+    /** So hoch steht man in der flachen Welt des Gastgebers ({@code -Dkingdomsatwar.mpboden}). */
+    private static final int Y = Integer.getInteger("kingdomsatwar.mpboden", -60);
     private static boolean planned;
     private static int stepTicks;
     private static int problems;
@@ -161,7 +163,7 @@ public final class MultiplayerCheck {
         STEPS.add(Step.command("weather clear"));
         STEPS.add(Step.command("gamerule advance_time false"));
         STEPS.add(Step.command("gamerule advance_weather false"));
-        STEPS.add(Step.command("tp @s 0 -60 0 0 10"));
+        STEPS.add(Step.command("tp @s 0 " + Y + " 0 0 10"));
         barrier("Anfang");
         STEPS.add(Step.hud(false));
         STEPS.add(pause(40));
@@ -233,7 +235,7 @@ public final class MultiplayerCheck {
         }
         STEPS.add(log("Wesen: " + types.size()));
         STEPS.add(Step.command("gamerule send_command_feedback false"));
-        STEPS.add(Step.command("tp @s 0 -60 0 0 10"));
+        STEPS.add(Step.command("tp @s 0 " + Y + " 0 0 10"));
         // Anzeige an (für die Namensschilder), der Chat bleibt aus
         STEPS.add(Step.once(minecraft -> {
             if (minecraft.gui.hud.isHidden()) {
@@ -249,7 +251,7 @@ public final class MultiplayerCheck {
                 for (int i = 0; i < batch.size(); i++) {
                     Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(batch.get(i));
                     minecraft.player.connection.sendCommand(String.format(Locale.ROOT,
-                            "summon %s %.1f -60 7.0 {NoAI:1b,Silent:1b,Rotation:[150f,0f],CustomName:\"%s\",CustomNameVisible:1b}", id,
+                            "summon %s %.1f " + Y + " 7.0 {NoAI:1b,Silent:1b,Rotation:[150f,0f],CustomName:\"%s\",CustomNameVisible:1b}", id,
                             -5.0 + i * 5.0, id.getPath()));
                 }
             }));
@@ -277,7 +279,7 @@ public final class MultiplayerCheck {
             STEPS.add(Step.screenshot(String.format(Locale.ROOT, "mp_wesen_%02d", index)));
             // weit fort statt in die Leere: Bosse (ruhend unverwundbar) bleiben sonst samt Bossleiste unter dem Spieler, und
             // ein Drache, der dort stirbt, zählte als besiegt
-            STEPS.add(Step.command("tp @e[type=!minecraft:player] 0 -60 1000000"));
+            STEPS.add(Step.command("tp @e[type=!minecraft:player] 0 " + Y + " 1000000"));
             barrier("aufgeräumt " + index);
         }
         STEPS.add(Step.hud(false));
@@ -303,9 +305,9 @@ public final class MultiplayerCheck {
         STEPS.add(Step.screen(minecraft -> null));
 
         // Feldherrentisch mit Soldaten: öffnen, dann Proviant, Heilen und Schlachtzug schicken
-        BlockPos table = new BlockPos(3, -60, 3);
-        STEPS.add(Step.command("tp @s 0 -60 0 -45 20"));
-        STEPS.add(Step.command("setblock 3 -60 3 kingdomsatwar:recruitment_table"));
+        BlockPos table = new BlockPos(3, Y, 3);
+        STEPS.add(Step.command("tp @s 0 " + Y + " 0 -45 20"));
+        STEPS.add(Step.command("setblock 3 " + Y + " 3 kingdomsatwar:recruitment_table"));
         STEPS.add(Step.command("kaw army archer 2"));
         STEPS.add(Step.command("kaw army swordsman 2"));
         barrier("Feldherrentisch");
@@ -323,26 +325,26 @@ public final class MultiplayerCheck {
         STEPS.add(Step.screen(minecraft -> null));
 
         // Söldnertafel
-        BlockPos board = new BlockPos(-3, -60, 3);
-        STEPS.add(Step.command("setblock -3 -60 3 kingdomsatwar:mercenary_board"));
+        BlockPos board = new BlockPos(-3, Y, 3);
+        STEPS.add(Step.command("setblock -3 " + Y + " 3 kingdomsatwar:mercenary_board"));
         barrier("Söldnertafel");
         STEPS.add(blockArrives(board, "kingdomsatwar:mercenary_board"));
         openAndShoot(use(board), "Söldnertafel", "mp_soeldnertafel");
         STEPS.add(Step.screen(minecraft -> null));
 
         // Magietisch
-        BlockPos magic = new BlockPos(0, -60, 4);
-        STEPS.add(Step.command("setblock 0 -60 4 kingdomsatwar:magic_table"));
+        BlockPos magic = new BlockPos(0, Y, 4);
+        STEPS.add(Step.command("setblock 0 " + Y + " 4 kingdomsatwar:magic_table"));
         barrier("Magietisch");
         STEPS.add(blockArrives(magic, "kingdomsatwar:magic_table"));
         openAndShoot(use(magic), "Magietisch", "mp_magietisch");
         STEPS.add(Step.screen(minecraft -> null));
 
         // eine Siedlung gründen (Banner setzen, wie ein Spieler im Überlebensmodus) und ihr Fenster öffnen
-        BlockPos banner = new BlockPos(0, -60, -4);
+        BlockPos banner = new BlockPos(0, Y, -4);
         STEPS.add(Step.command("gamemode survival"));
         STEPS.add(Step.command("effect give @s minecraft:resistance infinite 255 true"));
-        STEPS.add(Step.command("tp @s 0 -60 0 180 20"));
+        STEPS.add(Step.command("tp @s 0 " + Y + " 0 180 20"));
         STEPS.add(Step.command("clear @s"));
         STEPS.add(Step.command("give @s kingdomsatwar:town_banner"));
         barrier("Banner");
@@ -383,9 +385,9 @@ public final class MultiplayerCheck {
 
         // Wegkompass (seit 1.12): einen Wegstein mit dem Kompass anklicken, das Kompassfenster öffnen und das Ziel über die
         // Leitung wählen und abwählen
-        BlockPos waystone = new BlockPos(2, -60, -2);
+        BlockPos waystone = new BlockPos(2, Y, -2);
         STEPS.add(Step.command("clear @s"));
-        STEPS.add(Step.command("setblock 2 -60 -2 kingdomsatwar:waystone"));
+        STEPS.add(Step.command("setblock 2 " + Y + " -2 kingdomsatwar:waystone"));
         STEPS.add(Step.command("give @s kingdomsatwar:waystone_compass"));
         barrier("Wegkompass");
         STEPS.add(blockArrives(waystone, "kingdomsatwar:waystone"));

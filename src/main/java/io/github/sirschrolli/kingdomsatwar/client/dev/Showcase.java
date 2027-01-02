@@ -86,7 +86,10 @@ final class Showcase {
             switch (scene.trim()) {
                 case "umzug_terrain" -> MovedWorldShowcase.check(steps);   // (eine Welt aus einer früheren Fassung: tools/werkstatt/umzug)
                 case "getuemmel" -> TurmoilShowcase.scene(steps);          // (jedes Wesen einmal wach vor der Kamera: wer wirft einen Fehler?)
+                case "gastgeber" -> HostShowcase.scene(steps);             // (öffnet die Welt im Heimnetz, der Gast prüft)
                 case "handprobe" -> TouchShowcase.scene(steps);            // (jeder Gegenstand benutzt, jeder Block angefasst)
+                case "weltprobe_terrain" -> WorldProbeShowcase.worlds(steps);   // (Chunks in jeder Dimension, jedes Bauwerk einmal)
+                case "befehlsprobe" -> WorldProbeShowcase.commands(steps); // (jeder Befehl unter /kaw einmal)
                 case "bedrock" -> BedrockExport.export(steps, "");
                 case "bedrock_modelle" -> BedrockExport.export(steps, "modelle");
                 case "bedrock_werte" -> BedrockExport.export(steps, "werte");
