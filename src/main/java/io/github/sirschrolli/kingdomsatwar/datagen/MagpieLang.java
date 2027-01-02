@@ -15,6 +15,7 @@ final class MagpieLang {
         text.add("entity.kingdomsatwar.feather_flight", "Magpie Feather", "Elsternfeder");
         text.add("entity.kingdomsatwar.smoke_ball", "Smoke Ball", "Rauchkugel");
         text.add("boss.kingdomsatwar.magpie", "The Magpie", "Die Elster");
+        text.add("story.kingdomsatwar.narration.boss_magpie", "The Magpie. Check your purse. Now. Before the fight.", "Die Elster. Prüf deinen Geldbeutel. Jetzt. Vor dem Kampf.");
         text.add("item.kingdomsatwar.magpie_feather", "Magpie Feather", "Elsternfeder");
         text.add("lore.kingdomsatwar.magpie_feather.1", "Let go of it, and it flies towards the nest", "Lass sie los, und sie fliegt in Richtung Nest");
         text.add("lore.kingdomsatwar.magpie_feather.2", "If the Magpies work for you: whistle, and one of them comes", "Arbeiten die Elstern für dich: Pfeif darauf, und einer von ihnen kommt");
