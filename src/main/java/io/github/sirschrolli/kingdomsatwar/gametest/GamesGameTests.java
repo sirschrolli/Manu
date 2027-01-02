@@ -10,7 +10,7 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
 import io.github.sirschrolli.kingdomsatwar.economy.town.TownTier;
-import io.github.sirschrolli.kingdomsatwar.entity.arena.GladiatorNetEntity;
+
 import io.github.sirschrolli.kingdomsatwar.games.Arena;
 import io.github.sirschrolli.kingdomsatwar.games.ArenaBook;
 import io.github.sirschrolli.kingdomsatwar.games.ArenaPlan;
@@ -337,7 +337,7 @@ public final class GamesGameTests {
         return switch (foe.who()) {
             case BAKER -> player.hasEffect(MobEffects.BLINDNESS) && hurt;
             case KETTLE -> player.hasEffect(MobEffects.NAUSEA) && hurt;
-            case NET -> !pit.all(GladiatorNetEntity.class).isEmpty() && player.hasEffect(MobEffects.SLOWNESS);
+            case NET -> player.hasEffect(MobEffects.SLOWNESS) && hurt;
             case NORTH -> !pit.all(ThrownAxeEntity.class).isEmpty() && hurt;
             case PLUME, LION -> high > 1.4 && hurt;
             case FENCER -> foe.swordplay().doing().equals("windmuehle");
@@ -372,8 +372,9 @@ public final class GamesGameTests {
                             beast.damageCooldownTime = 0;
                             beast.hurtServer(pit.level, pit.level.damageSources().playerAttack(player), 4000.0f);
                         }
-                        return hunt.beasts().stream().noneMatch(Mob::isAlive) || hunt.round() > n;
-                    }, 200, () -> "Runde " + n + ": Sie sind nicht zu besiegen: " + hunt.beasts(), () -> {
+                        // (auch die Brut der Spinnen muss fort sein, ehe es weitergeht)
+                        return n < BeastHunt.ROUNDS ? hunt.round() > n : hunt.beasts().isEmpty();
+                    }, 300, () -> "Runde " + n + ": Sie sind nicht zu besiegen: " + hunt.beasts(), () -> {
                         if (n < BeastHunt.ROUNDS) {
                             round(helper, pit, player, n + 1);
                             return;

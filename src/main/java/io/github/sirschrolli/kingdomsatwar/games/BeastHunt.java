@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.games;
 
 import io.github.sirschrolli.kingdomsatwar.advancement.Achievements;
 import io.github.sirschrolli.kingdomsatwar.economy.Coins;
+import io.github.sirschrolli.kingdomsatwar.entity.creature.wild.Bear;
 import io.github.sirschrolli.kingdomsatwar.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +16,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -171,6 +174,9 @@ public final class BeastHunt extends Bout {
             Vec3 at = this.arena.at(new Vec3(x, 0.05, 13.4 + (i % 2) * 1.7));
             float yaw = this.arena.yaw(180.0f);
             beast.addTag(MARK);
+            if (beast instanceof Bear bear) {
+                bear.setBreed(i % 3 == 2 ? Bear.Breed.SCHWARZ : Bear.Breed.BRAUN);             // (Eisbären wären von weit her)
+            }
             beast.snapTo(at.x, at.y, at.z, yaw, 0.0f);
             beast.setYBodyRot(yaw);
             beast.setYHeadRot(yaw);
@@ -194,11 +200,23 @@ public final class BeastHunt extends Bout {
         }
     }
 
+    /** Was sonst noch über den Sand läuft (die Brut einer Spinne, ein Untoter, der sich verirrt hat), gehört jetzt dazu. */
+    private void adopt() {
+        for (Mob mob : this.level.getEntitiesOfClass(Mob.class, AABB.ofSize(this.arena.at(new Vec3(0.0, 3.0, 0.0)), 36.0, 10.0, 36.0),
+                mob -> mob instanceof Enemy && mob.isAlive() && mob.getMaxHealth() < 60.0f && !mob.entityTags().contains(MARK) && this.arena.onSand(mob))) {
+            mob.addTag(MARK);
+            this.beasts.add(mob);
+        }
+    }
+
     private void fight() {
         if (this.alone()) {
             return;
         }
         List<ServerPlayer> there = this.fighters();
+        if (this.since % 10 == 5) {
+            this.adopt();
+        }
         this.beasts.removeIf(beast -> beast.isRemoved() || !beast.isAlive());
         if (this.since % 10 == 0) {
             for (Mob beast : this.beasts) {

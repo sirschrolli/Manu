@@ -38,6 +38,15 @@ public final class ArenaTestAccess {
         return arena.start(new Tourney(arena));
     }
 
+    /** Zwei Kämpfer gegeneinander, sofort. */
+    public static GladiatorEntity[] match(Arena arena, Fighter first, Fighter second, Vec3 a, Vec3 b) {
+        arena.stop();
+        Tourney tourney = new Tourney(arena);
+        arena.start(tourney);
+        arena.gate(false);
+        return tourney.match(first, second, a, b);
+    }
+
     public static boolean joust(Arena arena, ServerPlayer player) {
         return arena.start(new Joust(arena, player));
     }

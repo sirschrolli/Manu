@@ -181,7 +181,7 @@ def main() -> None:
             bild.zeichne(DINGE[n][0](), **DINGE[n][1]).save(a / f"textures/item/{n}.png")
             extra = {"display": {k: {"rotation": list(r), "translation": list(t), "scale": [s, s, s]} for k, (r, t, s) in HAND.items()}, "gui_light": "front"}
         if n in KOPF:
-            extra["display"] = {"head": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1.0, 1.0, 1.0]}}
+            extra["display"] = {"head": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1.0, 1.0, 1.0]}}      # (das Band gehört in den Nacken)
         voxel.schreibe(m, a / f"models/item/fair/{n}.json", a / f"textures/item/fair/{n}.png", f"kingdomsatwar:item/fair/{n}", "minecraft:block/block", extra)
         if n in TEILE:
             (a / f"items/fair/{n}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"kingdomsatwar:item/fair/{n}"}}) + "\n", encoding="utf8")

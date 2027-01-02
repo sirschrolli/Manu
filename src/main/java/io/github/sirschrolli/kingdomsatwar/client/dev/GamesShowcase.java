@@ -10,7 +10,10 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType;
 import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
 import io.github.sirschrolli.kingdomsatwar.games.ArenaPlan;
 import io.github.sirschrolli.kingdomsatwar.games.CrowdEntity;
+import io.github.sirschrolli.kingdomsatwar.economy.Coins;
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownActions;
 import io.github.sirschrolli.kingdomsatwar.games.Arena;
+import io.github.sirschrolli.kingdomsatwar.games.ArenaTalk;
 import io.github.sirschrolli.kingdomsatwar.games.ArenaTestAccess;
 import io.github.sirschrolli.kingdomsatwar.games.Arenas;
 import io.github.sirschrolli.kingdomsatwar.games.Fighter;
@@ -281,5 +284,267 @@ final class GamesShowcase {
             }));
             steps.add(Step.waitTicks(92));
         }
+    }
+
+    private static ServerPlayer me() {
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        return minecraft.getSingleplayerServer().getPlayerList().getPlayer(minecraft.player.getUUID());
+    }
+
+    private static void say(Deque<Step> steps, String shot) {
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(70));                                                         // (bis der Satz ganz dasteht)
+        steps.add(Step.screenshot(shot));
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+        steps.add(Step.hud(false));
+    }
+
+    /** Die Fenster des Meisters, die Wetten, und was der Kämpfer selbst sieht (Leiste und Gunst der Menge). */
+    static void windows(Deque<Step> steps) {
+        int[] y = new int[1];
+        CrowdEntity[] crowd = {null};
+        Town.Building[] building = arena(steps, y, 7_200, crowd, 0);
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.command("give @s minecraft:diamond_sword"));
+        steps.add(HonourShowcase.look(y, -2.6, 2.1, -29.2, Arena.MASTER.x + 0.2, 1.5, Arena.MASTER.z));
+        steps.add(Step.server(level -> {
+            Coins.give(me(), 700);
+            open(level, building);
+        }));
+        steps.add(Step.waitTicks(50));
+        steps.add(Step.server(level -> ArenaTalk.open(me(), open(level, building).master())));
+        say(steps, "fenster_meister");
+        steps.add(Step.server(level -> {
+            io.github.sirschrolli.kingdomsatwar.games.ArenaBook.of(level.getServer()).player(level.getServer(), me().getUUID(),
+                    new io.github.sirschrolli.kingdomsatwar.games.ArenaBook.Record(5, 2, 1, 0, -1L, 0));
+            ArenaTalk.open(me(), open(level, building).master());
+            open(level, building).master().answered(me(), 0);
+        }));
+        say(steps, "fenster_leiter");
+        steps.add(Step.server(level -> {
+            ArenaTalk.open(me(), open(level, building).master());
+            open(level, building).master().answered(me(), 4);
+        }));
+        say(steps, "fenster_regeln");
+        steps.add(Step.server(level -> ArenaTestAccess.tourney(open(level, building))));
+        say(steps, "fenster_wetten");
+        steps.add(Step.server(level -> ArenaTestAccess.stop(open(level, building))));
+        // was er sieht, wenn er selbst kämpft
+        steps.add(HonourShowcase.look(y, 0.0, 1.62, -6.5, 0.0, 1.5, 3.0));
+        steps.add(Step.server(level -> {
+            Arena arena = open(level, building);
+            arena.crowd().fill(CrowdEntity.MOST);
+            ArenaTestAccess.fight(arena, me(), Fighter.LION, new Vec3(OX + 0.5, y[0], OZ + 1.5));
+            ArenaTestAccess.favour(arena, 64.0f);
+        }));
+        steps.add(Step.hud(true));
+        steps.add(Step.waitTicks(30));
+        steps.add(Step.screenshot("kampf_sicht"));
+        film(steps, y, "film_sicht", 120, t -> new Vec3[] {new Vec3(0.0, 1.62, -6.5), new Vec3(0.0, 1.5, 3.0)});
+        steps.add(Step.hud(false));
+        // der Siegerkranz auf dem Kopf
+        steps.add(Step.server(level -> {
+            ArenaTestAccess.stop(open(level, building));
+            ShowcaseGuest.join(level, "SirSchrolli", new Vec3(OX + 0.5, y[0], OZ + 0.5), 180.0f, ItemStack.EMPTY, GameType.SURVIVAL,
+                    player -> player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ArenaGames.LAUREL.get())));
+        }));
+        film(steps, y, "film_kranz", 90, t -> {
+            double a = -0.9 + 1.8 * t;
+            return new Vec3[] {new Vec3(Math.sin(a) * 1.9, 1.95, -Math.cos(a) * 1.9), new Vec3(0.0, 1.6, 0.0)};
+        });
+        steps.add(HonourShowcase.look(y, 0.7, 1.9, -1.4, 0.0, 1.66, 0.0));
+        steps.add(Step.waitTicks(4));
+        steps.add(Step.screenshot("kranz"));
+    }
+
+    /** Die Arena als Wunder einer Stadt: von oben, und im Fenster der Siedlung. */
+    static void city(Deque<Step> steps) {
+        int[] y = new int[1];
+        CourtShowcase.town(steps, y, true);
+        steps.add(Step.command("gamemode creative"));
+        steps.add(HonourShowcase.look(y, 0.6, 1.9, 4.4, 0.0, 1.4, 0.0));                       // (das Fenster geht nur auf, wenn man am Banner steht)
+        steps.add(Step.waitTicks(20));
+        steps.add(Step.server(level -> {
+            Town town = io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(level.getServer()).byOwner(CourtShowcase.LORD[0].getUUID());
+            for (int i = 0; i < 14; i++) {
+                io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.spawnCitizen(level, town, io.github.sirschrolli.kingdomsatwar.economy.town.Profession.FARMER);
+            }
+            KingdomsAtWar.LOGGER.info("[Showcase] Stufe {} mit {} Leuten", town.tier(), town.residents().size());
+            io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.appoint(CourtShowcase.LORD[0], town, me());
+            TownActions.open(me(), town, town.banner());
+        }));
+        steps.add(Step.until(() -> net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.town.TownScreen, 200));
+        for (int page : new int[] {2, 1}) {
+            steps.add(Step.once(minecraft -> {
+                if (minecraft.gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.town.TownScreen screen) {
+                    io.github.sirschrolli.kingdomsatwar.client.town.TownScreen.selectBuildPage(page);
+                    screen.selectTab(3);
+                }
+                Showcase.parkMouse(minecraft);
+            }));
+            steps.add(Step.hud(true));
+            steps.add(Step.waitTicks(16));
+            steps.add(Step.screenshot("fenster_bauen" + page));
+        }
+        steps.add(Step.once(minecraft -> minecraft.gui.setScreen(null)));
+        steps.add(Step.hud(false));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.server(level -> {
+            Town town = io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(level.getServer()).byOwner(CourtShowcase.LORD[0].getUUID());
+            BlockPos origin = new BlockPos(OX, y[0], OZ - 56);
+            io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.buildInstantly(level, town, io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType.GRAND_ARENA, origin,
+                    Rotation.CLOCKWISE_180);
+        }));
+        steps.add(Step.waitTicks(60));
+        steps.add(Step.server(level -> {
+            Town town = io.github.sirschrolli.kingdomsatwar.economy.town.Towns.of(level.getServer()).byOwner(CourtShowcase.LORD[0].getUUID());
+            Arena arena = Arenas.of(town.id());
+            KingdomsAtWar.LOGGER.info("[Showcase] Arena der Stadt: {} Zuschauer kommen", arena == null ? -1 : arena.audience());
+            if (arena != null) {
+                ArenaTestAccess.tourney(arena);
+            }
+        }));
+        steps.add(Step.waitTicks(60));
+        film(steps, y, "film_stadt", 200, t -> new Vec3[] {mix(26.0, 13.0, 44.0, 16.0, 24.0, -6.0, t), mix(0.0, 4.0, 0.0, 0.0, 4.0, -52.0, t)});
+        steps.add(Step.screenshot("stadt"));
+        film(steps, y, "film_kreis", 160, t -> {
+            double a = 0.5 + 0.9 * t;
+            return new Vec3[] {new Vec3(Math.sin(a) * 44.0, 24.0 - 6.0 * t, -56.0 + Math.cos(a) * 44.0), new Vec3(0.0, 4.0, -56.0)};
+        });
+        steps.add(Step.screenshot("kreis"));
+    }
+
+    /** Mit den Augen des Herausforderers: Die Künste kommen auf einen zu. */
+    static void eyes(Deque<Step> steps) {
+        int[] y = new int[1];
+        CrowdEntity[] crowd = {null};
+        Town.Building[] building = arena(steps, y, 9_000, crowd, 0);
+        steps.add(Step.command("difficulty hard"));
+        steps.add(Step.command("gamemode survival"));
+        steps.add(Step.command("give @s minecraft:diamond_sword"));
+        steps.add(HonourShowcase.look(y, 0.0, 1.62, -6.0, 0.0, 1.5, 3.0));
+        steps.add(Step.server(level -> {
+            me().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(900.0);
+            me().setHealth(900.0f);
+            open(level, building);
+        }));
+        steps.add(Step.waitTicks(40));
+        steps.add(Step.hud(true));
+        Fighter[] who = {Fighter.LION, Fighter.FOX, Fighter.BOAR, Fighter.BAKER, Fighter.PLUME};
+        double[] far = {7.0, 6.5, 4.0, 3.6, 6.5};
+        int[] ticks = {140, 60, 70, 60, 50};
+        for (int i = 0; i < who.length; i++) {
+            int n = i;
+            GladiatorEntity[] foe = {null};
+            steps.add(Step.server(level -> {
+                Arena arena = open(level, building);
+                me().setHealth(900.0f);
+                me().removeAllEffects();
+                foe[0] = ArenaTestAccess.fight(arena, me(), who[n], new Vec3(OX + 0.5, y[0], OZ - 5.5 + far[n]));
+                arena.crowd().fill(CrowdEntity.MOST);
+                ArenaTestAccess.favour(arena, 30.0f + n * 15.0f);
+            }));
+            steps.add(Step.waitTicks(16));
+            steps.add(Step.server(level -> foe[0].swordplay().show(level, me())));
+            film(steps, y, "film_" + who[i].id, ticks[i], t -> new Vec3[] {new Vec3(0.0, 1.62, -6.0), new Vec3(0.0, 1.55, 3.0)});
+        }
+        steps.add(Step.hud(false));
+    }
+
+    /** Dasselbe Rund bei Nacht: Feuer in den Schalen, und die Ränge sind voll. */
+    static void night(Deque<Step> steps) {
+        int[] y = new int[1];
+        CrowdEntity[] crowd = {null};
+        Town.Building[] building = arena(steps, y, 15_500, crowd, 0);
+        ServerPlayer[] guest = {null};
+        steps.add(Step.command("difficulty hard"));
+        steps.add(Step.server(level -> {
+            guest[0] = challenger(level, y[0], 0.0, -2.5, 0.0f);
+            ArenaTestAccess.fight(open(level, building), guest[0], Fighter.LION, new Vec3(OX + 0.5, y[0], OZ + 3.0));
+            open(level, building).crowd().fill(CrowdEntity.MOST);
+        }));
+        steps.add(Step.waitTicks(60));
+        film(steps, y, "film_oben", 150, t -> {
+            double a = -0.7 + 0.9 * t;
+            return new Vec3[] {new Vec3(Math.sin(a) * 44.0, 27.0 - 6.0 * t, -Math.cos(a) * 44.0), new Vec3(0.0, 3.0, 0.0)};
+        });
+        steps.add(Step.screenshot("oben"));
+        film(steps, y, "film_unten", 150, t -> {
+            double a = 0.4 + 1.0 * t;
+            return new Vec3[] {new Vec3(Math.sin(a) * 9.5, 2.8, -Math.cos(a) * 7.5), new Vec3(0.0, 2.2, 0.0)};
+        });
+        steps.add(Step.screenshot("unten"));
+        steps.add(HonourShowcase.look(y, 0.0, 2.2, -40.0, 0.0, 7.0, 0.0));
+        steps.add(Step.waitTicks(6));
+        steps.add(Step.screenshot("front"));
+    }
+
+    /** Wo die beiden gerade sind (die Mitte zwischen ihnen), in den Maßen der Vorführung; weich nachgeführt. */
+    private static Vec3 between(int[] y, int[] ids, Vec3[] last) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        var a = level.getEntity(ids[0]);
+        var b = level.getEntity(ids[1]);
+        if (a != null && b != null) {
+            Vec3 now = a.position().add(b.position()).scale(0.5).subtract(OX + 0.5, y[0], OZ + 0.5);
+            last[0] = last[0] == null ? now : last[0].lerp(now, 0.05);
+        }
+        return last[0] == null ? Vec3.ZERO : last[0];
+    }
+
+    /** Für den Film: jede Kunst im Kampf zweier Kämpfer, aus der Nähe. */
+    static void duels(Deque<Step> steps, int from, int to) {
+        int[] y = new int[1];
+        CrowdEntity[] crowd = {null};
+        Town.Building[] building = arena(steps, y, 7_800, crowd, 0);
+        steps.add(Step.command("difficulty hard"));
+        steps.add(Step.server(level -> ShowcaseGuest.join(level, "Gast", new Vec3(OX + 0.5, y[0] + 6.0, OZ + 16.5), 180.0f, ItemStack.EMPTY, GameType.CREATIVE)));
+        Fighter[][] pairs = {{Fighter.BAKER, Fighter.KETTLE}, {Fighter.KETTLE, Fighter.NET}, {Fighter.NET, Fighter.BOAR}, {Fighter.FOX, Fighter.BAKER}, {Fighter.BOAR, Fighter.PLUME},
+                {Fighter.NORTH, Fighter.FENCER}, {Fighter.PLUME, Fighter.BOAR}, {Fighter.FENCER, Fighter.NORTH}, {Fighter.LION, Fighter.BOAR}};
+        double[] far = {3.2, 3.0, 7.0, 6.0, 3.4, 7.5, 6.0, 2.8, 6.0};
+        double[] near = {4.6, 5.6, 6.4, 5.6, 5.8, 7.0, 6.2, 4.2, 6.4};
+        for (int i = from; i < to; i++) {
+            int n = i;
+            int[] ids = new int[2];
+            Vec3[] last = {null};
+            GladiatorEntity[][] both = {null};
+            steps.add(Step.server(level -> {
+                Arena arena = open(level, building);
+                both[0] = ArenaTestAccess.match(arena, pairs[n][0], pairs[n][1], new Vec3(OX + 0.5, y[0], OZ + 0.5 - far[n] * 0.5), new Vec3(OX + 0.5, y[0], OZ + 0.5 + far[n] * 0.5));
+                ids[0] = both[0][0].getId();
+                ids[1] = both[0][1].getId();
+                arena.crowd().fill(CrowdEntity.MOST);
+            }));
+            steps.add(Step.waitTicks(4));
+            steps.add(Step.server(level -> both[0][0].swordplay().show(level, both[0][1])));
+            film(steps, y, "film_" + pairs[i][0].id, i == 8 ? 170 : 130, t -> {
+                Vec3 m = between(y, ids, last);
+                double a = 1.15 + 0.75 * t;
+                return new Vec3[] {new Vec3(m.x + Math.sin(a) * near[n], 1.75, m.z - Math.cos(a) * near[n]), new Vec3(m.x, 1.35, m.z)};
+            });
+        }
+    }
+
+    /** Für den Film: die Ränge aus der Nähe. */
+    static void faces(Deque<Step> steps) {
+        int[] y = new int[1];
+        CrowdEntity[] crowd = {null};
+        arena(steps, y, 8_600, crowd, CrowdEntity.MOST);
+        film(steps, y, "film_aussen", 150, t -> {
+            double a = -0.9 + 0.8 * t;
+            return new Vec3[] {new Vec3(Math.sin(a) * 54.0, 14.0 + 11.0 * t, -Math.cos(a) * 54.0), new Vec3(0.0, 6.0, 0.0)};
+        });
+        steps.add(Step.screenshot("aussen"));
+        film(steps, y, "film_nah", 90, t -> new Vec3[] {mix(8.0, 3.4, 5.4, 6.6, 3.6, 6.8, t), mix(14.5, 5.2, 9.0, 12.5, 5.2, 11.5, t)});
+        steps.add(Step.screenshot("nah"));
+        steps.add(Step.server(level -> crowd[0].react(CrowdEntity.Mood.CHEER, 1.0f)));
+        film(steps, y, "film_jubel", 90, t -> new Vec3[] {mix(8.0, 3.4, 5.4, 6.8, 3.6, 6.4, t), new Vec3(14.0, 5.4, 10.0)});
+        steps.add(Step.server(level -> crowd[0].react(CrowdEntity.Mood.WAVE, 1.0f)));
+        film(steps, y, "film_welle", 140, t -> new Vec3[] {mix(0.0, 11.5, -17.0, 3.0, 12.5, -16.0, t), new Vec3(0.0, 3.0, 4.0)});
+        steps.add(Step.screenshot("welle"));
+        steps.add(Step.server(level -> crowd[0].react(CrowdEntity.Mood.BOO, 1.0f)));
+        film(steps, y, "film_buh", 70, t -> new Vec3[] {mix(-8.0, 3.4, 5.4, -6.8, 3.6, 6.4, t), new Vec3(-14.0, 5.4, 10.0)});
+        steps.add(Step.server(level -> crowd[0].react(CrowdEntity.Mood.STOMP, 1.0f)));
+        film(steps, y, "film_stampfen", 120, t -> new Vec3[] {mix(-3.0, 1.7, -3.0, 2.0, 1.8, -4.0, t), new Vec3(1.0, 5.6, 14.0)});
+        steps.add(Step.screenshot("stampfen"));
     }
 }

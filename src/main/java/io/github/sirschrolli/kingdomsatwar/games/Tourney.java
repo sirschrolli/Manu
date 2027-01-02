@@ -62,6 +62,19 @@ public final class Tourney extends Bout {
         this.since = 0;
     }
 
+    /** Für Vorführungen: Diese beiden stehen schon auf dem Sand, und es geht sofort los. */
+    GladiatorEntity[] match(Fighter first, Fighter second, Vec3 a, Vec3 b) {
+        this.left.set(0, first);
+        this.left.set(1, second);
+        float yaw = (float) Math.toDegrees(Math.atan2(a.x - b.x, b.z - a.z));
+        this.one = GladiatorEntity.call(this.level, first, a, yaw, this.arena.id);
+        this.two = GladiatorEntity.call(this.level, second, b, yaw + 180.0f, this.arena.id);
+        this.one.fight(this.two, false);
+        this.two.fight(this.one, false);
+        this.phase(Phase.FIGHTS);
+        return new GladiatorEntity[] {this.one, this.two};
+    }
+
     Fighter first() {
         return this.fight < 2 ? this.left.get(this.fight * 2) : this.winners.get(0);
     }
@@ -149,8 +162,8 @@ public final class Tourney extends Bout {
                 if (this.since >= 86) {
                     this.arena.gong();
                     // (ein Schaukampf ist kürzer als einer um die Leiter)
-                    this.one.setHealth(this.one.getMaxHealth() * 0.45f);
-                    this.two.setHealth(this.two.getMaxHealth() * 0.45f);
+                    this.one.setHealth(this.one.getMaxHealth() * 0.75f);
+                    this.two.setHealth(this.two.getMaxHealth() * 0.75f);
                     this.one.fight(this.two, true);
                     this.two.fight(this.one, true);
                     this.phase(Phase.FIGHTS);

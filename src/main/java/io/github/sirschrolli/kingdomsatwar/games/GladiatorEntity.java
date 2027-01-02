@@ -228,9 +228,14 @@ public class GladiatorEntity extends PathfinderMob implements Fencer, TalkPayloa
         if (this.way != null) {
             double dx = this.way.x - this.getX();
             double dz = this.way.z - this.getZ();
-            if (dx * dx + dz * dz < 0.36) {
+            double far = dx * dx + dz * dz;
+            if (far < 0.16) {
                 this.way = null;
                 this.getNavigation().stop();
+            } else if (far < 9.0) {
+                // (die Wegsuche hört schon einen guten Schritt vor dem Ziel auf: Den Rest geht er geradeaus)
+                this.getNavigation().stop();
+                this.getMoveControl().setWantedPosition(this.way.x, this.way.y, this.way.z, this.haste);
             } else if (this.tickCount % 12 == 0 || this.getNavigation().isDone()) {
                 this.getNavigation().moveTo(this.way.x, this.way.y, this.way.z, this.haste);
             }

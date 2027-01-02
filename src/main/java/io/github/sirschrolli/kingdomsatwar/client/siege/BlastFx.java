@@ -68,6 +68,7 @@ public final class BlastFx {
             case Blasts.STRIKE -> strike(level, random, at, way.normalize(), p.power(), Block.stateById(p.stone()));
             case Blasts.POWDER -> powder(level, random, at, p.power());
             case Blasts.RUBBLE -> rubble(level, random, at, way, p.power(), Block.stateById(p.stone()));
+            case Blasts.FLOUR -> flour(random, at, way.normalize(), p.power());
             default -> {
             }
         }
@@ -239,6 +240,18 @@ public final class BlastFx {
         for (int i = count(14 * power); i > 0; i--) {
             level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, stone), at.x + (random.nextDouble() * 2.0 - 1.0) * half.x, at.y + (random.nextDouble() * 2.0 - 1.0) * half.y,
                     at.z + (random.nextDouble() * 2.0 - 1.0) * half.z, random.nextGaussian() * 0.12, 0.15, random.nextGaussian() * 0.12);
+        }
+    }
+
+    /** Mehl: ein Fächer heller Ballen, der einen Augenblick in der Luft steht und dann herabsinkt. */
+    private static void flour(RandomSource random, Vec3 at, Vec3 dir, float power) {
+        for (int i = count(46 * power); i > 0; i--) {
+            double far = random.nextDouble();
+            Vec3 way = dir.yRot((float) ((random.nextDouble() - 0.5) * 1.3)).scale((0.08 + 0.72 * far) * power).add(0.0, (random.nextDouble() - 0.4) * (0.05 + 0.13 * far), 0.0);
+            BlastParticle puff = add(POWDER, at.add(dir.scale(0.2 * random.nextDouble())), way);
+            if (puff != null) {
+                puff.shape((0.15f + 0.13f * (float) far) * power, (0.46f + 0.44f * (float) far) * power, 42).drag(0.84f, 0.007f).after(random.nextInt(3)).dye(1.08f, 1.08f, 1.06f);
+            }
         }
     }
 

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
+
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -210,7 +210,7 @@ public final class Swordplay {
                 if (Math.round(at) == t) {
                     this.turn(target.position(), 360.0f);
                     Vec3 to = target.position().subtract(this.toward(target.position()).scale(1.3 + target.getBbWidth() * 0.5));
-                    int land = hits.length > 0 ? Math.max(6, Math.round(hits[0]) - t - 1) : 12;
+                    int land = hits.length > 0 ? Math.max(6, Math.round(hits[0]) - t - 3) : 12;     // (bei den Zuschauern kommt er ein paar Augenblicke später an als hier)
                     this.leap(this.grounded(level, to), land, this.special && this.me.who() == Fighter.PLUME ? 3.4 : this.special ? 2.2 : 1.3);
                 }
             }
@@ -292,8 +292,9 @@ public final class Swordplay {
                 for (int i = 0; i < hops.length; i++) {
                     if (Math.round(hops[i]) == t) {
                         Vec3 dir = this.toward(target.position());
-                        Vec3 aside = new Vec3(-dir.z, 0.0, dir.x).scale((i % 2 == 0 ? 2.1 : -2.1) * this.side);
-                        double ahead = Mth.clamp((this.flat(target) - 2.6) / (hops.length - i), 0.0, 3.2);
+                        // (hin, weit zurück, wieder in die Mitte: Am Ende steht er genau vor ihm)
+                        Vec3 aside = new Vec3(-dir.z, 0.0, dir.x).scale((i == 0 ? 1.7 : i == hops.length - 1 ? i % 2 == 0 ? 1.5 : -1.5 : i % 2 == 0 ? 3.2 : -3.2) * this.side);
+                        double ahead = Mth.clamp((this.flat(target) - 2.1) / (hops.length - i), 0.0, 3.2);
                         this.leap(this.grounded(level, this.me.position().add(dir.scale(ahead)).add(aside)), 5, 0.5);
                         this.sound(SoundEvents.FOX_AGGRO, 0.6f, 1.3f);
                     }
@@ -356,16 +357,7 @@ public final class Swordplay {
     private void flour(ServerLevel level) {
         Vec3 f = this.forward();
         Vec3 from = this.me.position().add(f.scale(0.9)).add(0.0, 1.3, 0.0);
-        DustParticleOptions white = new DustParticleOptions(0xF6F0E2, 3.2f);
-        for (int i = 0; i < 70; i++) {
-            double a = (this.random().nextDouble() - 0.5) * 1.5;
-            double d = 0.6 + this.random().nextDouble() * 4.4;
-            Vec3 dir = f.yRot((float) a);
-            level.sendParticles(white, from.x + dir.x * d, from.y + (this.random().nextDouble() - 0.55) * (0.6 + d * 0.28), from.z + dir.z * d, 1, 0.15, 0.15, 0.15, 0.0);
-            if (i % 2 == 0) {
-                level.sendParticles(ParticleTypes.CLOUD, from.x + dir.x * d * 0.6, from.y - 0.1, from.z + dir.z * d * 0.6, 0, dir.x, 0.05, dir.z, 0.16);
-            }
-        }
+        Blasts.flour(level, from, f, 1.0f);
         this.sound(SoundEvents.SNOW_BREAK, 1.6f, 0.6f);
         this.sound(SoundEvents.FIRE_EXTINGUISH, 0.35f, 0.6f);
         for (LivingEntity victim : this.near(level, 5.4, 1.6)) {
@@ -386,8 +378,10 @@ public final class Swordplay {
     /** Der Topfschlag: Wer in der Nähe aufrecht steht, den wirft es zurück, und ihm dreht sich alles. Wer sich duckt, hält sich die Ohren zu. */
     private void clang(ServerLevel level) {
         Vec3 at = this.me.position().add(0.0, 0.1, 0.0);
-        SpellFxEntity.create(level, SpellFxEntity.Kind.SHOCKWAVE, at, null, 0xE89A58, 12, 0.6f).param(0.52f).spawn();
-        SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, at, null, 0xFFD0A0, 14, 0.5f).param(0.46f).spawn();
+        // (der Klang läuft in Ringen hinaus, der schnellste voran)
+        SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, at, null, 0xB4682E, 12, 0.6f).param(0.54f).spawn();
+        SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, at.add(0.0, 0.5, 0.0), null, 0xA0561F, 14, 0.5f).param(0.38f).spawn();
+        SpellFxEntity.create(level, SpellFxEntity.Kind.ECHO, at.add(0.0, 1.0, 0.0), null, 0xB07A40, 16, 0.4f).param(0.24f).spawn();
         this.sound(SoundEvents.BELL_BLOCK, 2.0f, 0.6f);
         this.sound(SoundEvents.ANVIL_LAND, 1.0f, 0.55f);
         for (LivingEntity victim : this.near(level, 6.4, 2.0)) {

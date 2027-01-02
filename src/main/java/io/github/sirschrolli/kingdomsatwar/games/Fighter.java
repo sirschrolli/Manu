@@ -97,6 +97,6 @@ public enum Fighter {
     }
 
     public String nameKey() {
-        return "boss.kingdomsatwar.arena_" + this.id;
+        return (this == MASTER ? "entity.kingdomsatwar.arena_" : "boss.kingdomsatwar.arena_") + this.id;     // (der Meister kämpft nicht und hat keine Leiste)
     }
 }

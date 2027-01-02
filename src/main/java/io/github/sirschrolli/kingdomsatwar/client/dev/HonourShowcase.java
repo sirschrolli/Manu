@@ -109,6 +109,7 @@ final class HonourShowcase {
         }
         steps.add(Step.waitTicks(40));
         steps.add(Step.server(level -> {
+            level.getChunk(OX >> 4, OZ >> 4);                                                  // (auf einem langsamen Rechner ist er noch nicht da, und dann hieße die Höhe „ganz unten“)
             int base = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, OX, OZ);
             RandomSource random = RandomSource.create(5L);
             for (int cx = (OX - WIDE) >> 4; cx <= (OX + WIDE) >> 4; cx++) {

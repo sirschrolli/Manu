@@ -192,6 +192,13 @@ final class Showcase {
                 case "arena_duell" -> GamesShowcase.duel(steps);
                 case "arena_turnier" -> GamesShowcase.tourney(steps);
                 case "arena_hatz" -> GamesShowcase.hunt(steps);
+                case "arena_fenster" -> GamesShowcase.windows(steps);
+                case "arena_stadt" -> GamesShowcase.city(steps);
+                case "arena_sicht" -> GamesShowcase.eyes(steps);
+                case "arena_film1" -> GamesShowcase.duels(steps, 0, 5);
+                case "arena_film2" -> GamesShowcase.duels(steps, 5, 9);
+                case "arena_gesichter" -> GamesShowcase.faces(steps);
+                case "arena_nacht" -> GamesShowcase.night(steps);
                 case "elster_duell" -> MagpieShowcase.duel(steps);
                 case "elster_bund" -> MagpieShowcase.pact(steps);
                 case "gesandte_geschenk" -> EmbassyShowcase.gift(steps);

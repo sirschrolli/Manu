@@ -19,6 +19,8 @@ public final class Blasts {
     public static final int POWDER = 2;
     /** Mauerwerk stürzt; statt der Richtung steht dort das halbe Maß der Stelle. */
     public static final int RUBBLE = 3;
+    /** Eine Handvoll Mehl, ins Gesicht geworfen (der Bäcker in der Großen Arena); die Richtung ist die des Wurfs. */
+    public static final int FLOUR = 4;
 
     /** So weit (Blöcke) sieht man es. */
     private static final double SEEN = 220.0;
@@ -39,6 +41,10 @@ public final class Blasts {
 
     public static void rubble(ServerLevel level, Vec3 at, Vec3 half, float power, BlockState stone) {
         send(level, RUBBLE, at, half, power, stone);
+    }
+
+    public static void flour(ServerLevel level, Vec3 at, Vec3 dir, float power) {
+        send(level, FLOUR, at, dir, power, Blocks.AIR.defaultBlockState());
     }
 
     private static void send(ServerLevel level, int kind, Vec3 at, Vec3 way, float power, BlockState stone) {

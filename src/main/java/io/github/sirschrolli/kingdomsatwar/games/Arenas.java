@@ -14,7 +14,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,6 +25,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -236,6 +239,14 @@ public final class Arenas {
     static void onExperience(LivingExperienceDropEvent event) {
         if (event.getEntity().entityTags().contains(BeastHunt.MARK)) {
             event.setDroppedExperience(event.getDroppedExperience() / 3);
+        }
+    }
+
+    /** Nachts auf dem Sand oder zwischen den Bänken steht kein Untoter auf, solange jemand in der Nähe ist. */
+    @SubscribeEvent
+    static void onSpawn(MobSpawnEvent.PositionCheck event) {
+        if (event.getSpawnType() == EntitySpawnReason.NATURAL && event.getEntity() instanceof Enemy && around(event.getEntity()) != null) {
+            event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
         }
     }
 

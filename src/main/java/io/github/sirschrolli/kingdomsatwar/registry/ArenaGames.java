@@ -42,7 +42,7 @@ public final class ArenaGames {
     /** Die Kämpfer und der Arenameister. */
     public static final DeferredHolder<EntityType<?>, EntityType<GladiatorEntity>> GLADIATOR = ModEntities.ENTITIES.registerEntityType(
             "gladiator", GladiatorEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, ModEntities.PERSON).eyeHeight(1.62f).ridingOffset(-0.7f).noLootTable().clientTrackingRange(10)
-                    .updateInterval(2).noSave());
+                    .updateInterval(1).noSave());
     /** Eine Axt der Nordfrau im Flug. */
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownAxeEntity>> THROWN_AXE = ModEntities.ENTITIES.registerEntityType(
             "arena_axe", ThrownAxeEntity::new, MobCategory.MISC, builder -> builder.sized(0.6f, 0.4f).noLootTable().clientTrackingRange(8).updateInterval(1).fireImmune().noSave());

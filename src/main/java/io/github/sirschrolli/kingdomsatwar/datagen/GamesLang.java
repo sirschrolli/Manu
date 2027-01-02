@@ -49,10 +49,10 @@ final class GamesLang {
                 "Two knives and not a shred of decency. The crowd boos him, and he loves it.", "Zwei Messer und kein bisschen Anstand. Die Leute buhen ihn aus, und er liebt es.",
                 "He dodges left, right, left. The stab comes straight.", "Er schlägt Haken: links, rechts, links. Der Stich kommt geradeaus.",
                 "Reynard the Fox. Count your fingers after shaking his hand.", "Reineke der Fuchs. Zähl nach dem Händeschütteln deine Finger.");
-        fighter(text, "eber", "The Boar", "Der Eber", "He felled the tree himself", "Den Baum hat er selbst gefällt",
+        fighter(text, "eber", "Borke the Boar", "Borke der Eber", "He felled the tree himself", "Den Baum hat er selbst gefällt",
                 "Nobody knows his real name. Those who asked him now walk with a stick.", "Seinen richtigen Namen kennt keiner. Die ihn gefragt haben, gehen jetzt am Stock.",
                 "When he lifts the log over his head, be ready to jump.", "Hebt er den Stamm über den Kopf, dann mach dich bereit zu springen.",
-                "The Boar. That is not a hammer. That is half a forest.", "Der Eber. Das ist kein Hammer. Das ist ein halber Wald.");
+                "Borke the Boar. That is not a hammer. That is half a forest.", "Borke der Eber. Das ist kein Hammer. Das ist ein halber Wald.");
         fighter(text, "nord", "Isgard of the North", "Isgard die Nordfrau", "Two axes, no questions", "Zwei Äxte, keine Fragen",
                 "She came by ship, in winter, rowing alone. She finds our weather lovely.", "Sie kam mit dem Schiff, im Winter, allein gerudert. Unser Wetter findet sie herrlich.",
                 "Her axes come back. Watch your back.", "Ihre Äxte kommen zurück. Pass auf deinen Rücken auf.",
@@ -69,7 +69,7 @@ final class GamesLang {
                 "Undefeated. When he comes in, even the boos stop.", "Unbesiegt. Wenn er hereinkommt, hören sogar die Buhrufe auf.",
                 "He leaps three times. So you jump three times.", "Er springt dreimal. Also springst du auch dreimal.",
                 "Leonard the Lion. Undefeated. You could still go home.", "Leonhard der Löwe. Unbesiegt. Noch könntest du nach Hause gehen.");
-        text.add("boss.kingdomsatwar.arena_meister", "Arena Master Gunther", "Arenameister Gunther");
+        text.add("entity.kingdomsatwar.arena_meister", "Master Gunther", "Meister Gunther");
         // ---- was in der Arena geschieht
         text.add(G + "favour", "Favour of the crowd", "Gunst der Menge");
         text.add(G + "enter", "The stands are filling. Go through the gate onto the sand!", "Die Ränge füllen sich. Geh durch das Tor auf den Sand!");
@@ -132,8 +132,8 @@ final class GamesLang {
         text.add(t + "running", "Shh. They are fighting. Find yourself a seat.", "Pst. Es wird gekämpft. Such dir einen Platz.");
         text.add(t + "yours", "They are waiting for you in there, not for me.", "Da drinnen warten sie auf dich, nicht auf mich.");
         text.add(t + "quit", "I give up", "Ich gebe auf");
-        text.add(t + "bets", "Semi-final! %s comes out of the den, %s through the gate. Who will it be?", "Halbfinale! %s kommt aus dem Zwinger, %s durch das Tor. Wer macht es?");
-        text.add(t + "bets.final", "The final! %s comes out of the den, %s through the gate. Who takes the cup?", "Das Finale! %s kommt aus dem Zwinger, %s durch das Tor. Wer holt den Pokal?");
+        text.add(t + "bets", "Semi-final: %s against %s. Your bet?", "Halbfinale: %s gegen %s. Auf wen setzt du?");        // (mehr als zwei Zeilen passen nicht über sechs Antworten)
+        text.add(t + "bets.final", "Final: %s against %s. Your bet?", "Finale: %s gegen %s. Auf wen setzt du?");
         text.add(t + "bet", "%s (pays %s)", "%s (bringt %s)");
         text.add(t + "bet.placed", "Written down: %s on %s. If you are right, you get %s. Take a seat!", "Ist notiert: %s auf %s. Hast du recht, bekommst du %s. Setz dich!");
     }

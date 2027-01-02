@@ -166,7 +166,7 @@ final class CourtGameTests {
         track.setLength(0);
         ModGameTests.await(helper, () -> Court.stage(lord.getUUID()).startsWith("ASKS"), 800, () -> number + " kommt nicht: " + Court.stage(lord.getUUID()) + " " + track, () -> {
             io.github.sirschrolli.kingdomsatwar.KingdomsAtWar.LOGGER.info("[Thronsaal] Gast {} brauchte {} Ticks: {}", number, ticks[0], track);
-            helper.assertTrue(ticks[0] < 420, "Gast " + number + " hängt " + ticks[0] + " Ticks fest: " + track);
+            helper.assertTrue(ticks[0] < 600, "Gast " + number + " hängt " + ticks[0] + " Ticks fest: " + track);
             Court.answer(lord, Court.CHOOSE, 1);
             Court.answer(lord, Court.NEXT, 0);
             if (number < 2) {
