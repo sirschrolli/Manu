@@ -13,7 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -47,7 +47,7 @@ public final class OwnersGameTests {
         soldier.setOwner(lord);
         soldier.setMode(SoldierEntity.MODE_FOLLOW, null);
         level.addFreshEntity(soldier);
-        Wolf wolf = EntityType.WOLF.create(level, EntitySpawnReason.COMMAND);
+        Wolf wolf = EntityTypes.WOLF.create(level, EntitySpawnReason.COMMAND);
         Vec3 den = helper.absoluteVec(new Vec3(20.5, 1.0, 22.5));
         wolf.snapTo(den.x, den.y, den.z, 0.0f, 0.0f);
         wolf.tame(lord);
