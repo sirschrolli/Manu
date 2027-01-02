@@ -61,6 +61,279 @@ index e308b558..fbf3fc75 100644
              this.said(g);
          } finally {
              UiMotion.end(g);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FallShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FallShowcase.java
+new file mode 100644
+index 00000000..6fd14c1e
+--- /dev/null
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/FallShowcase.java
+@@ -0,0 +1,218 @@
++package io.github.sirschrolli.kingdomsatwar.client.dev;
++
++import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.army.FeudOfferScreen;
++import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmEnvoyEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.RealmWarriorEntity;
++import io.github.sirschrolli.kingdomsatwar.entity.realm.ruler.RealmLordEntity;
++import io.github.sirschrolli.kingdomsatwar.network.ModNetwork;
++import io.github.sirschrolli.kingdomsatwar.network.OpenEnvoyPayload;
++import io.github.sirschrolli.kingdomsatwar.network.OpenFeudPayload;
++import io.github.sirschrolli.kingdomsatwar.registry.Envoys;
++import io.github.sirschrolli.kingdomsatwar.war.Realm;
++import io.github.sirschrolli.kingdomsatwar.war.fall.FallTestAccess;
++import io.github.sirschrolli.kingdomsatwar.war.fall.Hold;
++import io.github.sirschrolli.kingdomsatwar.war.fall.Successions;
++import io.github.sirschrolli.kingdomsatwar.war.fall.Takeover;
++import io.github.sirschrolli.kingdomsatwar.war.feud.Feud;
++import io.github.sirschrolli.kingdomsatwar.war.feud.FeudTestAccess;
++import io.github.sirschrolli.kingdomsatwar.war.feud.Feuds;
++import io.github.sirschrolli.kingdomsatwar.war.feud.MessengerEntity;
++import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
++import java.util.Deque;
++import java.util.function.DoubleFunction;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.player.LocalPlayer;
++import net.minecraft.core.BlockPos;
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.EntitySpawnReason;
++import net.minecraft.world.item.DyeColor;
++import net.minecraft.world.phys.AABB;
++import net.minecraft.world.phys.Vec3;
++
++/** Reiche zerfallen, neue entstehen (seit 2.0): der Bote des Anwärters, die Schlacht vor der Burg und der Einzug, bei dem ein Banner nach dem anderen die Farben wechselt. */
++final class FallShowcase {
++    private static final int OX = LeaguerShowcase.OX;
++    private static final int OZ = LeaguerShowcase.OZ;
++
++    private FallShowcase() {}
++
++    /** Ein blaues Reich mit einer stattlichen Burg, und wer in Rot nach seinem Thron greift. */
++    private static Realm old() {
++        for (long s = 1; ; s++) {
++            Realm realm = Realm.lesser(61, 17, s * 0x9E3779B1L);
++            if (realm.seat() == Realm.Seat.CASTLE && realm.field() == DyeColor.BLUE && realm.charge() == DyeColor.WHITE && !realm.has(Realm.Trait.UNDERMANNED)) {
++                return realm;
++            }
++        }
++    }
++
++    private static Realm rebel(Realm old) {
++        for (long s = 1; ; s++) {
++            Realm realm = Realm.successor(old, s * 0x632BE5ABL);
++            if (realm.field() == DyeColor.RED && realm.charge() == DyeColor.YELLOW && !realm.femaleRuler()) {
++                return realm;
++            }
++        }
++    }
++
++    private static void eye(int[] y, Vec3 eye, Vec3 target) {
++        LocalPlayer player = Minecraft.getInstance().player;
++        Vec3 d = target.subtract(eye);
++        float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0f;
++        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
++        player.setDeltaMovement(Vec3.ZERO);
++        player.snapTo(OX + eye.x, y[0] + eye.y - player.getEyeHeight(), OZ + eye.z, yaw, pitch);
++        player.setOldPosAndRot();
++        player.yHeadRot = player.yHeadRotO = yaw;
++    }
++
++    private static Step stand(int[] y, Vec3 from, Vec3 to) {
++        return Step.once(minecraft -> {
++            eye(y, from, to);
++            LocalPlayer player = minecraft.player;
++            player.connection.sendCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
++        });
++    }
++
++    private static void film(Deque<Step> steps, int[] y, String name, int ticks, DoubleFunction<Vec3[]> path) {
++        steps.add(Step.record(name, ticks, f -> { }, f -> 2, t -> {
++            Vec3[] now = path.apply(Math.clamp(t / ticks, 0.0, 1.0));
++            eye(y, now[0], now[1]);
++        }));
++    }
++
++    private static Vec3 mix(Vec3 a, Vec3 b, double t) {
++        double s = t * t * (3.0 - 2.0 * t);
++        return a.add(b.subtract(a).scale(s));
++    }
++
++    private static ServerPlayer me() {
++        return Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID());
++    }
++
++    /** Die Schlacht um den Thron: unter den Mauern der Burg, Blau gegen Rot. */
++    static void battle(Deque<Step> steps) {
++        int[] y = new int[1];
++        Feud[] feud = {null};
++        RealmCastlePiece[] piece = new RealmCastlePiece[1];
++        Realm old = old();
++        Realm rebel = rebel(old);
++        LeaguerShowcase.land(steps, y, old, piece, 4_600, false);
++        steps.add(stand(y, new Vec3(18.0, 9.0, 58.0), new Vec3(0.0, 2.0, 20.0)));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.waitForChunks(1500));
++        steps.add(Step.command("gamemode creative"));
++        steps.add(Step.server(level -> {
++            Successions.reset(level);
++            // der Anwärter kommt von Süden, der Herrscher hat die Burg im Rücken
++            feud[0] = Feuds.forceCivil(level, rebel, old, new BlockPos(OX, y[0], OZ + 30), -90.0f, Hold.Cause.HARVEST.ordinal());
++            KingdomsAtWar.LOGGER.info("[Showcase] Thronstreit: {} ({}) gegen {} ({})", rebel.id(), rebel.displayName().getString(), old.id(), old.displayName().getString());
++        }));
++        steps.add(Step.until(() -> feud[0] != null && feud[0].stage() == Feud.Stage.BATTLE, 800));
++        steps.add(Step.command("gamemode spectator"));
++        steps.add(Step.until(() -> FeudTestAccess.act(feud[0]).equals("STAND"), 1200));
++        steps.add(Step.waitTicks(30));
++        film(steps, y, "film_aufmarsch", 150, t -> new Vec3[] {mix(new Vec3(26.0, 3.2, 52.0), new Vec3(15.0, 7.0, 62.0), t), mix(new Vec3(2.0, 2.0, 30.0), new Vec3(0.0, 4.0, 6.0), t)});
++        steps.add(Step.server(level -> FeudTestAccess.hurry(level, feud[0])));
++        film(steps, y, "film_thronschlacht", 320, t -> new Vec3[] {mix(new Vec3(19.0, 5.0, 44.0), new Vec3(10.0, 2.6, 33.0), Math.min(1.0, t * 1.5)), mix(new Vec3(0.0, 2.0, 30.0), new Vec3(-1.0, 1.4, 27.0), t)});
++        steps.add(Step.server(level -> FeudTestAccess.rout(level, feud[0], -1, 3)));
++        film(steps, y, "film_siegt", 110, t -> new Vec3[] {mix(new Vec3(11.0, 2.4, 40.0), new Vec3(8.0, 3.2, 44.0), t), new Vec3(-1.0, 2.0, 28.0)});
++        steps.add(Step.server(level -> {
++            Feuds.reset(level);
++            Successions.reset(level);
++        }));
++    }
++
++    /** Der Einzug: Der neue Herrscher steht im Hof, die Besatzung kniet, und die Banner wechseln. */
++    static void takeover(Deque<Step> steps) {
++        int[] y = new int[1];
++        RealmCastlePiece[] piece = new RealmCastlePiece[1];
++        Vec3[] lord = {Vec3.ZERO};
++        Realm old = old();
++        Realm now = rebel(old);
++        LeaguerShowcase.land(steps, y, old, piece, 3_600, false);
++        int c = LeaguerShowcase.CASTLE;
++        steps.add(stand(y, new Vec3(0.0, 24.0, c + 34.0), new Vec3(0.0, 4.0, c)));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.waitForChunks(1500));
++        steps.add(Step.server(level -> {
++            Successions.reset(level);
++            Feuds.reset(level);
++            level.getEntitiesOfClass(RealmLordEntity.class, AABB.of(piece[0].getBoundingBox())).forEach(RealmLordEntity::discard);
++        }));
++        steps.add(Step.screenshot("burg_vorher"));
++        steps.add(Step.server(level -> {
++            Successions.fall(level, old, now, Hold.Cause.HARVEST.ordinal());
++            boolean goes = FallTestAccess.enter(level, piece[0], old, now);
++            lord[0] = Takeover.lord(now) == null ? new Vec3(0.0, 1.0, c) : Takeover.lord(now).position().subtract(OX, y[0], OZ);
++            KingdomsAtWar.LOGGER.info("[Showcase] Einzug: {}, {} Krieger, er steht bei {}", goes, level.getEntitiesOfClass(RealmWarriorEntity.class, AABB.of(piece[0].getBoundingBox())).size(), lord[0]);
++        }));
++        steps.add(Step.waitTicks(2));
++        // erst vor ihm, dann hinauf, bis die Banner an Mauern und Türmen wechseln
++        film(steps, y, "film_einzug", 210, t -> new Vec3[] {lord[0].add(mix(new Vec3(2.6, 1.9, 6.2), new Vec3(7.0, 12.0, 17.0), Math.max(0.0, t * 1.25 - 0.25))),
++                lord[0].add(mix(new Vec3(0.0, 1.5, 0.0), new Vec3(0.0, 5.0, -6.0), Math.max(0.0, t * 1.25 - 0.25)))});
++        film(steps, y, "film_jubel", 110, t -> new Vec3[] {lord[0].add(mix(new Vec3(-5.0, 2.6, 6.5), new Vec3(-3.4, 2.2, 5.4), t)), lord[0].add(0.0, 1.4, 0.0)});
++        steps.add(stand(y, new Vec3(0.0, 24.0, c + 34.0), new Vec3(0.0, 4.0, c)));
++        steps.add(Step.waitTicks(20));
++        steps.add(Step.screenshot("burg_nachher"));
++        steps.add(Step.server(level -> {
++            Takeover.stop();
++            Successions.reset(level);
++        }));
++    }
++
++    /** Die Fenster: der Gesandte eines wankenden Reichs und die beiden Boten. */
++    static void windows(Deque<Step> steps) {
++        int[] y = new int[1];
++        int[] id = new int[2];
++        Realm old = old();
++        Realm rebel = rebel(old);
++        HonourShowcase.land(steps, y, 3_600, false);
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.waitForChunks(800));
++        steps.add(HonourShowcase.look(y, 1.6, 1.9, 4.4, 0.0, 1.3, 0.0));
++        steps.add(Step.server(level -> {
++            Successions.reset(level);
++            Hold.set(level, old, 20, Hold.Cause.HARVEST);
++            RealmEnvoyEntity envoy = Envoys.REALM_ENVOY.get().create(level, EntitySpawnReason.EVENT);
++            envoy.setRealm(old);
++            envoy.snapTo(HonourShowcase.OX - 0.9, y[0], HonourShowcase.OZ + 0.5, -10.0f, 0.0f);
++            envoy.setNoAi(true);
++            level.addFreshEntity(envoy);
++            id[0] = envoy.getId();
++            Feud feud = Feuds.forceCivil(level, rebel, old, new BlockPos(HonourShowcase.OX, y[0], HonourShowcase.OZ), 0.0f, Hold.Cause.HARVEST.ordinal());
++            MessengerEntity messenger = Envoys.MESSENGER.get().create(level, EntitySpawnReason.EVENT);
++            messenger.snapTo(HonourShowcase.OX + 1.1, y[0], HonourShowcase.OZ + 0.5, -20.0f, 0.0f);
++            messenger.send(feud, 1, level.players().getFirst());
++            messenger.setNoAi(true);
++            level.addFreshEntity(messenger);
++            id[1] = messenger.getId();
++        }));
++        steps.add(Step.waitTicks(30));
++        steps.add(Step.hud(true));
++        steps.add(Step.server(level -> {
++            Feuds.reset(level);                                                                // (sonst stünde da „Streit um den Thron“)
++            if (level.getEntity(id[0]) instanceof RealmEnvoyEntity envoy) {
++                ModNetwork.send(me(), OpenEnvoyPayload.of(level, me(), envoy, null, false));
++            }
++        }));
++        steps.add(Step.waitTicks(16));
++        steps.add(Step.screenshot("fenster_wankt"));
++        steps.add(Step.screen(minecraft -> null));
++        steps.add(Step.waitTicks(4));
++        for (int i = 0; i < 2; i++) {
++            boolean theirs = i == 0;
++            steps.add(Step.screen(minecraft -> new FeudOfferScreen(new OpenFeudPayload(id[1], theirs ? rebel.id() : old.id(), theirs ? old.id() : rebel.id(), (theirs ? 1 : 2) * Feud.CIVIL, 162, false,
++                    false, false, 2, 2, 380))));
++            steps.add(Step.once(Showcase::parkMouse));
++            steps.add(Step.waitTicks(14));
++            steps.add(Step.screenshot("fenster_" + (theirs ? "anwaerter" : "herrscher")));
++            steps.add(Step.screen(minecraft -> null));
++            steps.add(Step.waitTicks(3));
++        }
++        steps.add(Step.hud(false));
++        steps.add(Step.server(Successions::reset));
++    }
++}
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/LeaguerShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/LeaguerShowcase.java
+index 44e113d2..1717e9c4 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/LeaguerShowcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/LeaguerShowcase.java
+@@ -59,6 +59,10 @@ final class LeaguerShowcase {
+     private LeaguerShowcase() {}
+ 
+     static void land(Deque<Step> steps, int[] y, Realm realm, RealmCastlePiece[] piece, int time) {
++        land(steps, y, realm, piece, time, true);
++    }
++
++    static void land(Deque<Step> steps, int[] y, Realm realm, RealmCastlePiece[] piece, int time, boolean tents) {
+         boolean[] ready = {false};
+         steps.add(Step.hud(false));
+         steps.add(Step.once(minecraft -> {
+@@ -86,7 +90,7 @@ final class LeaguerShowcase {
+                     }
+                     level.setBlock(foot.above(h), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                     int plant = random.nextInt(100);
+-                    boolean camp = Math.abs(x) < 24 && Math.abs(z - CAMP) < 14;
++                    boolean camp = tents && Math.abs(x) < 24 && Math.abs(z - CAMP) < 14;
+                     if (plant < 16 && !camp) {
+                         level.setBlock(foot.above(h + 1), Blocks.SHORT_GRASS.defaultBlockState(), Block.UPDATE_CLIENTS);
+                     } else if (plant < 18 && !camp) {
+@@ -114,7 +118,9 @@ final class LeaguerShowcase {
+                 }
+             }
+             KingdomsAtWar.LOGGER.info("[Showcase] Burg {}: {} bis {}", realm.id(), box.minX() - OX + "/" + (box.minZ() - OZ), box.maxX() - OX + "/" + (box.maxZ() - OZ));
+-            camp(level, y[0]);
++            if (tents) {
++                camp(level, y[0]);
++            }
+             ready[0] = true;
+         }));
+         steps.add(Step.until(() -> ready[0], 6000));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+index 4d04f6be..a9f026f3 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
+@@ -180,6 +180,9 @@ final class Showcase {
+                 case "kroenungszug" -> CrownShowcase.parade(steps);
+                 case "ball_einzug" -> BallShowcase.entry(steps);
+                 case "gesandte_zug" -> EmbassyShowcase.visit(steps);
++                case "thron_schlacht" -> FallShowcase.battle(steps);        // seit 2.0: Reiche zerfallen
++                case "thron_einzug" -> FallShowcase.takeover(steps);
++                case "thron_fenster" -> FallShowcase.windows(steps);
+                 case "gesandte_geschenk" -> EmbassyShowcase.gift(steps);
+                 case "gesandte_schmuggler" -> EmbassyShowcase.smugglers(steps);
+                 case "gesandte_muendel" -> EmbassyShowcase.ward(steps);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
 index c7e9fff4..6cca2c5d 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/ruler/RevellerRenderer.java
@@ -336,6 +609,22 @@ index 02f9f2e5..3cb8e6bf 100644
          if (this.yielded > 0) {
              // er kniet (zum Spieler hin, dem er sich ergeben hat), bis er abzieht
              this.setTarget(null);
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java
+index 31caf577..104eefe7 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/realm/ruler/RealmLordEntity.java
+@@ -366,6 +366,11 @@ public class RealmLordEntity extends RealmWarriorEntity {
+         this.entityData.set(DATA_MOVE, this.sequence << 8 | table.number(clip) + 1);
+     }
+ 
++    /** Er reckt die Waffe in die Höhe (wenn er siegreich in seine Burg einzieht, {@link io.github.sirschrolli.kingdomsatwar.war.fall.Takeover}). */
++    public void exults() {
++        this.gesture("siegt");
++    }
++
+     /** Spielt eine Bewegung, aus der heraus er jederzeit zuschlagen kann; {@code clip} ohne die 2 der zweiten Phase. */
+     private void gesture(String clip) {
+         String name = this.isBroken() && this.look().moves().has(clip + "2") ? clip + "2" : clip;
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
 index d62bee35..79f98721 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/event/ModGameEvents.java
@@ -1715,7 +2004,7 @@ index 00000000..3e8d5652
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Takeover.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Takeover.java
 new file mode 100644
-index 00000000..8f13cae5
+index 00000000..f6d68db5
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/war/fall/Takeover.java
 @@ -0,0 +1,420 @@
@@ -1976,7 +2265,7 @@ index 00000000..8f13cae5
 +            lord.setYRot(Mth.approachDegrees(lord.getYRot(), show.yaw, 6.0f));
 +            lord.setYBodyRot(lord.getYRot());
 +            if (t == 12 || t == CHEERS) {
-+                lord.gesture("siegt");
++                lord.exults();
 +            }
 +        }
 +        if (t == KNEELS && !fights) {
