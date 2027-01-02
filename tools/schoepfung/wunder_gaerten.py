@@ -178,9 +178,9 @@ def pavillon(b: Buehne):
     for y in range(6):
         rr = math.sqrt(max(0.0, 1 - (y / 5.6) ** 2)) * 5.3
         innen = math.sqrt(max(0.0, 1 - ((y + 1) / 5.6) ** 2)) * 5.3 - 0.9
-        b.flach((r <= rr) & (r > innen), y0 + 7 + y, "lapis" if y % 3 else "blaukachel")
-    b.block(0, y0 + 13, mz, "gold")
-    b.block(0, y0 + 14, mz, "gold")
+        b.flach((r <= rr) & (r > innen), y0 + 7 + y, "blaukachel_o" if y % 2 else "blaukachel")       # (kein Lapis, kein Gold: Ein Bau kostet Steine, beim Abreißen gäbe es sonst Schätze)
+    b.block(0, y0 + 13, mz, "gelbbeton")
+    b.block(0, y0 + 14, mz, "ocker_y")                                                             # (leuchtet in der Nacht)
     # die Quelle: ein Stein, aus dem es sprudelt, darum ein Becken, von dort zwei Rinnen nach vorn
     b.flach(r <= 2.3, y0 - 1, "wasser")
     b.flach(r <= 2.3, y0 - 2, "andesit")

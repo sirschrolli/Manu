@@ -93,7 +93,7 @@ final class CivilGameTests {
         pieces.addAll(troops.getAsJsonObject("gear").keySet());
         pieces.addAll(troops.getAsJsonObject("folk").keySet());
         JsonObject palettes = civil.getAsJsonObject("palettes");
-        Set<String> trades = new HashSet<>(List.of("peddler", "scholar", "dungeon_trader", "pilgrim", "mercenary", "herald", "wanderer", "priest", "drover"));
+        Set<String> trades = new HashSet<>(List.of("peddler", "scholar", "dungeon_trader", "pilgrim", "mercenary", "herald", "wanderer", "priest", "drover", "gardener"));
         for (Profession profession : Profession.values()) {
             trades.add(profession.id());
         }
