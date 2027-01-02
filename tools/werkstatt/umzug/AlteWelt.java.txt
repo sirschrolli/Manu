@@ -164,6 +164,9 @@ final class OldWorldShowcase {
             }
             KingdomsAtWar.LOGGER.info("[Showcase] Umzug: Tempo {}: {} Bilder je Sekunde, {} ms je Tick", where, sum[0] / Math.max(1, sum[1]),
                     String.format(java.util.Locale.ROOT, "%.2f", minecraft.getSingleplayerServer().getAverageTickTimeNanos() / 1.0e6));
+            System.gc();
+            KingdomsAtWar.LOGGER.info("[Showcase] Umzug: Speicher {}: {} MB belegt, {} s seit dem Start", where, Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory() >> 20,
+                    java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime() / 1000);
             return true;
         };
     }

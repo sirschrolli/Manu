@@ -22,6 +22,7 @@ spiel() {   # ORDNER PROTOKOLL OPTIONEN: eine Runde Spiel; hängt es nach dem En
   ( while sleep 5; do grep -aq "Fertig, beende das Spiel" "$2" 2>/dev/null || continue; sleep 120; for P in $(jps -l | grep -vi "gradle\|jps" | awk '{print $1}'); do kill -9 "$P"; done; break; done ) & local ENDET=$!
   ( cd "$1" && JAVA_TOOL_OPTIONS="$3" LIBGL_ALWAYS_SOFTWARE=1 timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > "$2" 2>&1 )
   echo "SPIEL $1: $?"; kill "$ENDET" 2>/dev/null
+  echo "Start: $(grep -aoE "^\[[0-9:]+\]" "$2" | head -1), Titelbild: $(grep -a "Erzeuge Welt\|Öffne die alte" "$2" | grep -aoE "^\[[0-9:]+\]" | head -1)"
   grep -a "\[Showcase\]" "$2" | grep -a "Umzug\|alte Welt\|Erzeuge\|Fertig" | sed -E 's/^\[([0-9:]+)\] \[[^]]*\] \[[^]]*\]: \[Showcase\] /\1 /' | cut -c1-260 | head -90
   for f in "$1"/run/crash-reports/*.txt; do
     [ -e "$f" ] || continue

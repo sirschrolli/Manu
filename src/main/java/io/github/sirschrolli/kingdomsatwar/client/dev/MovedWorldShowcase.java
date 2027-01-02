@@ -143,6 +143,9 @@ final class MovedWorldShowcase {
             }
             log("Tempo " + where + ": " + sum[0] / Math.max(1, sum[1]) + " Bilder je Sekunde, "
                     + String.format(java.util.Locale.ROOT, "%.2f", minecraft.getSingleplayerServer().getAverageTickTimeNanos() / 1.0e6) + " ms je Tick");
+            System.gc();
+            log("Speicher " + where + ": " + (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory() >> 20) + " MB belegt, "
+                    + java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime() / 1000 + " s seit dem Start");
             return true;
         };
     }
