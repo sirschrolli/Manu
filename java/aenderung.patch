@@ -11,7 +11,7 @@ index 7c5f9b11..d47886b8 100644
  mod_group_id=io.github.sirschrolli.kingdomsatwar
  mod_authors=sirschrolli
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/GamesShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/GamesShowcase.java
-index eddec131..8f6e07ca 100644
+index eddec131..2fe739c0 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/GamesShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/GamesShowcase.java
 @@ -10,7 +10,10 @@ import io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType;
@@ -25,7 +25,7 @@ index eddec131..8f6e07ca 100644
  import io.github.sirschrolli.kingdomsatwar.games.ArenaTestAccess;
  import io.github.sirschrolli.kingdomsatwar.games.Arenas;
  import io.github.sirschrolli.kingdomsatwar.games.Fighter;
-@@ -282,4 +285,197 @@ final class GamesShowcase {
+@@ -282,4 +285,266 @@ final class GamesShowcase {
              steps.add(Step.waitTicks(92));
          }
      }
@@ -222,6 +222,75 @@ index eddec131..8f6e07ca 100644
 +        steps.add(Step.waitTicks(6));
 +        steps.add(Step.screenshot("front"));
 +    }
++
++    /** Wo die beiden gerade sind (die Mitte zwischen ihnen), in den Maßen der Vorführung; weich nachgeführt. */
++    private static Vec3 between(int[] y, int[] ids, Vec3[] last) {
++        var level = net.minecraft.client.Minecraft.getInstance().level;
++        var a = level.getEntity(ids[0]);
++        var b = level.getEntity(ids[1]);
++        if (a != null && b != null) {
++            Vec3 now = a.position().add(b.position()).scale(0.5).subtract(OX + 0.5, y[0], OZ + 0.5);
++            last[0] = last[0] == null ? now : last[0].lerp(now, 0.05);
++        }
++        return last[0] == null ? Vec3.ZERO : last[0];
++    }
++
++    /** Für den Film: jede Kunst im Kampf zweier Kämpfer, aus der Nähe. */
++    static void duels(Deque<Step> steps, int from, int to) {
++        int[] y = new int[1];
++        CrowdEntity[] crowd = {null};
++        Town.Building[] building = arena(steps, y, 7_800, crowd, 0);
++        steps.add(Step.command("difficulty hard"));
++        steps.add(Step.server(level -> ShowcaseGuest.join(level, "Gast", new Vec3(OX + 0.5, y[0] + 6.0, OZ + 16.5), 180.0f, ItemStack.EMPTY, GameType.CREATIVE)));
++        Fighter[][] pairs = {{Fighter.BAKER, Fighter.KETTLE}, {Fighter.KETTLE, Fighter.NET}, {Fighter.NET, Fighter.BOAR}, {Fighter.FOX, Fighter.BAKER}, {Fighter.BOAR, Fighter.PLUME},
++                {Fighter.NORTH, Fighter.FENCER}, {Fighter.PLUME, Fighter.BOAR}, {Fighter.FENCER, Fighter.NORTH}, {Fighter.LION, Fighter.BOAR}};
++        double[] far = {3.2, 3.0, 7.0, 6.0, 3.4, 7.5, 6.0, 2.8, 6.0};
++        double[] near = {4.6, 5.6, 6.4, 5.6, 5.8, 7.0, 6.2, 4.2, 6.4};
++        for (int i = from; i < to; i++) {
++            int n = i;
++            int[] ids = new int[2];
++            Vec3[] last = {null};
++            GladiatorEntity[][] both = {null};
++            steps.add(Step.server(level -> {
++                Arena arena = open(level, building);
++                both[0] = ArenaTestAccess.match(arena, pairs[n][0], pairs[n][1], new Vec3(OX + 0.5, y[0], OZ + 0.5 - far[n] * 0.5), new Vec3(OX + 0.5, y[0], OZ + 0.5 + far[n] * 0.5));
++                ids[0] = both[0][0].getId();
++                ids[1] = both[0][1].getId();
++                arena.crowd().fill(CrowdEntity.MOST);
++            }));
++            steps.add(Step.waitTicks(4));
++            steps.add(Step.server(level -> both[0][0].swordplay().show(level, both[0][1])));
++            film(steps, y, "film_" + pairs[i][0].id, i == 8 ? 170 : 130, t -> {
++                Vec3 m = between(y, ids, last);
++                double a = 1.15 + 0.75 * t;
++                return new Vec3[] {new Vec3(m.x + Math.sin(a) * near[n], 1.75, m.z - Math.cos(a) * near[n]), new Vec3(m.x, 1.35, m.z)};
++            });
++        }
++    }
++
++    /** Für den Film: die Ränge aus der Nähe. */
++    static void faces(Deque<Step> steps) {
++        int[] y = new int[1];
++        CrowdEntity[] crowd = {null};
++        arena(steps, y, 8_600, crowd, CrowdEntity.MOST);
++        film(steps, y, "film_aussen", 150, t -> {
++            double a = -0.9 + 0.8 * t;
++            return new Vec3[] {new Vec3(Math.sin(a) * 54.0, 14.0 + 11.0 * t, -Math.cos(a) * 54.0), new Vec3(0.0, 6.0, 0.0)};
++        });
++        steps.add(Step.screenshot("aussen"));
++        film(steps, y, "film_nah", 90, t -> new Vec3[] {mix(8.0, 3.4, 5.4, 6.6, 3.6, 6.8, t), mix(14.5, 5.2, 9.0, 12.5, 5.2, 11.5, t)});
++        steps.add(Step.screenshot("nah"));
++        steps.add(Step.server(level -> crowd[0].react(CrowdEntity.Mood.CHEER, 1.0f)));
++        film(steps, y, "film_jubel", 90, t -> new Vec3[] {mix(8.0, 3.4, 5.4, 6.8, 3.6, 6.4, t), new Vec3(14.0, 5.4, 10.0)});
++        steps.add(Step.server(level -> crowd[0].react(CrowdEntity.Mood.WAVE, 1.0f)));
++        film(steps, y, "film_welle", 140, t -> new Vec3[] {mix(0.0, 11.5, -17.0, 3.0, 12.5, -16.0, t), new Vec3(0.0, 3.0, 4.0)});
++        steps.add(Step.screenshot("welle"));
++        steps.add(Step.server(level -> crowd[0].react(CrowdEntity.Mood.BOO, 1.0f)));
++        film(steps, y, "film_buh", 70, t -> new Vec3[] {mix(-8.0, 3.4, 5.4, -6.8, 3.6, 6.4, t), new Vec3(-14.0, 5.4, 10.0)});
++        steps.add(Step.server(level -> crowd[0].react(CrowdEntity.Mood.STOMP, 1.0f)));
++        film(steps, y, "film_stampfen", 120, t -> new Vec3[] {mix(-3.0, 1.7, -3.0, 2.0, 1.8, -4.0, t), new Vec3(1.0, 5.6, 14.0)});
++        steps.add(Step.screenshot("stampfen"));
++    }
  }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/HonourShowcase.java
 index 2f539a61..a8413e65 100644
@@ -236,16 +305,19 @@ index 2f539a61..a8413e65 100644
              RandomSource random = RandomSource.create(5L);
              for (int cx = (OX - WIDE) >> 4; cx <= (OX + WIDE) >> 4; cx++) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 79a1c0be..2f58c114 100644
+index 79a1c0be..1c8be1e2 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -192,6 +192,10 @@ final class Showcase {
+@@ -192,6 +192,13 @@ final class Showcase {
                  case "arena_duell" -> GamesShowcase.duel(steps);
                  case "arena_turnier" -> GamesShowcase.tourney(steps);
                  case "arena_hatz" -> GamesShowcase.hunt(steps);
 +                case "arena_fenster" -> GamesShowcase.windows(steps);
 +                case "arena_stadt" -> GamesShowcase.city(steps);
 +                case "arena_sicht" -> GamesShowcase.eyes(steps);
++                case "arena_film1" -> GamesShowcase.duels(steps, 0, 5);
++                case "arena_film2" -> GamesShowcase.duels(steps, 5, 9);
++                case "arena_gesichter" -> GamesShowcase.faces(steps);
 +                case "arena_nacht" -> GamesShowcase.night(steps);
                  case "elster_duell" -> MagpieShowcase.duel(steps);
                  case "elster_bund" -> MagpieShowcase.pact(steps);
@@ -317,6 +389,26 @@ index b38d6fda..dbe942e7 100644
 +        text.add(t + "bets.final", "Final: %s against %s. Your bet?", "Finale: %s gegen %s. Auf wen setzt du?");
          text.add(t + "bet", "%s (pays %s)", "%s (bringt %s)");
          text.add(t + "bet.placed", "Written down: %s on %s. If you are right, you get %s. Take a seat!", "Ist notiert: %s auf %s. Hast du recht, bekommst du %s. Setz dich!");
+     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/games/ArenaTestAccess.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/games/ArenaTestAccess.java
+index c0661777..82f2d24d 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/games/ArenaTestAccess.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/games/ArenaTestAccess.java
+@@ -38,6 +38,15 @@ public final class ArenaTestAccess {
+         return arena.start(new Tourney(arena));
+     }
+ 
++    /** Zwei Kämpfer gegeneinander, sofort. */
++    public static GladiatorEntity[] match(Arena arena, Fighter first, Fighter second, Vec3 a, Vec3 b) {
++        arena.stop();
++        Tourney tourney = new Tourney(arena);
++        arena.start(tourney);
++        arena.gate(false);
++        return tourney.match(first, second, a, b);
++    }
++
+     public static boolean joust(Arena arena, ServerPlayer player) {
+         return arena.start(new Joust(arena, player));
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Arenas.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Arenas.java
 index b566e8a1..049027c4 100644
@@ -508,6 +600,41 @@ index 1e7a2ed3..331977ae 100644
          this.sound(SoundEvents.BELL_BLOCK, 2.0f, 0.6f);
          this.sound(SoundEvents.ANVIL_LAND, 1.0f, 0.55f);
          for (LivingEntity victim : this.near(level, 6.4, 2.0)) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Tourney.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Tourney.java
+index 8fb107d0..0b03b77e 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Tourney.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/games/Tourney.java
+@@ -62,6 +62,19 @@ public final class Tourney extends Bout {
+         this.since = 0;
+     }
+ 
++    /** Für Vorführungen: Diese beiden stehen schon auf dem Sand, und es geht sofort los. */
++    GladiatorEntity[] match(Fighter first, Fighter second, Vec3 a, Vec3 b) {
++        this.left.set(0, first);
++        this.left.set(1, second);
++        float yaw = (float) Math.toDegrees(Math.atan2(a.x - b.x, b.z - a.z));
++        this.one = GladiatorEntity.call(this.level, first, a, yaw, this.arena.id);
++        this.two = GladiatorEntity.call(this.level, second, b, yaw + 180.0f, this.arena.id);
++        this.one.fight(this.two, false);
++        this.two.fight(this.one, false);
++        this.phase(Phase.FIGHTS);
++        return new GladiatorEntity[] {this.one, this.two};
++    }
++
+     Fighter first() {
+         return this.fight < 2 ? this.left.get(this.fight * 2) : this.winners.get(0);
+     }
+@@ -149,8 +162,8 @@ public final class Tourney extends Bout {
+                 if (this.since >= 86) {
+                     this.arena.gong();
+                     // (ein Schaukampf ist kürzer als einer um die Leiter)
+-                    this.one.setHealth(this.one.getMaxHealth() * 0.45f);
+-                    this.two.setHealth(this.two.getMaxHealth() * 0.45f);
++                    this.one.setHealth(this.one.getMaxHealth() * 0.75f);
++                    this.two.setHealth(this.two.getMaxHealth() * 0.75f);
+                     this.one.fight(this.two, true);
+                     this.two.fight(this.one, true);
+                     this.phase(Phase.FIGHTS);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CourtGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CourtGameTests.java
 index 1c63f2d7..06f20026 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/CourtGameTests.java
