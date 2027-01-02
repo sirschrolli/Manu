@@ -188,7 +188,7 @@ def main():
     alt, neu = welt(Path(sys.argv[1])), welt(Path(sys.argv[2]))
     print(f"Chunks {len(alt['chunks'])} -> {len(neu['chunks'])}")
     # Blöcke
-    weg = collections.Counter(); gleich = 0; fehlende = 0; beispiele = {}; halb = 0
+    weg = collections.Counter(); gleich = 0; fehlende = 0; beispiele = {}; halb = 0; lücken = []
     for k, c in alt['chunks'].items():
         if c.get('Status') != 'minecraft:full':
             halb += 1                                                  # (erst angefangen: Dort war noch niemand, das Spiel baut ihn beim nächsten Mal zu Ende)
@@ -202,6 +202,9 @@ def main():
             weg[k[0], '(Chunk fehlt)', ''] += len(da)
             continue
         jetzt = alle_bloecke_bei(n, da)
+        if len(jetzt) < len(da):
+            leer = [o for o in da if o not in jetzt]
+            lücken.append((k, c.get('Status'), n.get('Status'), sorted({o[1] >> 4 for o in leer}), sorted(s['Y'] for s in n.get('sections', []) if s.get('block_states')), len(n.get('sections', []))))
         for ort, was in da.items():
             nun = jetzt.get(ort, '?')
             if nun == was:
@@ -210,6 +213,9 @@ def main():
                 weg[k[0], was, nun] += 1
                 beispiele.setdefault((k[0], was, nun), ort)
     print(f'Blöcke der Mod: {gleich} unverändert, {sum(weg.values())} anders, {fehlende} Chunks fehlen ({halb} waren noch gar nicht fertig)')
+    print('Chunks, in denen Abschnitte fehlen:', len(lücken), collections.Counter((l[0][0], l[2]) for l in lücken).most_common(12))
+    for l in lücken[:4] + lücken[-4:]:
+        print('  LÜCKE', l)
     for (d, was, nun), n in weg.most_common(60):
         print(f'  BLOCK {d}: {was} -> {nun}: {n} (z. B. {beispiele.get((d, was, nun))})')
     # Blockwesen und Inhalte

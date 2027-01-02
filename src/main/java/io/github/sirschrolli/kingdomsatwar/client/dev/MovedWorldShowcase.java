@@ -80,8 +80,10 @@ final class MovedWorldShowcase {
         });
         steps.add(Step.hud(false));
         look(steps, "umzug_stadt", "40 195 75 150 38", 200);
+        steps.add(tempo("Stadt"));
         look(steps, "umzug_bloecke", "230 205 72 180 50", 60);
         look(steps, "umzug_wesen", "-250 190 84 180 35", 60);
+        steps.add(tempo("Wesen"));
         look(steps, "umzug_wesen_2", "-318 158 -20 -90 15", 20);
         for (Realm realm : new Realm[] {Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS}) {
             server(steps, level -> {
@@ -126,6 +128,23 @@ final class MovedWorldShowcase {
         steps.add(Step.waitForChunks(900));
         steps.add(Step.waitTicks(wait));
         steps.add(Step.screenshot(name));
+    }
+
+    /** Zehn Sekunden zusehen: Bilder je Sekunde und wie lange der Server für einen Tick braucht (die alte Fassung hat an denselben Stellen gemessen). */
+    private static Step tempo(String where) {
+        int[] sum = new int[2];
+        return (minecraft, ticks) -> {
+            if (ticks % 20 == 0) {
+                sum[0] += minecraft.getFps();
+                sum[1]++;
+            }
+            if (ticks < 220) {
+                return false;
+            }
+            log("Tempo " + where + ": " + sum[0] / Math.max(1, sum[1]) + " Bilder je Sekunde, "
+                    + String.format(java.util.Locale.ROOT, "%.2f", minecraft.getSingleplayerServer().getAverageTickTimeNanos() / 1.0e6) + " ms je Tick");
+            return true;
+        };
     }
 
     private static void log(String what) {

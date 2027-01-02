@@ -18,7 +18,7 @@ P
 spiel() {   # ORDNER PROTOKOLL OPTIONEN: eine Runde Spiel; hängt es nach dem Ende, wird es nach zwei Minuten abgebrochen (gespeichert ist dann schon)
   mkdir -p "$1/run"
   printf '%s\n' onboardAccessibility:false tutorialStep:none narrator:0 skipMultiplayerWarning:true joinedFirstServer:true "renderDistance:8" simulationDistance:6 guiScale:2 \
-    maxFps:30 enableVsync:false pauseOnLostFocus:false overrideWidth:1280 overrideHeight:720 soundCategory_master:0.0 lang:de_de > "$1/run/options.txt"
+    maxFps:260 enableVsync:false pauseOnLostFocus:false overrideWidth:1280 overrideHeight:720 soundCategory_master:0.0 lang:de_de > "$1/run/options.txt"
   ( while sleep 5; do grep -aq "Fertig, beende das Spiel" "$2" 2>/dev/null || continue; sleep 120; for P in $(jps -l | grep -vi "gradle\|jps" | awk '{print $1}'); do kill -9 "$P"; done; break; done ) & local ENDET=$!
   ( cd "$1" && JAVA_TOOL_OPTIONS="-Dkingdomsatwar.showcase=umzug_terrain $3" LIBGL_ALWAYS_SOFTWARE=1 timeout 1800 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --console=plain > "$2" 2>&1 )
   echo "SPIEL $1: $?"; kill "$ENDET" 2>/dev/null
