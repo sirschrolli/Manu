@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 public class DenPropEntity extends Entity {
     /** Die Stücke: ihr Modell (tools/kueche/diebe.py), wie viel größer sie im Spiel stehen, und wie breit, tief und hoch das ist, was im Weg steht (0: nichts). */
     public enum Piece {
-        THRONE("den_throne", 1.0f, 1.5, 1.1, 1.2), DICE("den_dice", 1.0f, 1.0, 1.0, 0.95), STALL("den_stall", 1.12f, 2.4, 0.9, 1.05), HAMMOCK("den_hammock", 1.24f, 0.0, 0.0, 0.0),
+        THRONE("den_throne", 1.0f, 1.5, 1.1, 1.2), DICE("den_dice", 1.0f, 1.0, 1.0, 0.95), STALL("den_stall", 1.12f, 2.4, 0.9, 1.05), HAMMOCK("den_hammock", 1.36f, 0.0, 0.0, 0.0),
         TARGET("den_target", 1.0f, 0.0, 0.0, 0.0);
 
         public final String model;

@@ -312,8 +312,8 @@ public final class Nest {
                 thief.stay(ThiefEntity.ARMED);
             }
             case SLEEPER -> {
-                stand(den, thief, -15.9, FLOOR + 0.52, -11.72, 104.0f);
-                thief.setPose(Pose.SLEEPING);
+                stand(den, thief, -14.8, FLOOR, -11.45, 104.0f);                               // (er schwebt nicht: Die Haltung liegt auf der Höhe der Matte)
+                thief.stay("matte");
             }
             case COUNTER -> stand(den, thief, 13.2, FLOOR, -14.7, 180.0f);
             case DEALER -> {
@@ -591,7 +591,7 @@ public final class Nest {
         by.act("zeigt");
         ThiefEntity sleeper = den.crew.get(Part.SLEEPER);
         if (sleeper != null) {
-            sleeper.setPose(Pose.STANDING);
+            sleeper.stay("");
             stand(den, sleeper, -12.4, FLOOR, -14.0, -90.0f);
             sleeper.act("gaehnt");
         }
@@ -668,6 +668,12 @@ public final class Nest {
         fight(den, player);
     }
 
+    /** Einer, der beim Zweikampf nur zusieht. */
+    static boolean looksOn(ThiefEntity thief) {
+        Den den = of(thief);
+        return den != null && den.mode == Mode.DUEL && thief != den.magpie;
+    }
+
     /** Alle gegen einen. */
     private static void fight(Den den, ServerPlayer player) {
         if (friend(den, player.getUUID())) {
@@ -736,6 +742,10 @@ public final class Nest {
             Achievements.grant(player, "kingdoms/magpie_beaten");
         }
         magpie.rests();
+        magpie.setTarget(null);
+        if (player != null) {
+            magpie.eyes(player.getEyePosition());                                              // sie kniet vor ihm, nicht irgendwohin
+        }
         magpie.act("kniet_nieder");
         magpie.stay("kniet");
         for (ThiefEntity thief : den.crew.values()) {
@@ -818,6 +828,12 @@ public final class Nest {
                 notice(den, player, who);
             } else if (part == Part.DEALER) {
                 say(player, who, "dealer", Contacts.wares(player));
+            } else if (part == Part.SLEEPER || part == Part.COUNTER) {
+                boolean sleeps = who.stayed().equals("matte");
+                player.sendOverlayMessage(Component.translatable("magpie.kingdomsatwar.chat." + (sleeps ? "sleeper" : part == Part.COUNTER ? "counter" : "yawns")));
+                if (!sleeps) {
+                    who.act("nickt");
+                }
             } else {
                 player.sendOverlayMessage(Component.translatable("magpie.kingdomsatwar.chat." + (friend ? "friend" : "stranger") + "." + part.ordinal() % 4));
                 who.act("nickt");

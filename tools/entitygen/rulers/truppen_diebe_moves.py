@@ -109,6 +109,12 @@ def _elster(S: Rig) -> list[Clip]:
     c.to(2.4, thron.but(rh=(-7.4, 3.8, -6.6), look=(-10, -6, 0)), "strike").mark("coin").to(7, thron.but(rh=(-7.4, 4.6, -6.6), look=(-20, -6, 0))).to(4, thron.but(rh=(-7.4, 7.4, -6.2), look=(10, -8, 0))).mark("fang")
     c.hold(6).to(16, thron.but(look=(6, 10, 0), chest=(8, 3, -3))).hold(8).to(12, thron)
     out.append(c)
+    # in der Hängematte: auf dem Rücken, die Hände hinter dem Kopf, ein Knie angewinkelt (die Hüfte liegt über dem Ursprung, die Füße zeigen nach vorn)
+    matte = Rig(hip=(0, 1.0, 0.0), hipr=(-76, 0, 0), belly=(4, 0, 0), chest=(4, 0, 0), look=(-45, 12, 0), rh=(-2.8, 7.8, 16.8), rup=(0.9, 0.1, 0.4), redge=(0, 0.95, 0.3), relb=(-1.0, -0.2, -0.1),
+                lhold=0.0, lh=(2.8, 8.0, 16.6), lup=(-0.9, 0.1, 0.4), ledge=(0, 0.95, 0.3), lelb=(1.0, -0.2, -0.1), fr=(-2.6, -10.8, 14, -62, 12.4), fl=(2.4, -5.6, 8, -4, 11.0))
+    c = Clip("matte", matte, loop=True)
+    c.to(24, matte.but(chest=(1, 0, 0), look=(-47, 12, 0), fl=(2.9, -5.6, 8, -4, 11.0))).to(30, matte).to(24, matte.but(chest=(1, 0, 0), look=(-47, 9, 0), fl=(2.0, -5.6, 8, -4, 11.0))).to(30, matte)
+    out.append(c)
     c = Clip("vom_thron", thron)
     c.to(7, thron.but(hip=(0.2, 5.7, 0.0), hipr=(14, 8, 0), belly=(12, 0, 0), chest=(14, 0, 0), look=(4, 0, 0), fl=(2.4, -4.8, 8, 0, 0), fr=(-2.6, -4.2, 14, 0, 0), rh=(-7.4, 12.0, -5.0), lh=(7.4, 12.0, -5.0)))
     c.to(9, STAND.but(fl=(2.1, -4.6, 8, 0, 0), fr=(-2.3, -4.0, 20, 0, 0), hip=(0.2, 0.6, -3.6)), step=(0.0, 1.0)).to(5, STAND)

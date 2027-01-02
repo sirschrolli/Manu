@@ -2,6 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.magpie;
 
 import io.github.sirschrolli.kingdomsatwar.registry.MagpieGuild;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,7 +24,8 @@ public class FeatherFlightEntity extends Entity {
     public static final int LASTS = 74;
     private static final EntityDataAccessor<Vector3fc> DATA_WAY = SynchedEntityData.defineId(FeatherFlightEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Long> DATA_START = SynchedEntityData.defineId(FeatherFlightEntity.class, EntityDataSerializers.LONG);
-    private static final DustParticleOptions GLEAM = new DustParticleOptions(0x7FD2F0, 0.5f);
+    private static final DustParticleOptions GLEAM = new DustParticleOptions(0x7FD2F0, 0.9f);
+    private static final DustParticleOptions WHITE = new DustParticleOptions(0xF2FAFF, 0.6f);
 
     public FeatherFlightEntity(EntityType<? extends FeatherFlightEntity> type, Level level) {
         super(type, level);
@@ -63,7 +65,7 @@ public class FeatherFlightEntity extends Entity {
         Vec3 way = this.way();
         Vec3 aside = new Vec3(-way.z, 0.0, way.x).normalize();
         float far = ease(Math.min(1.0f, u / 0.72f));
-        double up = Math.sin(Math.min(1.0, u / 0.34) * Math.PI * 0.5) * 1.5 - Math.max(0.0, u - 0.72) / 0.28 * 1.9;
+        double up = Math.sin(Math.min(1.0, u / 0.4) * Math.PI * 0.5) * 3.4 - Math.max(0.0, u - 0.72) / 0.28 * 2.4;
         double weave = Math.sin(u * 11.0) * 0.45 * (1.0 - u * 0.5) * Math.min(1.0, u * 6.0);
         return this.position().add(way.scale(far)).add(aside.scale(weave)).add(0.0, up + Math.sin(u * 17.0) * 0.10, 0.0);
     }
@@ -76,9 +78,13 @@ public class FeatherFlightEntity extends Entity {
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            if (this.done(0.0f) < 0.97f && this.tickCount % 2 == 0) {
+            // (erst ein Stück weit weg, sonst fliegt einem der Glanz ins Auge) Die hellen Funken bleiben eine Weile in der Luft stehen und zeigen den Weg
+            if (this.done(0.0f) < 0.97f && this.tickCount > 9) {
                 Vec3 at = this.place(0.0f);
-                this.level().addParticle(GLEAM, at.x + (this.random.nextDouble() - 0.5) * 0.2, at.y + 0.1 + this.random.nextDouble() * 0.2, at.z + (this.random.nextDouble() - 0.5) * 0.2, 0.0, -0.01, 0.0);
+                this.level().addParticle(this.tickCount % 3 == 0 ? WHITE : GLEAM, at.x + (this.random.nextDouble() - 0.5) * 0.2, at.y + 0.1 + this.random.nextDouble() * 0.2, at.z + (this.random.nextDouble() - 0.5) * 0.2, 0.0, -0.01, 0.0);
+                if (this.tickCount % 2 == 0) {
+                    this.level().addParticle(ParticleTypes.END_ROD, at.x, at.y + 0.15, at.z, 0.0, 0.0, 0.0);
+                }
             }
         } else if (this.tickCount > LASTS + 4) {
             this.discard();

@@ -1492,6 +1492,8 @@
 "adv":[]},
 "thront":{"t":74.4,"loop":true,"stride":0.0,"marks":{"coin":[21.4],"fang":[32.4]},
 "adv":[]},
+"matte":{"t":108.0,"loop":true,"stride":0.0,"marks":{},
+"adv":[]},
 "vom_thron":{"t":21.0,"loop":false,"stride":0.0,"marks":{},
 "adv":[]},
 "ergibt":{"t":23.0,"loop":false,"stride":0.0,"marks":{},

@@ -352,8 +352,11 @@ public class ThiefEntity extends BanditEntity implements TalkPayload.Partner {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (Nest.looksOn(this) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;                                                                      // (im Zweikampf geht es nur um die beiden)
+        }
         boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && this.isAlive() && !this.isCaptive()) {
+        if (hurt && this.isAlive() && !this.isCaptive() && !(this instanceof MagpieEntity)) {
             Heists.struck(level, this, source.getEntity());
             Nest.struck(level, this, source.getEntity());
         }

@@ -33,7 +33,7 @@ import org.joml.Vector3fc;
  */
 public class FlockEntity extends Entity {
     /** So viele wohnen auf dem Baum, und so viele sind ein Schwarm. */
-    public static final int TREE = 10;
+    public static final int TREE = 16;
     public static final int SWARM = 18;
     private static final EntityDataAccessor<Integer> DATA_TICKS = SynchedEntityData.defineId(FlockEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Vector3fc> DATA_WAY = SynchedEntityData.defineId(FlockEntity.class, EntityDataSerializers.VECTOR3);
@@ -157,10 +157,10 @@ public class FlockEntity extends Entity {
             StagePlan plan = StagePlan.of(Nest.PLAN);
             List<Vec3> found = new ArrayList<>();
             RandomSource random = RandomSource.create(7L);
-            for (int tries = 0; tries < 6_000 && found.size() < 46; tries++) {
+            for (int tries = 0; tries < 12_000 && found.size() < 72; tries++) {
                 int x = random.nextInt(41) - 20;
                 int z = random.nextInt(41) - 20;
-                int y = 9 + random.nextInt(30);
+                int y = 9 + random.nextInt(32);
                 if (wood(plan.at(x, y, z)) && plan.at(x, y + 1, z).isAir() && plan.at(x, y + 2, z).isAir()) {
                     Vec3 at = new Vec3(x, y + 1.0, z);
                     if (found.stream().allMatch(other -> other.distanceToSqr(at) > 6.0)) {
@@ -174,7 +174,7 @@ public class FlockEntity extends Entity {
     }
 
     private static boolean wood(BlockState state) {
-        return state.is(Blocks.STRIPPED_PALE_OAK_WOOD) || state.is(Blocks.PALE_OAK_WOOD);
+        return state.is(Blocks.STRIPPED_PALE_OAK_WOOD) || state.is(Blocks.PALE_OAK_WOOD) || state.is(Blocks.MANGROVE_ROOTS) || state.is(Blocks.DARK_OAK_WOOD);
     }
 
     /** Ein freier Platz (oder irgendeiner). */
@@ -223,9 +223,12 @@ public class FlockEntity extends Entity {
                 if (startled && this.random.nextInt(3) == 0) {
                     this.off(bird, 200 + this.random.nextInt(180));
                 } else if (--bird.wait <= 0) {
-                    if (this.random.nextInt(3) == 0) {
+                    int does = this.random.nextInt(8);
+                    if (does < 3) {
                         this.off(bird, 0);
                         bird.perch = this.free();
+                    } else if (does == 3) {
+                        this.off(bird, 160 + this.random.nextInt(240));                        // einfach so eine Runde um die Krone
                     } else {
                         bird.yaw += (this.random.nextFloat() - 0.5f) * 150.0f;                 // er hüpft herum und sieht woanders hin
                         bird.yawWas = bird.yaw;

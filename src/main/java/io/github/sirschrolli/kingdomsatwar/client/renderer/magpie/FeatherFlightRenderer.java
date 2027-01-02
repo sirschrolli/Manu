@@ -59,8 +59,9 @@ public class FeatherFlightRenderer extends EntityRenderer<FeatherFlightEntity, F
         state.yaw = (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0f;
         state.lean = Mth.lerp(Mth.clamp((u - 0.66f) / 0.2f, 0.0f, 1.0f), 62.0f, 14.0f);
         state.spin = (u > 0.66f ? (u - 0.66f) * 1_400.0f : 0.0f) + Mth.sin(u * 26.0f) * 24.0f;
-        state.size = 0.62f * Mth.clamp(Math.min(u / 0.05f, (1.0f - u) / 0.06f), 0.0f, 1.0f);
-        state.light = LightCoordsUtil.getLightCoords(entity.level(), BlockPos.containing(at));
+        state.size = (0.6f + 0.5f * Mth.clamp(u / 0.5f, 0.0f, 1.0f)) * Mth.clamp(Math.min(u / 0.05f, (1.0f - u) / 0.06f), 0.0f, 1.0f);
+        int light = LightCoordsUtil.getLightCoords(entity.level(), BlockPos.containing(at));
+        state.light = LightCoordsUtil.pack(Math.max(13, LightCoordsUtil.block(light)), LightCoordsUtil.sky(light));                                  // sie schimmert, auch bei Nacht
         this.items.updateForTopItem(state.item, new ItemStack(MagpieGuild.FEATHER.get()), ItemDisplayContext.NONE, entity.level(), null, 0);
     }
 

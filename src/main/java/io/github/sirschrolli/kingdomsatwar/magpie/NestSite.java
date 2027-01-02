@@ -23,6 +23,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.HangingMossBlock;
 import net.minecraft.world.level.block.HangingRootsBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -300,7 +301,8 @@ final class NestSite {
                     BlockPos p = this.root.offset(dx, dy, dz);
                     if (want.is(Blocks.CAVE_AIR)) {
                         want = Blocks.AIR.defaultBlockState();
-                    } else if (want.getBlock() instanceof TrinketBlock || want.getBlock() instanceof HangingRootsBlock || want.getBlock() instanceof LanternBlock) {
+                    } else if (want.getBlock() instanceof TrinketBlock || want.getBlock() instanceof HangingRootsBlock || want.getBlock() instanceof LanternBlock
+                            || want.getBlock() instanceof HangingMossBlock) {
                         this.hangs.add(p);
                         continue;
                     } else if (want.getBlock() instanceof FenceBlock || want.getBlock() instanceof IronBarsBlock) {

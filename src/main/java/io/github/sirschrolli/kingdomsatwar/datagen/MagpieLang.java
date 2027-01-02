@@ -63,6 +63,9 @@ final class MagpieLang {
         text.add(M + "chat.friend.1", "“Want to play? You start. With your money.”", "„Spielst du mit? Du fängst an. Mit deinem Geld.“");
         text.add(M + "chat.friend.2", "“There's always room for one more at our table.”", "„An unserem Tisch ist immer noch ein Platz frei.“");
         text.add(M + "chat.friend.3", "“Nine out of ten. The tenth one is stuck in the ceiling.”", "„Neun von zehn. Das zehnte steckt in der Decke.“");
+        text.add(M + "chat.sleeper", "He is fast asleep, mumbling something about a mountain of gold.", "Er schläft tief und fest und murmelt etwas von einem Berg aus Gold.");
+        text.add(M + "chat.yawns", "“You could have been quieter. I was dreaming of gold.”", "„Leiser ging es wohl nicht. Ich habe gerade von Gold geträumt.“");
+        text.add(M + "chat.counter", "“Four hundred and twelve, four hundred and … now I have to start all over again!”", "„Vierhundertzwölf, vierhundertund … Jetzt kann ich wieder von vorn anfangen!“");
         text.add(M + "talk.unseen", "No one gets in here unseen. No one. And yet here you are. I like you already. So, what do you want?", "Hier kommt niemand ungesehen herein. Niemand. Und doch stehst du vor mir. Du gefällst mir jetzt schon. Also, was willst du?");
         text.add(M + "talk.seen", "Well, well, a visitor. We heard you on the stairs. Say what you want, and don't touch anything.", "Sieh an, Besuch. Dich hat man schon auf der Treppe gehört. Sag, was du willst, und fass nichts an.");
         text.add(M + "talk.beaten", "Enough! You've won. No one has managed that before. What do you want?", "Genug! Du hast gewonnen. Das hat noch keiner geschafft. Was willst du?");

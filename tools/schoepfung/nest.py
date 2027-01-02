@@ -78,17 +78,17 @@ def zweig(b: Buehne, von, nach):
 
 AESTE = (
     (((0, 11, 0), (4, 16, -2), (9, 20, -4), (14, 22, -2), (18, 26, 1)), 2.6, 0.8),
-    (((0, 11, 0), (-3, 16, 1), (-7, 22, 4), (-8, 28, 7), (-6, 34, 9)), 2.6, 0.7),
-    (((0, 12, 0), (0, 17, 4), (3, 22, 9), (6, 24, 14)), 2.2, 0.7),
+    (((0, 11, 0), (-4, 16, -1), (-9, 21, -1), (-13, 27, 1), (-13, 34, 4)), 2.6, 0.7),
+    (((0, 11, 0), (-2, 15, 3), (-5, 18, 6), (-7, 21, 9)), 2.1, 1.1),                             # zwei Zinken tragen das große Nest
+    (((0, 11, 0), (3, 15, 3), (6, 18, 6), (9, 21, 8)), 2.1, 1.1),
     (((0, 12, 0), (-1, 19, -3), (2, 26, -6), (1, 32, -9), (-2, 37, -10)), 2.4, 0.7),
     (((3, 9, 1), (8, 11, 3), (13, 11, 6), (17, 14, 7)), 1.7, 0.7),
     (((-3, 8, -1), (-8, 10, -3), (-11, 11, -5)), 1.6, 1.0),
-    (((-5, 18, 2), (-11, 21, -1), (-16, 24, -3), (-19, 28, -4)), 1.5, 0.6),
+    (((-7, 19, -1), (-12, 21, -4), (-16, 24, -6), (-19, 28, -6)), 1.5, 0.6),
     (((2, 21, -4), (7, 27, -9), (11, 30, -13)), 1.4, 0.6),
     (((-2, 19, -3), (-6, 25, -8), (-8, 31, -12)), 1.3, 0.6),
     (((9, 20, -4), (13, 27, -6), (15, 32, -5)), 1.0, 0.5),
-    (((-7, 22, 4), (-13, 25, 8), (-17, 27, 10)), 1.1, 0.5),
-    (((3, 22, 9), (0, 27, 12), (1, 32, 15)), 1.0, 0.5),
+    (((-10, 22, -1), (-15, 24, 4), (-19, 26, 7)), 1.1, 0.5),
 )
 #: an jedem dünnen Ende gabelt sich der Ast: So viele Zweige, so weit
 GABELN = 4
@@ -116,6 +116,82 @@ def krone(b: Buehne):
         w, v = math.radians(grad), math.radians(grad + (9 if grad % 2 else -11))
         ast(b, ((math.cos(w) * 3.6, 3.2, math.sin(w) * 3.6), (math.cos(w) * 6.0, 1.6, math.sin(w) * 6.0), (math.cos(v) * weit * 0.8, 1.0, math.sin(v) * weit * 0.8), (math.cos(v) * weit, -0.8, math.sin(v) * weit)), dick, 0.6, 0.5)
     b.form((-3, 1, 2), (3, 4, 9), lambda x, y, z: [((np.abs(x) <= 1.2) & (y <= 3), "hohl")])      # keine Wurzel vor dem Tor
+
+
+#: das große Nest in der Krone: Mitte, halbe Weite und Höhe; der Einschlupf schaut über das Tor nach Süden
+HORST = (1.0, 24.0, 5.0)
+HORST_WEIT, HORST_HOCH = 7.0, 5.6
+
+
+def horst(b: Buehne):
+    """Wie es Elstern bauen: eine Mulde aus Reisig und Lehm, darüber ein lockeres Dach aus Dornzweigen, seitlich der Einschlupf; drinnen brennt Licht, und es glänzt."""
+    cx, cy, cz = HORST
+    v, x, y, z = b.fenster((cx - 11, cy - 9, cz - 11), (cx + 11, cy + 9, cz + 11))
+    dx, dy, dz = x - cx, y - cy, z - cz
+    w = np.arctan2(dz, dx)
+    beule = 0.05 * np.sin(5 * w + 1.3) + 0.04 * np.sin(9 * w + dy * 0.9) + 0.03 * np.sin(3 * w - dy)
+    q = np.sqrt((dx / HORST_WEIT) ** 2 + (dy / HORST_HOCH) ** 2 + (dz / HORST_WEIT) ** 2) + beule
+    u = b.wuerfel.random(q.shape)
+    weg = np.sqrt(dx ** 2 + dy ** 2 + dz ** 2) + 1e-6
+    loch = ((dx * 0.26 + (dy - 0.3) * 0.10 + dz * 0.96) / weg > 0.90) & (dy > -1.6) & (dy < 2.8)      # der Einschlupf
+    holz = np.isin(v, (NUMMER["bleich"], NUMMER["rinde"]))
+    v[(q < 1.02) & ~holz] = 0                                                                     # keine Zweige mitten hindurch
+    mulde = (q <= 1.0) & ((q > 0.76) | (dy < -2.4)) & (dy <= 0.4) & ~(loch & (dy > -1.6)) & ~holz
+    dach = (q <= 1.0) & (q > 0.82) & (dy > 0.4) & ~loch & ~holz
+    for maske, stoff in ((mulde, "wurzel"), (mulde & (u < 0.30), "schlammwurzel"), (mulde & (u > 0.78), "reisigholz"), (mulde & (dy < -2.4) & (q < 0.8), "lehm"),
+                         (dach & (u < 0.74), "wurzel"), (dach & (u < 0.13), "reisigholz"), (dach & (u > 0.66) & (u < 0.80), "reisigzaun")):
+        v[maske] = NUMMER[stoff]
+    for _ in range(120):                                                                          # überall stehen Reiser heraus
+        a, h = b.wuerfel.uniform(0, math.tau), b.wuerfel.uniform(-0.75, 0.85)
+        n = np.array([math.cos(a) * math.sqrt(1 - h * h), h, math.sin(a) * math.sqrt(1 - h * h)])
+        if n[2] > 0.72 and abs(n[0]) < 0.6 and -0.3 < h < 0.5:
+            continue
+        p = np.array([cx, cy, cz]) + n * (HORST_WEIT, HORST_HOCH, HORST_WEIT) * 0.95
+        quer = np.cross(n, b.wuerfel.normal(0, 1, 3))
+        r = n * 0.55 + quer / np.linalg.norm(quer) * 0.85 + np.array([0, 0.12, 0])
+        spitze = p + r * b.wuerfel.uniform(1.6, 3.4)
+        b.rundstab(p, spitze, 0.45, "wurzel" if b.wuerfel.random() < 0.72 else "reisigholz")
+    boden = int(cy - 2)
+    for _ in range(40):                                                                           # was sie zusammengetragen haben
+        a, r = b.wuerfel.uniform(0, math.tau), b.wuerfel.uniform(0.6, 4.6)
+        i, k = round(cx + math.cos(a) * r), round(cz + math.sin(a) * r)
+        if b.v[i + WEIT, boden - UNTEN, k + WEIT] == 0 and b.v[i + WEIT, boden - 1 - UNTEN, k + WEIT] in (NUMMER["lehm"], NUMMER["schlammwurzel"], NUMMER["wurzel"]):
+            b.block(i, boden, k, "elsternnest" if _ < 5 else ("muenzen_2", "muenzen_1", "kelch", "muenzen_3", "muenzen_1")[_ % 5])
+    oben = next((h for h in range(int(cy), int(cy + 8)) if b.v[int(cx) + WEIT, h - UNTEN, int(cz) + WEIT]), None)
+    if oben is not None:                                                                          # unter dem Dach hängt eine Laterne
+        b.block(cx, oben, cz, "wurzel")
+        b.block(cx, oben - 1, cz, "kette")
+        b.block(cx, oben - 2, cz, "laterne_h")
+    b.block(cx, cy - 1, cz, "licht_14", nur_luft=True)
+    dunkel = (NUMMER["wurzel"], NUMMER["schlammwurzel"], NUMMER["reisigholz"], NUMMER["lehm"])
+    for n, (i, k) in enumerate(((-4, 9), (-2, 11), (1, 11), (4, 10), (6, 8), (-5, 6), (7, 4), (2, 8), (-1, 7), (5, 6))):      # und unten baumelt es
+        y = next((h for h in range(12, 26) if b.v[i + WEIT, h + 1 - UNTEN, k + WEIT] in dunkel and not b.v[i + WEIT, h - UNTEN, k + WEIT]), None)
+        if y is not None:
+            for h in range(n % 4):
+                b.block(i, y - h, k, "kette", nur_luft=True)
+            b.block(i, y - n % 4, k, "tand", nur_luft=True)
+
+
+def laub(b: Buehne):
+    """Ein paar letzte Blätter an den Zweigen, und von den Ästen hängt bleiches Moos."""
+    zaun = np.argwhere(b.v == NUMMER["bleichzaun"])
+    for i, j, k in zaun[b.wuerfel.random(len(zaun)) < 0.16]:
+        for _ in range(int(b.wuerfel.integers(2, 6))):
+            p = np.array([i, j, k]) + np.rint(b.wuerfel.normal(0, 0.85, 3)).astype(int)
+            if b.v[tuple(p)] == 0:
+                b.v[tuple(p)] = NUMMER["blatt"]
+    for i, j, k in np.argwhere(np.isin(b.v, (NUMMER["bleich"], NUMMER["rinde"], NUMMER["blatt"]))):
+        y = j + UNTEN
+        x, z = i - WEIT, k - WEIT
+        if y < 10 or b.v[i, j - 1, k] or math.hypot(x, z) < 4.5 and z > 0 or b.wuerfel.random() > 0.24:
+            continue
+        lang = int(min(b.wuerfel.integers(1, 6), b.wuerfel.integers(1, 6)))
+        for h in range(1, lang + 1):
+            if b.v[i, j - h, k] or j - h + UNTEN < 7:
+                lang = h - 1
+                break
+        for h in range(1, lang + 1):
+            b.v[i, j - h, k] = NUMMER["moos_spitze" if h == lang else "moos_h"]
 
 
 def unten_frei(b: Buehne, x: int, z: int, hoch: int, tief: int) -> int | None:
@@ -261,6 +337,10 @@ def einrichten(b: Buehne):
                 b.block(x, h, int(tz) + 1, "kette")
         b.block(x, TIEF + 5, int(tz) + 1, "seelenlaterne_h")
 
+    for x, z in ((-3, int(tz) + 2), (3, int(tz) + 2), (-3, int(tz) - 1), (3, int(tz) - 1)):          # Kerzen zu beiden Seiten ihres Sessels
+        if b.v[x + WEIT, TIEF + 2 - UNTEN, z + WEIT] == NUMMER["hohl"] and b.v[x + WEIT, TIEF + 1 - UNTEN, z + WEIT] == NUMMER["dunkelbrett"]:
+            b.block(x, TIEF + 2, z, "kerzen")
+
     # ---- Licht: Laternen an Ketten unter der Decke
     for x, z, h in ((-4, -12, 6), (5, -16, 5), (-3, -19, 6), (3, -9, 5), (-14, -14, 4), (15, -14, 4)):
         y = TIEF + h
@@ -332,6 +412,7 @@ def bauen() -> Buehne:
     b = Buehne("nest", 21)
     stamm(b)
     krone(b)
+    horst(b)
     halle(b)
     treppe(b)
     bogen(b)
@@ -343,11 +424,17 @@ def bauen() -> Buehne:
         b.block(0, yy, 0, "laterne_h" if yy in (7,) else "kette")
     einrichten(b)
     tand(b)
+    laub(b)
+    # ---- die Halle ist nicht stockfinster: Zwischen den Laternen hängt noch etwas Licht, das niemand sieht
+    for x, y, z, hell in ((0, 4, -15, 14), (-6, 4, -11, 14), (6, 4, -11, 14), (-6, 4, -19, 14), (6, 4, -19, 14), (0, 4, -21, 14), (0, 4, -7, 14), (-15, 2, -14, 12), (15, 3, -14, 14), (11, 3, -14, 12), (-11, 3, -14, 12),
+                          (-3, 2, -22, 14), (3, 2, -22, 14)):
+        if b.v[x + WEIT, TIEF + y - UNTEN, z + WEIT] == NUMMER["hohl"]:
+            b.block(x, TIEF + y, z, f"licht_{hell}")
     return b
 
 
 BLICKE = {"aussen": ((16, 4, 38), (0, 18, 0)), "halle": ((0.3, TIEF + 3.4, -6.5), (0.0, TIEF + 2.6, -24)), "thron": ((2.5, TIEF + 2.8, -15.0), (0, TIEF + 3.4, -24)), "treppe": ((2.0, 2.6, 2.2), (-1.5, -4.0, -1.5)),
-          "schatz": ((4, TIEF + 2.8, -14.0), (17, TIEF + 1.6, -14)), "tor": ((3.5, 2.6, 13), (0, 4.0, 0)), "zurueck": ((0, TIEF + 4.0, -23), (0, TIEF + 2.6, -4)), "krone": ((-22, 14, 16), (0, 22, 0))}
+          "schatz": ((4, TIEF + 2.8, -14.0), (17, TIEF + 1.6, -14)), "tor": ((3.5, 2.6, 13), (0, 4.0, 0)), "zurueck": ((0, TIEF + 4.0, -23), (0, TIEF + 2.6, -4)), "krone": ((-22, 14, 16), (0, 22, 0)), "horst": ((7, 24.5, 24), (1, 23.5, 5)), "vorn": ((-9, 3, 36), (0, 18, 0))}
 
 
 def ansehen(b: Buehne, name: str, w: int = 800, h: int = 450):

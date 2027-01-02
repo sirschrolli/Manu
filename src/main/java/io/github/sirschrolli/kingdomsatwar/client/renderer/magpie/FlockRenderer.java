@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 /** Zeichnet die Elstern (seit 2.0; Modelle aus tools/kueche/diebe.py): Leib, je Seite Arm und Handschwinge, und einen, der sitzt. */
 public class FlockRenderer extends EntityRenderer<FlockEntity, FlockRenderer.State> {
     /** So groß sind sie im Spiel (die Modelle sind doppelt so groß gebaut). */
-    private static final float SCALE = 0.5f;
+    private static final float SCALE = 0.58f;
     /** Wo die Flügel am Leib sitzen und wo am Arm die Schwinge (Punkte, von der Mitte des Modells aus). */
     private static final float SHOULDER_X = 1.6f;
     private static final float SHOULDER_Y = 1.1f;

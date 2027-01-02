@@ -80,7 +80,7 @@ final class MagpieShowcase {
         int[] y = new int[1];
         Vec3[] at = {Vec3.ZERO, Vec3.ZERO};
         CourtShowcase.town(steps, y, false);
-        steps.add(Step.command("time set 16300"));
+        steps.add(Step.command("time set 13400"));                                             // (noch nicht stockfinster, sonst sieht man im Film nichts)
         steps.add(Step.command("kill @e[type=item]"));
         BlockPos[] chest = {null};
         steps.add(Step.server(level -> {
@@ -110,7 +110,7 @@ final class MagpieShowcase {
         });
         steps.add(Step.screenshot("schleicht"));
         steps.add((minecraft, t) -> t > 1_200 || Heists.stage(CourtShowcase.LORD[0].getUUID()).equals("WORKS"));
-        film(steps, y, "film_truhe", 128, t -> new Vec3[] {mix(5.6, 1.9, 0.9, 1.0, 1.6, 0.2, t), new Vec3(3.3, 0.7, -2.6)});
+        film(steps, y, "film_truhe", 128, t -> new Vec3[] {mix(6.9, 1.9, 0.4, 6.1, 1.4, -1.0, t), new Vec3(3.1, 0.75, -2.0)});
         steps.add(Step.screenshot("truhe"));
         film(steps, y, "film_sack", 130, t -> {
             at[0] = first(y, at[0]);
@@ -129,16 +129,32 @@ final class MagpieShowcase {
             Heists.send(level, CourtShowcase.LORD[0].getUUID(), "", chest[0], new Vec3(OX + 1.5, y[0], OZ + 5.5));
         }));
         steps.add((minecraft, t) -> t > 700 || Heists.stage(CourtShowcase.LORD[0].getUUID()).equals("WORKS"));
-        steps.add(Step.waitTicks(82));
+        steps.add(Step.waitTicks(30));
+        ThiefEntity[] caught = {null};
         steps.add(Step.server(level -> {
+            // er steht hinter dem, der nicht an der Truhe kniet, und tippt ihm gleich auf die Schulter
             ServerPlayer lord = CourtShowcase.LORD[0];
-            lord.snapTo(OX - 2.0, y[0], OZ + 1.5, -120.0f, 0.0f);
-            lord.setYHeadRot(-120.0f);
-            lord.setYBodyRot(-120.0f);
-            Heists.blind = false;
+            List<ThiefEntity> crew = crew();
+            caught[0] = crew.get(Math.min(1, crew.size() - 1));
+            Vec3 back = Vec3.directionFromRotation(0.0f, caught[0].yBodyRot).scale(-1.35);
+            float yaw = caught[0].yBodyRot;
+            lord.snapTo(caught[0].getX() + back.x, y[0], caught[0].getZ() + back.z, yaw, 20.0f);
+            lord.setYHeadRot(yaw);
+            lord.setYBodyRot(yaw);
         }));
-        film(steps, y, "film_flucht", 110, t -> new Vec3[] {mix(8.4, 2.6, 3.2, 9.6, 3.8, 4.6, t), new Vec3(3.0, 1.0, -1.4)});
-        steps.add(Step.screenshot("flucht"));
+        steps.add(Step.waitTicks(4));
+        HonourShowcase.film(steps, y, "film_erwischt", 190, f -> server().execute(() -> {
+            if (f == 24) {
+                CourtShowcase.LORD[0].swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+            }
+            if (f == 27 && caught[0] != null) {
+                caught[0].interact(CourtShowcase.LORD[0], InteractionHand.MAIN_HAND, Vec3.ZERO);
+            }
+        }), t -> {
+            Vec3 spot = caught[0] == null ? new Vec3(2.0, 0.0, -1.0) : rel(y, caught[0].position());
+            return new Vec3[] {spot.add(mix(4.4, 1.9, 2.6, 3.0, 1.5, 3.1, t)), spot.add(mix(0.3, 1.1, -0.4, 0.0, 1.2, 0.3, t))};
+        });
+        steps.add(Step.screenshot("erwischt"));
         steps.add(Step.server(level -> {
             MagpieTestAccess.reset(level.getServer());
             ShowcaseGuest.leave(level, CourtShowcase.LORD[0]);
@@ -173,12 +189,30 @@ final class MagpieShowcase {
 
     static void nest(Deque<Step> steps) {
         int[] y = new int[1];
+        ServerPlayer[] near = {null};
         tree(steps, y, 12_700);
+        // (jemand muss in der Nähe sein, sonst schläft das Nest: Er steckt tief im Boden hinter dem Baum)
+        steps.add(Step.server(level -> {
+            near[0] = ShowcaseGuest.join(level, "Beobachter", new Vec3(OX + 0.5, y[0] - 40.0, OZ - 44.5), 0.0f, ItemStack.EMPTY, GameType.CREATIVE);
+            Nest.open(level, root(y));
+        }));
+        steps.add(Step.waitTicks(40));
         film(steps, y, "film_baum", 190, t -> {
             double a = 0.35 + 0.9 * t;
-            return new Vec3[] {new Vec3(Math.sin(a) * (38.0 - 14.0 * t), 5.0 + 6.0 * t, Math.cos(a) * (38.0 - 14.0 * t)), new Vec3(0.0, 15.0 - 2.0 * t, 0.0)};
+            return new Vec3[] {new Vec3(Math.sin(a) * (46.0 - 16.0 * t), 4.0 + 9.0 * t, Math.cos(a) * (46.0 - 16.0 * t)), new Vec3(0.0, 17.0, 1.0)};
         });
         steps.add(Step.screenshot("baum"));
+        film(steps, y, "film_horst", 110, t -> new Vec3[] {mix(-7.0, 23.0, 25.0, 6.5, 26.0, 20.0, t), new Vec3(1.0, 23.6, 5.0)});
+        steps.add(Step.screenshot("horst"));
+        // ein Vogel aus der Nähe: einer, der auf dem Nest sitzt oder am nächsten dabei ist
+        Vec3[] bird = {new Vec3(1.0, 30.0, 5.0)};
+        steps.add(Step.once(minecraft -> {
+            for (io.github.sirschrolli.kingdomsatwar.magpie.FlockEntity flock : minecraft.level.getEntitiesOfClass(io.github.sirschrolli.kingdomsatwar.magpie.FlockEntity.class,
+                    new net.minecraft.world.phys.AABB(root(y)).inflate(6.0))) {
+                flock.birds().stream().filter(b -> b.sits).map(b -> rel(y, b.at)).min(java.util.Comparator.comparingDouble(at -> at.distanceToSqr(1.0, 29.0, 9.0))).ifPresent(at -> bird[0] = at);
+            }
+        }));
+        film(steps, y, "film_vogel", 110, t -> new Vec3[] {bird[0].add(mix(-2.2, 0.7, 2.6, 1.6, 0.9, 2.9, t)), bird[0].add(0.0, 0.3, 0.0)});
         film(steps, y, "film_tand", 90, t -> new Vec3[] {mix(6.0, 6.4, 15.0, 9.5, 7.6, 13.0, t), mix(3.0, 12.0, 6.0, 5.0, 12.6, 5.0, t)});
         film(steps, y, "film_tor", 90, t -> new Vec3[] {mix(2.0, 1.8, 15.0, 0.2, 1.5, 7.2, t), mix(0.0, 3.0, 0.0, 0.0, 0.4, 0.0, t)});
         steps.add(Step.screenshot("tor"));
@@ -196,7 +230,10 @@ final class MagpieShowcase {
         steps.add(Step.screenshot("schlaeft"));
         film(steps, y, "film_thron", 150, t -> new Vec3[] {mix(1.9, F + 2.9, -20.2, -0.9, F + 2.6, -21.3, t), new Vec3(0.0, F + 2.15, -24.2)});
         steps.add(Step.screenshot("thron"));
-        steps.add(Step.server(level -> MagpieTestAccess.reset(level.getServer())));
+        steps.add(Step.server(level -> {
+            MagpieTestAccess.reset(level.getServer());
+            ShowcaseGuest.leave(level, near[0]);
+        }));
     }
 
     // =====================================================================================
@@ -205,6 +242,37 @@ final class MagpieShowcase {
 
     private static MagpieEntity magpie(int[] y) {
         return Nest.magpie(root(y));
+    }
+
+    private static Vec3 seen(int[] y, net.minecraft.world.entity.Entity who, Vec3 last) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (who == null || minecraft.level == null || minecraft.level.getEntity(who.getId()) == null) {
+            return last;
+        }
+        return rel(y, minecraft.level.getEntity(who.getId()).getPosition(minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)));
+    }
+
+    /** Am Rand des Kampfs: immer seitlich von den beiden, ruhig nachgeführt. */
+    private static DoubleFunction<Vec3[]> ringside(int[] y, ServerPlayer[] guest, double far, double high, int start) {
+        Vec3[] at = {null, null, new Vec3(0.5, F + 1.0, -12.5), new Vec3(0.0, F + 1.0, -16.0)};
+        return t -> {
+            at[2] = seen(y, guest[0], at[2]);
+            MagpieEntity magpie = magpie(y);
+            if (magpie != null && !magpie.duel().hidden()) {
+                at[3] = seen(y, magpie, at[3]);
+            }
+            Vec3 middle = at[2].add(at[3]).scale(0.5);
+            Vec3 d = at[3].subtract(at[2]).multiply(1.0, 0.0, 1.0);
+            Vec3 side = d.lengthSqr() < 0.3 ? new Vec3(start, 0.0, 0.0) : new Vec3(-d.z, 0.0, d.x).normalize();
+            Vec3 had = at[0] == null ? new Vec3(start, 0.0, 0.4) : at[0].subtract(middle);
+            if (side.dot(had) < 0.0) {
+                side = side.scale(-1.0);
+            }
+            Vec3 want = middle.add(side.scale(far + d.length() * 0.3)).add(0.0, high, 0.0);
+            at[0] = at[0] == null ? want : at[0].lerp(want, 0.03);
+            at[1] = at[1] == null ? middle.add(0.0, 1.05, 0.0) : at[1].lerp(middle.add(0.0, 1.05, 0.0), 0.07);
+            return new Vec3[] {at[0], at[1]};
+        };
     }
 
     private static void say(Deque<Step> steps, String shot) {
@@ -221,7 +289,7 @@ final class MagpieShowcase {
         tree(steps, y, 14_000);
         steps.add(HonourShowcase.look(y, 4.0, F + 2.4, -10.0, 0.0, F + 1.4, -15.0));
         steps.add(Step.server(level -> {
-            guest[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(OX + 0.5, y[0] + F + 1.0, OZ - 11.0), 180.0f, new ItemStack(Items.DIAMOND_SWORD), GameType.SURVIVAL, who -> {
+            guest[0] = ShowcaseGuest.join(level, "SirSchrolli", new Vec3(OX + 0.5, y[0] + F + 1.0, OZ - 12.5), 180.0f, new ItemStack(Items.DIAMOND_SWORD), GameType.SURVIVAL, who -> {
                 who.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
                 who.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
                 who.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
@@ -249,22 +317,18 @@ final class MagpieShowcase {
                 magpie.hurtServer(who.level(), who.damageSources().playerAttack(who), 9.0f);
             }
         });
-        HonourShowcase.film(steps, y, "film_duell", 260, fights, t -> new Vec3[] {mix(5.6, F + 2.6, -9.6, -5.0, F + 2.4, -10.2, t), new Vec3(0.2, F + 1.5, -13.6)});
+        HonourShowcase.film(steps, y, "film_duell", 260, fights, ringside(y, guest, 3.9, 1.5, 1));
         steps.add(Step.screenshot("duell"));
         steps.add(Step.server(level -> magpie(y).duel().start(level, guest[0], "schwarm")));
-        HonourShowcase.film(steps, y, "film_schwarm", 96, fights, t -> new Vec3[] {mix(5.4, F + 2.3, -11.0, 4.2, F + 2.5, -8.8, t), new Vec3(0.2, F + 1.6, -13.0)});
+        HonourShowcase.film(steps, y, "film_schwarm", 96, fights, t -> new Vec3[] {mix(5.2, F + 2.3, -12.0, 4.4, F + 2.5, -10.6, t), new Vec3(0.2, F + 1.6, -13.8)});
         steps.add(Step.screenshot("schwarm"));
-        HonourShowcase.film(steps, y, "film_duell2", 200, fights, t -> new Vec3[] {mix(-3.6, F + 1.9, -9.2, -5.4, F + 2.2, -14.6, t), new Vec3(0.2, F + 1.4, -13.2)});
+        HonourShowcase.film(steps, y, "film_duell2", 200, fights, ringside(y, guest, 3.4, 1.2, -1));
         steps.add(Step.hud(true));
         steps.add(Step.waitTicks(10));
         steps.add(Step.screenshot("leiste"));
         steps.add(Step.hud(false));
         steps.add(Step.server(level -> magpie(y).hurtServer(level, guest[0].damageSources().playerAttack(guest[0]), 9_000.0f)));
-        film(steps, y, "film_kniet", 90, t -> {
-            MagpieEntity magpie = magpie(y);
-            Vec3 at = magpie == null ? new Vec3(0.0, F + 1.0, -13.0) : rel(y, magpie.position());
-            return new Vec3[] {at.add(HonourShowcase.mix(new Vec3(2.4, 1.7, 2.2), new Vec3(1.2, 1.4, 2.6), t)), at.add(0.0, 0.9, 0.0)};
-        });
+        film(steps, y, "film_kniet", 90, ringside(y, guest, 2.5, 1.0, 1));
         steps.add(Step.screenshot("kniet"));
         steps.add(Step.server(level -> {
             MagpieTestAccess.reset(level.getServer());
