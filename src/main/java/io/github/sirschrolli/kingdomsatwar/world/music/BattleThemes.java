@@ -30,7 +30,7 @@ public final class BattleThemes {
         put(BOSSES, "magic", "mage_fire", "mage_ice", "mage_lightning", "mage_nature", "mage_earth", "mage_water", "mystic",
                 "sea_witch", "ignara", "star", "dungeon_master");
         put(BOSSES, "beast", "world_eater", "kraken", "reef", "quetzara", "moth", "star_weaver", "keeper", "anni", "anni2");
-        put(BOSSES, "dark", "phasmor", "sordin", "soul_shepherd", "void");
+        put(BOSSES, "dark", "phasmor", "sordin", "soul_shepherd", "void", "magpie");
         put(BOSSES, "warrior", "forge", "robber_knight", "ventor", "hour_warden");
         put(BOSSES, "royal", "ruler_harald", "ruler_morwen", "ruler_kasimir", "ruler_ansgar");       // seit 2.0: Krone und Klinge
         put(MINI_BOSSES, "beast", "brood_mother", "chorus_warden", "cyclops", "fungal_colossus", "jackal_warden", "keeper", "minotaur",

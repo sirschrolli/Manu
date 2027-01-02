@@ -1,11 +1,11 @@
 """Java 2.0 Vorschau 34: der Film zur Diebesgilde „Die Elstern“ – der Beutezug, die Feder, das Nest, der Zweikampf, der Bund.
 
-    python3 film34.py ZIEL.mp4 [zug=di21 duell=di22 nest=di26 bund=di27]
+    python3 film34.py ZIEL.mp4 [zug=di21 duell=di22 nest=di26 bund=di27 nah=di28]
 """
 import sys
 sys.path.insert(0, '/home/claude/manu/tools/werkstatt/filme'); sys.dont_write_bytecode = True
 from filmbau import baue
-Q = dict(zug='di21', duell='di22', nest='di26', bund='di27')
+Q = dict(zug='di21', duell='di22', nest='di26', bund='di27', nah='di28')
 for a in sys.argv[2:]:
     k, v = a.split('=')
     Q[k] = v
@@ -106,12 +106,12 @@ S = [(f('zug', 'film_schleicht'), 6, 96, 'Diebe in der Nacht', 'Sie haben es auf
      (f('bund', 'film_feder'), 0, 66, 'Ihre Feder kennt den Weg', 'Lass sie fliegen, und sie führt dich zu ihrem Nest', feder),
      (f('nest', 'film_baum'), 0, 84, 'Das Nest der Elstern', '', voegel((10, 38, 62))),
      (f('nest', 'film_horst'), 26, 100, '', '', horst),
-     (f('nest', 'film_vogel'), 10, 60, '', '', voegel((8, 30), .8)),
+     (f('nah', 'film_vogel'), 10, 60, '', '', voegel((8, 30), .8)),
      (f('nest', 'film_tor'), 24, 86, 'Bloß nichts anstoßen!', 'Nur wer sich duckt, kommt unter den Glöckchen durch', tor),
-     (f('nest', 'film_halle'), 4, 120, 'Unter den Wurzeln', 'Die Halle der Diebe', halle),
+     (f('nest', 'film_halle'), 62, 168, 'Unter den Wurzeln', 'Die Halle der Diebe', halle),
      (f('nest', 'film_wuerfel'), 20, 66, '', '', wuerfel),
      (f('nest', 'film_messer'), 20, 62, '', '', messer),
-     (f('nest', 'film_schlaeft'), 20, 64, '', '', None),
+     (f('nah', 'film_schlaeft'), 20, 64, '', '', None),
      (f('nest', 'film_hehler'), 20, 64, '', '', wuerfel),
      (f('nest', 'film_schatz'), 20, 80, '', '', schatz),
      (f('nest', 'film_thron'), 10, 120, 'Die Elster', 'Heuer sie an – oder fordere sie zum Zweikampf', thron),
@@ -120,7 +120,7 @@ S = [(f('zug', 'film_schleicht'), 6, 96, 'Diebe in der Nacht', 'Sie haben es auf
      (f('duell', 'film_duell2'), 100, 184, '', '', duell2),
      (f('duell', 'film_kniet'), 20, 88, 'Besiegt', '', kniet),
      (f('bund', 'film_kontakt'), 0, 34, 'Ein Pfiff genügt', 'Dann arbeiten sie heimlich für dich', pfiff),
-     (f"{Q['bund']}/fenster_auftrag.jpg#fenster", 0, 96, '', '', None)]
+     (f"{Q['bund']}/fenster_kontakt.jpg#fenster", 0, 100, '', '', None)]
 
 if __name__ == '__main__':
     baue(sys.argv[1], S, 'film34', crf=26, hell={0: 1.35, 1: 1.25, 2: 1.3, 3: 1.35, 4: 1.25, 9: 1.3, 10: 1.35, 11: 1.35, 12: 1.3, 13: 1.35, 14: 1.25, 15: 1.4, 16: 1.35, 17: 1.35, 18: 1.35, 19: 1.35, 20: 1.4},
