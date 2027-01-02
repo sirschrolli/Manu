@@ -46,6 +46,9 @@
     "jewel_life_ring": {
       "trigger": "minecraft:impossible"
     },
+    "jewel_magpie_ring": {
+      "trigger": "minecraft:impossible"
+    },
     "jewel_meteor_ring": {
       "trigger": "minecraft:impossible"
     },
@@ -147,6 +150,9 @@
     ],
     [
       "jewel_beacon_ring"
+    ],
+    [
+      "jewel_magpie_ring"
     ],
     [
       "jewel_mirror_ring"

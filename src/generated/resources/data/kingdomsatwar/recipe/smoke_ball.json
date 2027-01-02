@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:clay_ball",
+    "F": "minecraft:feather",
+    "G": "minecraft:gunpowder",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    " S ",
+    "CGC",
+    " F "
+  ],
+  "result": {
+    "count": 4,
+    "id": "kingdomsatwar:smoke_ball"
+  }
+}

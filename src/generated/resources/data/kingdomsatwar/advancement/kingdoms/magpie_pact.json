@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/caught_thief",
+  "criteria": {
+    "hired": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.magpie_pact.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:gold_coin"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.magpie_pact.title"
+    }
+  },
+  "requirements": [
+    [
+      "hired"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

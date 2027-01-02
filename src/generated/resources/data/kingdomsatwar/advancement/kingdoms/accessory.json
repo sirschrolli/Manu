@@ -491,6 +491,16 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "magpie_ring": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kingdomsatwar:magpie_ring"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "merchant_belt": {
       "conditions": {
         "items": [
@@ -1119,6 +1129,7 @@
       "chain_belt",
       "captain_amulet",
       "rose_bracelet",
+      "magpie_ring",
       "trap_finder_amulet",
       "mirror_ring",
       "truth_talisman",

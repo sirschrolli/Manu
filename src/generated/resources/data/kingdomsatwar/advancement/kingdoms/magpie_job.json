@@ -1,0 +1,25 @@
+{
+  "parent": "kingdomsatwar:kingdoms/magpie_pact",
+  "criteria": {
+    "given": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.magpie_job.description"
+    },
+    "icon": {
+      "id": "kingdomsatwar:smoke_ball"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.magpie_job.title"
+    }
+  },
+  "requirements": [
+    [
+      "given"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "kingdomsatwar:kingdoms/caught_thief",
+  "criteria": {
+    "unseen": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kingdomsatwar.kingdoms.magpie_unseen.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "kingdomsatwar:bell_string"
+    },
+    "title": {
+      "translate": "advancements.kingdomsatwar.kingdoms.magpie_unseen.title"
+    }
+  },
+  "requirements": [
+    [
+      "unseen"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

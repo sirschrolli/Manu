@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=false": {
+      "model": "kingdomsatwar:block/nest/magpie_nest_leer"
+    },
+    "full=true": {
+      "model": "kingdomsatwar:block/nest/magpie_nest"
+    }
+  }
+}
