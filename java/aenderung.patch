@@ -1422,10 +1422,10 @@ index 79f98721..307e89b4 100644
      }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
 new file mode 100644
-index 00000000..5ac806ea
+index 00000000..1852d41b
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/MagpieGameTests.java
-@@ -0,0 +1,398 @@
+@@ -0,0 +1,401 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import com.mojang.serialization.DynamicOps;
@@ -1631,8 +1631,11 @@ index 00000000..5ac806ea
 +
 +    /** Ein Spieler im Überlebensmodus (die nachgemachten sind sonst im Kreativmodus, und dann jagt sie niemand). */
 +    private static ServerPlayer player(GameTestHelper helper, int z) {
-+        ServerPlayer player = TownGameTests.player(helper, new BlockPos(24, TownGameTests.ground(helper), z));
++        ServerPlayer player = MageGameTests.survivalPlayer(helper, "test-elster", new io.netty.channel.embedded.EmbeddedChannel[1], 0);
++        player.connection.markClientLoaded();
 +        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
++        Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(24, TownGameTests.ground(helper), z)));
++        player.snapTo(at.x, at.y, at.z, 0.0f, 0.0f);
 +        return player;
 +    }
 +
