@@ -18,10 +18,10 @@ index e3fb9bee..ec6e95bc 100644
      /** Baut die Wiese auf einmal und stellt die Raupe hinein (für Prüfungen; sonst entsteht sie nebenher, siehe IridiaCall). */
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/IridiaShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/IridiaShowcase.java
 new file mode 100644
-index 00000000..c6a22cc9
+index 00000000..2af4b151
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/IridiaShowcase.java
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,292 @@
 +package io.github.sirschrolli.kingdomsatwar.client.dev;
 +
 +import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
@@ -198,8 +198,8 @@ index 00000000..c6a22cc9
 +    static void stills(Deque<Step> steps) {
 +        Stage s = new Stage();
 +        open(steps, s);
-+        still(steps, "01_start", look(s, 1.5, 4.6, 48.0, 0.0, 12.0, -20.0));
-+        still(steps, "02_wiese", look(s, 44.0, 22.0, 44.0, -6.0, 6.0, -8.0));
++        still(steps, "01_start", look(s, 0.6, 3.6, 43.0, 0.0, 12.0, -20.0));
++        still(steps, "02_wiese", look(s, 2.0, 30.0, 30.0, 0.0, 2.0, -10.0));
 +        still(steps, "03_raupe_kriecht", play(s, IridiaForm.CATERPILLAR, IridiaAct.NONE, -14.0, 0.0, -14.0, 12.0, 12.0), Step.waitTicks(70), look(s, 15.0, 5.0, 2.0, -2.0, 2.5, -2.0));
 +        still(steps, "04_drohen", play(s, IridiaForm.CATERPILLAR, IridiaAct.THREATEN, 0.0, 0.0, -6.0, 0.0, 8.0), at(s, IridiaAct.THREATEN, 30), look(s, 7.0, 3.0, 9.5, -0.5, 5.0, -2.0));
 +        still(steps, "05_biss", play(s, IridiaForm.CATERPILLAR, IridiaAct.BITE, 0.0, 0.0, -6.0, 0.0, 2.6), at(s, IridiaAct.BITE, 17), look(s, 10.5, 3.4, 3.0, 0.0, 3.0, -1.5));
@@ -209,7 +209,7 @@ index 00000000..c6a22cc9
 +        still(steps, "09_benommen", play(s, IridiaForm.CATERPILLAR, IridiaAct.DAZED, 0.0, 0.0, -6.0, 0.0, 6.0), at(s, IridiaAct.DAZED, 30), look(s, 11.0, 4.6, 4.0, 0.0, 2.0, -6.0));
 +        still(steps, "10_spinnen", play(s, IridiaForm.CATERPILLAR, IridiaAct.LEAVE, 0.0, 0.0, -10.0, 4.0, -2.0), at(s, IridiaAct.SPIN, 62), look(s, 11.0, 4.0, 2.0, 0.0, 10.0, -16.0));
 +        still(steps, "11_puppe", play(s, IridiaForm.CHRYSALIS, IridiaAct.HANG, 0.0, 0.0, -16.0, 3.0, -2.0), Step.waitTicks(140), look(s, 9.0, 3.0, 3.0, 0.0, 11.0, -16.0));
-+        still(steps, "12_lichtschlag", Step.server(any -> boss(any, s).act(IridiaAct.PULSE)), at(s, IridiaAct.PULSE, 33), look(s, 9.0, 3.0, 3.0, 0.0, 10.0, -16.0));
++        still(steps, "12_lichtschlag", Step.server(any -> boss(any, s).act(IridiaAct.PULSE)), at(s, IridiaAct.PULSE, 36), look(s, 11.0, 6.0, 5.0, 0.0, 8.0, -16.0));
 +        still(steps, "13_schlupf", play(s, IridiaForm.BUTTERFLY, IridiaAct.HATCH, 0.0, 6.0, -14.0, 2.0, 4.0), at(s, IridiaAct.HATCH, 84), look(s, 5.0, 3.5, 11.0, 0.0, 10.0, -14.0));
 +        still(steps, "14_falter", play(s, IridiaForm.BUTTERFLY, IridiaAct.NONE, 0.0, 3.0, -8.0, 2.0, 8.0), Step.waitTicks(4), look(s, 8.0, 3.2, 15.0, 0.0, 8.0, -8.0));
 +        still(steps, "15_augen", play(s, IridiaForm.BUTTERFLY, IridiaAct.EYES, 0.0, 2.0, -8.0, 1.0, 8.0), at(s, IridiaAct.EYES, 46), look(s, 3.0, 3.0, 13.5, 0.0, 6.6, -8.0));
@@ -223,9 +223,84 @@ index 00000000..c6a22cc9
 +            IridiaEntity iridia = boss(any, s);
 +            iridia.setInvulnerableTime(0);
 +            iridia.hurtServer(meadow(any), meadow(any).damageSources().playerAttack(s.hero), 5000.0f);
-+        }), Step.until(() -> seen(s) == null || seen(s).deathTime >= 84, 300), look(s, 8.0, 3.6, 12.0, 0.0, 5.0, -8.0));
-+        still(steps, "23_scherben", Step.until(() -> seen(s) == null || seen(s).deathTime >= 104, 300), look(s, 8.0, 3.6, 12.0, 0.0, 5.0, -8.0));
++        }), Step.until(() -> seen(s) == null || seen(s).deathTime >= 92, 300), look(s, 8.0, 3.6, 12.0, 0.0, 6.0, -8.0));
++        still(steps, "23_scherben", Step.until(() -> seen(s) == null || seen(s).deathTime >= 104, 300), look(s, 8.0, 3.6, 12.0, 0.0, 6.0, -8.0));
++        still(steps, "24_frei", Step.until(() -> seen(s) == null || seen(s).deathTime >= 124, 300), look(s, 8.0, 3.6, 14.0, 0.0, 8.0, -8.0));
 +        steps.add(Step.server(any -> ShowcaseGuest.leave(meadow(any), s.hero)));
++    }
++
++    /** Wie sie ruft – und was man mit eigenen Augen sieht: der Strudel, das Schrumpfen, die gläsernen Flügel, die Wiese, der Bann. */
++    static void call(Deque<Step> steps) {
++        Stage s = new Stage();
++        for (String command : new String[] {"gamerule spawn_monsters false", "gamerule spawn_mobs false", "difficulty normal", "gamerule show_advancement_messages false", "gamerule advance_time false",
++                "time set 2500", "gamemode survival", "attribute @s minecraft:max_health base set 1000", "effect give @s minecraft:instant_health 1 20 true"}) {
++            steps.add(Step.command(command));
++        }
++        steps.add(Step.once(minecraft -> {
++            minecraft.options.renderDistance().set(10);
++            minecraft.options.gamma().set(0.5);
++            minecraft.options.fov().set(70);
++            minecraft.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
++        }));
++        steps.add(Step.hud(false));
++        steps.add(Step.server(level -> {
++            ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
++            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
++            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
++            BlockPos at = player.blockPosition();
++            var random = net.minecraft.util.RandomSource.create(4L);
++            net.minecraft.world.level.block.Block[] flowers = {net.minecraft.world.level.block.Blocks.POPPY, net.minecraft.world.level.block.Blocks.DANDELION, net.minecraft.world.level.block.Blocks.OXEYE_DAISY,
++                    net.minecraft.world.level.block.Blocks.CORNFLOWER, net.minecraft.world.level.block.Blocks.ALLIUM, net.minecraft.world.level.block.Blocks.SHORT_GRASS};
++            for (int i = 0; i < 260; i++) {
++                BlockPos pos = at.offset(random.nextInt(33) - 16, 0, random.nextInt(33) - 16);
++                if (level.getBlockState(pos).isAir() && !pos.equals(at) && level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) {
++                    level.setBlock(pos, flowers[random.nextInt(flowers.length)].defaultBlockState(), 2);
++                }
++            }
++        }));
++        steps.add(Step.waitTicks(40));
++        if (Step.wanted("film_ruf")) {
++            steps.add(Step.record("film_ruf", 98, f -> {
++                if (f == 2) {
++                    Minecraft.getInstance().player.connection.sendCommand("kaw falter");
++                }
++            }, f -> 2, t -> { }));
++        } else {
++            steps.add(Step.command("kaw falter"));
++        }
++        steps.add(Step.until(() -> {
++            Minecraft minecraft = Minecraft.getInstance();
++            return minecraft.level != null && minecraft.player != null && minecraft.level.dimension() == BossArenaKind.IRIDIA.level();
++        }, 2400));
++        steps.add(Step.once(minecraft -> minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON)));
++        steps.add(Step.hud(true));
++        steps.add(Step.screenshot("30_zu"));
++        steps.add(Step.waitTicks(24));
++        steps.add(Step.screenshot("31_auf"));
++        steps.add(Step.waitForChunks(2000));
++        steps.add(Step.waitTicks(40));
++        steps.add(Step.screenshot("32_da"));
++        steps.add(Step.server(any -> {
++            ServerLevel level = meadow(any);
++            ServerPlayer player = any.getServer().getPlayerList().getPlayers().getFirst();
++            BlockPos center = BossArenaKind.center(player.getBlockX() / 4096, BossArenaKind.IRIDIA.arenaY(0));
++            var fight = io.github.sirschrolli.kingdomsatwar.arena.BossArenas.fightOf(player);
++            Vec3 c = Vec3.atBottomCenterOf(fight == null ? center : fight.center());
++            IridiaEntity iridia = level.getEntitiesOfClass(IridiaEntity.class, new AABB(BlockPos.containing(c)).inflate(90.0)).getFirst();
++            s.boss = iridia.getUUID();
++            iridia.leap(IridiaForm.BUTTERFLY);
++            iridia.snapTo(c.x, c.y + 2.2, c.z - 2.0, 0.0f, 0.0f);
++            player.teleportTo(level, c.x + 0.5, c.y + GiantMeadow.ground(0.5, 11.0), c.z + 11.0, java.util.Set.of(), 180.0f, -18.0f, true);
++            iridia.act(IridiaAct.EYES);
++        }));
++        steps.add(at(s, IridiaAct.EYES, 20));
++        steps.add(Step.screenshot("33_augen_auf"));
++        steps.add(at(s, IridiaAct.EYES, 42));
++        steps.add(Step.screenshot("34_bann"));
++        steps.add(at(s, IridiaAct.EYES, 52));
++        steps.add(Step.screenshot("35_bann_stark"));
++        steps.add(Step.waitTicks(60));
++        steps.add(Step.screenshot("36_danach"));
 +    }
 +
 +    /** Ein Film: Tick für Tick, die Kamera fährt von selbst (Orte von der Mitte aus). */
@@ -240,23 +315,466 @@ index 00000000..c6a22cc9
 +    }
 +}
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-index 2b3fd20c..cfdbeb56 100644
+index 2b3fd20c..bb7514ae 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/Showcase.java
-@@ -635,6 +635,8 @@ final class Showcase {
+@@ -635,6 +635,10 @@ final class Showcase {
                          PirateShowcase.pirates(steps);
                      } else if (scene.equals("burg")) {
                          BurgShowcase.castle(steps);
 +                    } else if (scene.equals("iridia")) {
 +                        IridiaShowcase.stills(steps);
++                    } else if (scene.equals("iridia_ruf")) {
++                        IridiaShowcase.call(steps);
                      } else if (scene.equals("garten")) {
                          GartenShowcase.gardens(steps);
                      } else if (scene.equals("spiegel")) {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonSkin.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonSkin.java
+index 55ea8ba4..fe00cff7 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonSkin.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dragon/DragonSkin.java
+@@ -122,6 +122,86 @@ public final class DragonSkin {
+         }
+     }
+ 
++    /** Wie {@link #draw}, aber überall gleich hell, wie sie auch steht (Glas, durch das die Sonne scheint). */
++    public void drawEven(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
++        for (int s = 0; s < this.points.length; s++) {
++            BeastShape.Skin skin = this.shape.skins[s];
++            float[] p = this.points[s];
++            for (int i : skin.quads()) {
++                int o = i * 6;
++                buffer.addVertex(pose, p[o], p[o + 1], p[o + 2]).setColor(color).setUv(skin.u()[i], skin.v()[i]).setOverlay(overlay).setLight(light).setNormal(pose, 0.0f, -1.0f, 0.0f);
++            }
++        }
++    }
++
++    /**
++     * Zersprungen: Jedes Viereck ist eine Scherbe, die {@code t} Ticks zuvor losflog – von {@code (cx, cy, cz)} weg, sich überschlagend, im Bogen hinab bis auf {@code floor}
++     * (Modellraum, Blöcke; unten ist +y). {@code whole} (1 bis 0): wie groß sie noch sind.
++     */
++    public void shatter(PoseStack.Pose pose, VertexConsumer buffer, float t, float cx, float cy, float cz, float floor, float whole, int light, int color) {
++        float[] v = new float[3];
++        for (int s = 0; s < this.points.length; s++) {
++            BeastShape.Skin skin = this.shape.skins[s];
++            float[] p = this.points[s];
++            int[] quads = skin.quads();
++            for (int q = 0; q < quads.length; q += 4) {
++                float mx = 0.0f;
++                float my = 0.0f;
++                float mz = 0.0f;
++                for (int k = 0; k < 4; k++) {
++                    int o = quads[q + k] * 6;
++                    mx += p[o] * 0.25f;
++                    my += p[o + 1] * 0.25f;
++                    mz += p[o + 2] * 0.25f;
++                }
++                float a = dice(s, q, 1);
++                float b = dice(s, q, 2);
++                float c = dice(s, q, 3);
++                float dx = mx - cx;
++                float dy = my - cy;
++                float dz = mz - cz;
++                float n = Mth.sqrt(dx * dx + dy * dy + dz * dz) + 1.0e-4f;
++                float fast = 0.10f + 0.16f * a;
++                float air = (1.0f - (float) Math.exp(-t * 0.055)) / 0.055f;                       // die Luft bremst sie
++                float x = mx + (dx / n + (b - 0.5f) * 0.9f) * fast * air;
++                float z = mz + (dz / n + (c - 0.5f) * 0.9f) * fast * air;
++                float y = Math.min(floor - 0.01f, my + (dy / n * 0.7f - 0.35f * a) * fast * air + 0.0035f * t * t * (0.7f + 0.6f * b));
++                float turn = (y >= floor - 0.02f ? 0.0f : t) * (0.10f + 0.28f * c) + q;
++                float ax = a - 0.5f;
++                float ay = b - 0.5f;
++                float az = c - 0.5f;
++                float an = Mth.sqrt(ax * ax + ay * ay + az * az) + 1.0e-4f;
++                ax /= an;
++                ay /= an;
++                az /= an;
++                float cos = Mth.cos(turn);
++                float sin = Mth.sin(turn);
++                float size = whole * (0.55f + 0.45f * b);
++                for (int k = 0; k < 4; k++) {
++                    int i = quads[q + k];
++                    int o = i * 6;
++                    v[0] = (p[o] - mx) * size;
++                    v[1] = (p[o + 1] - my) * size;
++                    v[2] = (p[o + 2] - mz) * size;
++                    float d = (ax * v[0] + ay * v[1] + az * v[2]) * (1.0f - cos);
++                    float rx = v[0] * cos + (ay * v[2] - az * v[1]) * sin + ax * d;
++                    float ry = v[1] * cos + (az * v[0] - ax * v[2]) * sin + ay * d;
++                    float rz = v[2] * cos + (ax * v[1] - ay * v[0]) * sin + az * d;
++                    buffer.addVertex(pose, x + rx, Math.min(floor, y + ry), z + rz).setColor(color).setUv(skin.u()[i], skin.v()[i])
++                            .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, 0.0f, -1.0f, 0.0f);
++                }
++            }
++        }
++    }
++
++    private static float dice(int s, int q, int k) {
++        long h = (s * 7919L + q) * 0x9E3779B97F4A7C15L ^ (k + 0x5851F42DL) * 0xC2B2AE3D27D4EB4FL;
++        h ^= h >>> 29;
++        h *= 0xBF58476D1CE4E5B9L;
++        h ^= h >>> 32;
++        return (h >>> 40) / (float) (1 << 24);
++    }
++
+     public void draw(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+         for (int s = 0; s < this.points.length; s++) {
+             BeastShape.Skin skin = this.shape.skins[s];
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/iridia/IridiaClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/iridia/IridiaClient.java
+index 1039d412..00ac9e96 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/iridia/IridiaClient.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/iridia/IridiaClient.java
+@@ -125,7 +125,7 @@ public final class IridiaClient {
+             return;
+         }
+         if (hexNow > 0.06f && player.level().getEntity(source) instanceof IridiaEntity iridia && !player.isSpectator()) {
+-            drag(player, iridia.position().add(0.0, 4.6, 0.0));
++            drag(player, iridia.position().add(0.0, IridiaEntity.FLOATS + 1.0, 0.0));
+         }
+     }
+ 
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/iridia/IridiaRenderer.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/iridia/IridiaRenderer.java
+index 6ca078f1..6d6122bc 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/iridia/IridiaRenderer.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/renderer/iridia/IridiaRenderer.java
+@@ -36,8 +36,12 @@ public class IridiaRenderer extends BeastRenderer<IridiaEntity, IridiaRenderer.S
+     private static final RenderType GLASS = RenderTypes.entityTranslucent(KingdomsAtWar.id("textures/entity/beast/iridia_falter_haut.png"));
+     private static final RenderType SHINE = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/beast/iridia_falter_haut_glow.png"));
+     private static final RenderType EYES = RenderTypes.eyes(KingdomsAtWar.id("textures/entity/beast/iridia_falter_augen.png"));
+-    /** Der Leib des Falters ist 64 Bildpunkte über dem Boden gebaut; im Spiel liegt er in der Mitte seiner Trefferzone. */
+-    private static final float SINKS = 64.0f / 16.0f * IridiaForm.BUTTERFLY.size - IridiaForm.BUTTERFLY.height * 0.5f;
++    private static final RenderType RING = RenderTypes.entityTranslucentEmissive(KingdomsAtWar.id("textures/entity/iridia/wind.png"));
++    /** Der Leib des Falters ist 64 Bildpunkte über dem Boden gebaut; im Spiel schwebt er so hoch über seinen Füßen wie {@link IridiaEntity#FLOATS}. */
++    private static final float SINKS = 64.0f / 16.0f * IridiaForm.BUTTERFLY.size - (float) IridiaEntity.FLOATS;
++    private static final int FREED = 240;
++    /** Die Farben ihrer Flügel, von der Wurzel zum Saum. */
++    private static final int[] RAINBOW = {0x4326C4, 0x2160F2, 0x14A8EC, 0x18DCC4, 0x9AF07A, 0xFFD84A, 0xFF8A2E, 0xF0304E, 0xF436C0};
+     private static final String[] SEGMENTS = {"k0", "k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k10"};
+ 
+     public static class State extends BeastState {
+@@ -53,6 +57,11 @@ public class IridiaRenderer extends BeastRenderer<IridiaEntity, IridiaRenderer.S
+         /** So tief unter ihr liegt der Boden (Blöcke), auf den ihr buntes Licht fällt; kleiner 0: keins. */
+         float floor = -1.0f;
+         float age;
++        /** So lange (Ticks) ist sie schon zersprungen; kleiner 0: noch nicht. */
++        float broken = -1.0f;
++        /** So lange läuft der Lichtschlag der Puppe schon nach außen; kleiner 0: keiner. */
++        float pulse = -1.0f;
++        int seed;
+     }
+ 
+     private final BeastModels<State> cocoons = new BeastModels<>(state -> state.cocoon);
+@@ -149,6 +158,9 @@ public class IridiaRenderer extends BeastRenderer<IridiaEntity, IridiaRenderer.S
+         state.cocoon = null;
+         state.floor = -1.0f;
+         state.stare = 0.0f;
++        state.broken = -1.0f;
++        state.pulse = -1.0f;
++        state.seed = iridia.getId();
+         switch (state.form) {
+             case CATERPILLAR -> {
+                 if (act == IridiaAct.SPIN && since > 26.0f) {
+@@ -158,6 +170,9 @@ public class IridiaRenderer extends BeastRenderer<IridiaEntity, IridiaRenderer.S
+                 }
+             }
+             case CHRYSALIS -> {
++                if (act == IridiaAct.PULSE && since >= 31.0f && since < 31.0f + WAVE) {
++                    state.pulse = since - 31.0f;
++                }
+             }
+             case BUTTERFLY -> {
+                 float wind = 0.9f * Mth.sin(state.ageInTicks * 0.31f) + 0.5f * Mth.sin(state.ageInTicks * 0.77f + 1.3f);
+@@ -169,10 +184,22 @@ public class IridiaRenderer extends BeastRenderer<IridiaEntity, IridiaRenderer.S
+                     float on = Mth.clamp((since - open + 6.0f) / 8.0f, 0.0f, 1.0f) * Mth.clamp((shut + 6.0f - since) / 8.0f, 0.0f, 1.0f);
+                     state.stare = on * (0.80f + 0.20f * Mth.sin(since * 0.55f));
+                 }
+-                if (iridia.lairPos() != null && iridia.deathTime == 0) {
++                if (iridia.onMeadow()) {
+                     Vec3 at = iridia.getPosition(partialTicks);
+                     Vec3 m = iridia.middle();
+-                    state.floor = (float) Math.max(0.0, at.y - m.y - io.github.sirschrolli.kingdomsatwar.arena.GiantMeadow.ground(at.x - m.x, at.z - m.z) - 0.06);
++                    state.floor = (float) Math.max(-2.0, at.y - m.y - io.github.sirschrolli.kingdomsatwar.arena.GiantMeadow.ground(at.x - m.x, at.z - m.z) - 0.06);
++                }
++                if (iridia.deathTime > 0) {
++                    float dead = iridia.deathTime + partialTicks - 1.0f;
++                    // erst flackert das Licht in ihr, dann zerspringt sie
++                    float k = Mth.clamp(dead / IridiaEntity.SHATTERS, 0.0f, 1.0f);
++                    state.shine *= 1.0f + 1.6f * k + (0.9f * k) * Mth.sin(dead * (0.5f + 0.9f * k));
++                    if (dead >= IridiaEntity.SHATTERS) {
++                        state.broken = dead - IridiaEntity.SHATTERS;
++                        for (int o = 0; o < state.pose.bones.length; o += BeastShape.STEP) {
++                            state.pose.bones[o + 7] = state.pose.bones[o + 8] = state.pose.bones[o + 9] = 0.0f;
++                        }
++                    }
+                 }
+             }
+         }
+@@ -219,6 +246,64 @@ public class IridiaRenderer extends BeastRenderer<IridiaEntity, IridiaRenderer.S
+             this.cocoons.submit(state, poses, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, -1);
+             poses.popPose();
+         }
++        if (state.pulse >= 0.0f) {
++            collector.order(1).submitCustomGeometry(poses, RING, (pose, buffer) -> ring(state, pose, buffer));
++        }
++        if (state.broken >= 0.0f) {
++            collector.submitCustomGeometry(poses, Flock.SHAPE, (pose, buffer) -> freed(state, pose, buffer));
++        }
++    }
++
++    /** Der Lichtschlag: ein Ring in allen Farben läuft über die Wiese. */
++    private static final float WAVE = 15.0f;
++
++    private static void ring(State state, PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer) {
++        float k = state.pulse / WAVE;
++        float out = 1.5f + 11.5f * (1.0f - (1.0f - k) * (1.0f - k));
++        float high = 3.4f * (1.0f - 0.55f * k);
++        int alpha = Math.round(235.0f * (1.0f - k));
++        int parts = 54;
++        for (int layer = 0; layer < 3; layer++) {
++            float r = out * (1.0f - 0.13f * layer);
++            float lean = r + 0.7f - 0.5f * layer;
++            for (int i = 0; i < parts; i++) {
++                float a0 = i * Mth.TWO_PI / parts + layer * 0.4f;
++                float a1 = (i + 1) * Mth.TWO_PI / parts + layer * 0.4f;
++                int c = ARGB.color(alpha / (1 + layer), RAINBOW[(i / 2 + layer * 3) % RAINBOW.length]);
++                int clear = ARGB.color(0, c & 0xFFFFFF);
++                float u0 = i % 6 / 6.0f;
++                float u1 = (i % 6 + 1) / 6.0f;
++                corner(pose, buffer, Mth.cos(a0) * r, -0.5f, Mth.sin(a0) * r, u0, 1.0f, c);
++                corner(pose, buffer, Mth.cos(a1) * r, -0.5f, Mth.sin(a1) * r, u1, 1.0f, c);
++                corner(pose, buffer, Mth.cos(a1) * lean, high, Mth.sin(a1) * lean, u1, 0.0f, clear);
++                corner(pose, buffer, Mth.cos(a0) * lean, high, Mth.sin(a0) * lean, u0, 0.0f, clear);
++            }
++        }
++    }
++
++    private static void corner(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, float x, float y, float z, float u, float v, int color) {
++        buffer.addVertex(pose, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(BeastModels.BRIGHT).setNormal(pose, 0.0f, 1.0f, 0.0f);
++    }
++
++    /** Aus den Scherben fliegen hunderte Falter davon. */
++    private static void freed(State state, PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer) {
++        float t = state.broken;
++        float fade = Mth.clamp((IridiaEntity.DEATH_TICKS - IridiaEntity.SHATTERS - t) / 10.0f, 0.0f, 1.0f) * Mth.clamp(t / 4.0f, 0.0f, 1.0f);
++        for (int i = 0; i < FREED; i++) {
++            float a = Flock.dice(i, 1) * Mth.TWO_PI;
++            float up = Flock.dice(i, 2);
++            float fast = 0.16f + 0.26f * Flock.dice(i, 3);
++            float wob = t * 0.45f + i * 1.9f;
++            float far = 0.6f + fast * t;
++            float turn = a + t * 0.02f * (Flock.dice(i, 4) - 0.5f);
++            float x = Mth.cos(turn) * far + Mth.sin(wob) * 0.3f;
++            float z = Mth.sin(turn) * far + Mth.cos(wob * 0.8f) * 0.3f;
++            float y = (float) IridiaEntity.FLOATS + (up - 0.35f) * 3.0f + (0.02f + 0.24f * up) * t + Mth.sin(wob * 1.3f) * 0.25f;
++            float yaw = (float) -Mth.atan2(Mth.cos(turn), Mth.sin(turn));
++            float wings = 0.3f + 1.0f * Mth.sin(t * (1.3f + 0.6f * Flock.dice(i, 5)) + i * 2.3f);
++            Flock.butterfly(pose, buffer, x, y, z, yaw, 0.35f * up, wings, (0.30f + 0.22f * Flock.dice(i, 6)) * fade, (int) (Flock.dice(i, 7) * io.github.sirschrolli.kingdomsatwar.entity.boss.iridia.GlassFlitterEntity.TINTS),
++                    state.lightCoords, -1);
++        }
+     }
+ 
+     private static float ease(float k) {
+@@ -242,21 +327,32 @@ public class IridiaRenderer extends BeastRenderer<IridiaEntity, IridiaRenderer.S
+             if (wings == null || state.isInvisible) {
+                 return;
+             }
+-            int overlay = state.hasRedOverlay ? OverlayTexture.pack(0.0f, true) : OverlayTexture.NO_OVERLAY;
+-            if (state.floor >= 0.0f && state.floor < 26.0f) {
++            if (state.broken >= 0.0f) {
++                // zersprungen: jede Scheibe eine Scherbe
++                float t = state.broken;
++                float whole = Mth.clamp((IridiaEntity.DEATH_TICKS - IridiaEntity.SHATTERS - t) / 14.0f, 0.0f, 1.0f);
++                float floor = 24.0f / 16.0f + (Math.max(state.floor, -2.0f) - SINKS) / IridiaForm.BUTTERFLY.size;
++                float middle = 24.0f / 16.0f - 64.0f / 16.0f;
++                collector.order(1).submitCustomGeometry(poses, GLASS, (pose, buffer) -> wings.shatter(pose, buffer, t, 0.0f, middle, 0.0f, floor, whole, BeastModels.BRIGHT, -1));
++                int shine = Mth.clamp(Math.round(190.0f - t * 3.0f), 0, 255);
++                collector.order(2).submitCustomGeometry(poses, SHINE, (pose, buffer) -> wings.shatter(pose, buffer, t, 0.0f, middle, 0.0f, floor, whole, BeastModels.BRIGHT, ARGB.color(shine, shine, shine, shine)));
++                return;
++            }
++            int overlay = state.hasRedOverlay && state.deathTime <= 0.0f ? OverlayTexture.pack(0.0f, true) : OverlayTexture.NO_OVERLAY;
++            if (state.floor > -1.9f && state.floor < 26.0f) {
+                 // ihr buntes Licht auf dem Boden: je höher sie schwebt, desto blasser
+                 float floor = 24.0f / 16.0f + (state.floor - SINKS) / IridiaForm.BUTTERFLY.size;
+-                int alpha = Math.round(118.0f * (1.0f - state.floor / 26.0f));
++                int alpha = Math.round(118.0f * (1.0f - Math.max(0.0f, state.floor) / 26.0f));
+                 collector.submitCustomGeometry(poses, GLASS, (pose, buffer) -> wings.cast(pose, buffer, floor, 0.05f, 0.22f, BeastModels.BRIGHT, ARGB.color(alpha, 0xFFFFFF)));
+             }
+-            collector.order(1).submitCustomGeometry(poses, GLASS, (pose, buffer) -> wings.draw(pose, buffer, light, overlay, -1));
++            collector.order(1).submitCustomGeometry(poses, GLASS, (pose, buffer) -> wings.drawEven(pose, buffer, BeastModels.BRIGHT, overlay, -1));
+             int shine = Mth.clamp(Math.round(state.shine * 150.0f), 0, 255);
+             if (shine > 3) {
+-                collector.order(2).submitCustomGeometry(poses, SHINE, (pose, buffer) -> wings.draw(pose, buffer, BeastModels.BRIGHT, OverlayTexture.NO_OVERLAY, ARGB.color(shine, shine, shine, shine)));
++                collector.order(2).submitCustomGeometry(poses, SHINE, (pose, buffer) -> wings.drawEven(pose, buffer, BeastModels.BRIGHT, OverlayTexture.NO_OVERLAY, ARGB.color(shine, shine, shine, shine)));
+             }
+             int stare = Mth.clamp(Math.round(state.stare * 255.0f), 0, 255);
+             if (stare > 3) {
+-                collector.order(3).submitCustomGeometry(poses, EYES, (pose, buffer) -> wings.draw(pose, buffer, BeastModels.BRIGHT, OverlayTexture.NO_OVERLAY, ARGB.color(stare, stare, stare, stare)));
++                collector.order(3).submitCustomGeometry(poses, EYES, (pose, buffer) -> wings.drawEven(pose, buffer, BeastModels.BRIGHT, OverlayTexture.NO_OVERLAY, ARGB.color(stare, stare, stare, stare)));
+             }
+         }
+     }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/ButterflyMind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/ButterflyMind.java
+index dca36984..5c43eca9 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/ButterflyMind.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/ButterflyMind.java
+@@ -84,7 +84,7 @@ final class ButterflyMind {
+             case STUCK -> this.speed = Vec3.ZERO;
+             case CLAWS -> this.claws(level, prey, t);
+             case WEARY -> {
+-                this.hover(prey, 9.0, 1.2, 0.22);
++                this.hover(prey, 9.0, 1.0, 0.22);
+                 if (t % 12 == 0) {
+                     Vec3 h = i.head();
+                     level.sendParticles(ParticleTypes.WAX_OFF, h.x, h.y + 1.5, h.z, 6, 0.8, 0.3, 0.8, 0.5);
+@@ -216,7 +216,7 @@ final class ButterflyMind {
+         Vec3 from = i.position().subtract(prey.position());
+         this.orbit = Mth.atan2(from.z, from.x) + this.way * 0.34;
+         double far = 9.5 + 2.5 * Mth.sin(i.tickCount * 0.021f);
+-        double high = 2.4 + 1.3 * Mth.sin(i.tickCount * 0.047f);
++        double high = 2.6 + 1.1 * Mth.sin(i.tickCount * 0.047f);
+         Vec3 goal = prey.position().add(Math.cos(this.orbit) * far, 0.0, Math.sin(this.orbit) * far);
+         this.glide(new Vec3(goal.x, this.ground(goal.x, goal.z) + high, goal.z), i.furious() ? 0.50 : 0.40, 0.10);
+         this.look(prey.position(), 8.0f);
+@@ -273,7 +273,7 @@ final class ButterflyMind {
+         IridiaEntity i = this.iridia;
+         int open = IridiaAct.EYES.at("offen");
+         int shut = IridiaAct.EYES.at("zu");
+-        this.hover(prey, 11.0, 1.0, 0.25);
++        this.hover(prey, 11.0, 2.2, 0.25);
+         if (t == 3) {
+             i.voice(Iridia.EYES_WARN.get(), 3.0f, 1.0f);
+         }
+@@ -284,7 +284,7 @@ final class ButterflyMind {
+             this.calm(level);
+             return;
+         }
+-        Vec3 eye = i.position().add(0.0, 4.6, 0.0);
++        Vec3 eye = i.position().add(0.0, IridiaEntity.FLOATS + 1.0, 0.0);
+         for (ServerPlayer player : level.players()) {
+             if (!IridiaEntity.fair(player) || player.distanceToSqr(i) > 46.0 * 46.0) {
+                 continue;
+@@ -353,7 +353,7 @@ final class ButterflyMind {
+         IridiaEntity i = this.iridia;
+         int go = IridiaAct.STORM.at("los");
+         int stop = IridiaAct.STORM.at("ende");
+-        this.hover(prey, 12.5, 1.6, 0.2);
++        this.hover(prey, 12.5, 2.6, 0.2);
+         if (t == 3) {
+             i.voice(Iridia.STORM_WARN.get(), 3.0f, 1.0f);
+         }
+@@ -370,7 +370,7 @@ final class ButterflyMind {
+             return;
+         }
+         Vec3 f = i.ahead();
+-        Vec3 from = i.position().add(0.0, 3.6, 0.0);
++        Vec3 from = i.position().add(0.0, IridiaEntity.FLOATS, 0.0);
+         if (t % 2 == 0) {
+             for (int k = 0; k < 3; k++) {
+                 Vec3 p = from.add(f.scale(2.0)).add((i.getRandom().nextDouble() - 0.5) * 9.0, (i.getRandom().nextDouble() - 0.5) * 5.0, (i.getRandom().nextDouble() - 0.5) * 9.0);
+@@ -404,18 +404,18 @@ final class ButterflyMind {
+ 
+     private void silk(ServerLevel level, @Nullable LivingEntity prey, int t) {
+         IridiaEntity i = this.iridia;
+-        this.hover(prey, 11.0, 2.0, 0.25);
++        this.hover(prey, 11.0, 2.6, 0.25);
+         if (t == 2) {
+             i.voice(Iridia.SPIT_WARN.get(), 2.6f, 1.2f);
+         }
+         if (prey != null && (t == IridiaAct.SILK.at("eins") || t == IridiaAct.SILK.at("zwei") || t == IridiaAct.SILK.at("drei"))) {
+-            CaterpillarMind.silk(level, i, prey, i.position().add(0.0, 1.5, 0.0).add(i.ahead().scale(2.4)), 1.35);
++            CaterpillarMind.silk(level, i, prey, i.position().add(0.0, IridiaEntity.FLOATS - 2.1, 0.0).add(i.ahead().scale(2.4)), 1.35);
+         }
+     }
+ 
+     private void swarm(ServerLevel level, @Nullable LivingEntity prey, int t) {
+         IridiaEntity i = this.iridia;
+-        this.hover(prey, 12.0, 3.2, 0.25);
++        this.hover(prey, 12.0, 3.6, 0.25);
+         if (t == 3) {
+             i.voice(Iridia.SWARM_CALL.get(), 3.4f, 1.0f);
+         }
+@@ -461,7 +461,7 @@ final class ButterflyMind {
+         Vec3 run = prey instanceof ServerPlayer player ? player.getKnownMovement() : prey.getDeltaMovement();
+         Vec3 at = prey.position().add(run.multiply(1.0, 0.0, 1.0).scale(5.0));
+         this.mark = new Vec3(at.x, this.ground(at.x, at.z), at.z);
+-        this.dive = this.mark.subtract(i.position()).normalize();
++        this.dive = this.mark.add(0.0, -1.1, 0.0).subtract(i.position()).normalize();
+         i.face(IridiaEntity.yawTo(i.position(), this.mark));
+         i.act(IridiaAct.DIVE);
+         i.voice(Iridia.DIVE.get(), 4.0f, 1.0f);
+@@ -471,7 +471,7 @@ final class ButterflyMind {
+         IridiaEntity i = this.iridia;
+         double v = Math.min(1.7, 0.5 + t * 0.14);
+         Vec3 next = i.position().add(this.dive.scale(v));
+-        double low = this.ground(next.x, next.z) + 0.3;
++        double low = this.ground(next.x, next.z) - 1.1;                                          // (die Sicheln bohren sich in den Boden)
+         if (next.y > low && t < IridiaAct.DIVE.ticks - 1) {
+             i.setPos(next.x, next.y, next.z);
+             return;
+@@ -497,7 +497,7 @@ final class ButterflyMind {
+ 
+     private void claws(ServerLevel level, @Nullable LivingEntity prey, int t) {
+         IridiaEntity i = this.iridia;
+-        this.hover(prey, 3.6, 0.9, 0.42);
++        this.hover(prey, 3.6, 0.0, 0.42);
+         if (t == 2) {
+             i.voice(Iridia.CLAW_WARN.get(), 2.2f, 1.0f);
+         }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/ChrysalisMind.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/ChrysalisMind.java
+index ea8d28bf..05ca06e9 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/ChrysalisMind.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/ChrysalisMind.java
+@@ -20,6 +20,8 @@ final class ChrysalisMind {
+     static final int PULSE_AT = 32;
+     private static final double PULSE_RANGE = 10.0;
+     private static final int MOST_FLITTERS = 14;
++    private static final net.minecraft.world.item.DyeColor[] GLASS = {net.minecraft.world.item.DyeColor.LIGHT_BLUE, net.minecraft.world.item.DyeColor.CYAN, net.minecraft.world.item.DyeColor.ORANGE,
++            net.minecraft.world.item.DyeColor.YELLOW, net.minecraft.world.item.DyeColor.MAGENTA};
+     /** So hoch über dem Boden hängt sie. */
+     private static final double HANGS = 0.7;
+ 
+@@ -124,8 +126,12 @@ final class ChrysalisMind {
+         i.shake(level, 1.0f, 18, 60.0);
+         Vec3 at = i.position().add(0.0, 9.0, 0.0);
+         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 90, 2.0, 4.5, 2.0, 0.25);
++        for (net.minecraft.world.item.DyeColor dye : GLASS) {                                       // die bunten Scheiben der Hülle fliegen davon
++            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.STAINED_GLASS.pick(dye).defaultBlockState()),
++                    at.x, at.y, at.z, 60, 2.2, 5.0, 2.2, 0.6);
++        }
+         i.become(IridiaForm.BUTTERFLY);
+-        i.setPos(i.getX(), i.getY() + 5.6, i.getZ());
++        i.setPos(i.getX(), i.getY() + 9.2 - IridiaEntity.FLOATS, i.getZ());
+         i.hatched(this.early);
+     }
+ }
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/IridiaEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/IridiaEntity.java
-index db429238..a8a911ca 100644
+index db429238..56977595 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/IridiaEntity.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/entity/boss/iridia/IridiaEntity.java
-@@ -166,6 +166,11 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
+@@ -63,8 +63,11 @@ import org.jspecify.annotations.Nullable;
+ public class IridiaEntity extends Monster implements BossLair.Bound {
+     /** Mit der Härte der Mod (Bosse haben ein Viertel mehr) sind es 900. */
+     public static final float MAX_HEALTH = 720.0f;
+-    /** So lange vergeht sie. */
+-    public static final int DEATH_TICKS = 110;
++    /** So lange vergeht sie; nach {@link #SHATTERS} Ticks zerspringt sie. */
++    public static final int DEATH_TICKS = 156;
++    public static final int SHATTERS = 98;
++    /** So hoch über ihren Füßen (dem unteren Rand ihrer Trefferzone) schwebt der Leib des Falters: Die Hinterflügel hängen tief. */
++    public static final double FLOATS = 5.0;
+     /** Unter diesem Anteil ihrer ganzen Kraft wird der Falter rasend. */
+     public static final float FURY = 0.22f;
+     private static final int[] PETALS = {0xFF9AC8, 0xFFFFFF, 0x8AB8FF, 0xFFD35A, 0xC89AFF};
+@@ -89,6 +92,8 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
+     private boolean bound;
+     private boolean dying;
+     int actTicks;
++    /** Wen sie jagt. */
++    private @Nullable LivingEntity quarry;
+     /** Welche Tautropfen schon zerplatzt sind (je Nummer in der Liste ein Bit). */
+     private long burst;
+ 
+@@ -166,6 +171,11 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
          this.actTicks = 0;
      }
  
@@ -268,12 +786,80 @@ index db429238..a8a911ca 100644
      /** Ticks seit dem Beginn der Handlung (für den Zeichner). */
      public float actTime(float partialTick) {
          return this.tickCount - this.actStart + partialTick;
+@@ -211,6 +221,11 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
+         return Vec3.atBottomCenterOf(this.center());
+     }
+ 
++    /** Ist sie auf ihrer Wiese (auch der Zeichner weiß es)? */
++    public boolean onMeadow() {
++        return !this.center().equals(BlockPos.ZERO);
++    }
++
+     @Override
+     public @Nullable BlockPos lairPos() {
+         return this.bound ? this.center() : null;
+@@ -305,7 +320,7 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
+         return switch (this.form()) {
+             case CATERPILLAR -> this.parts[0].position().add(0.0, this.parts[0].getBbHeight() * 0.5, 0.0);
+             case CHRYSALIS -> this.position().add(0.0, 9.6, 0.0);
+-            case BUTTERFLY -> this.position().add(0.0, 5.0, 0.0).add(this.ahead().scale(1.2));
++            case BUTTERFLY -> this.position().add(0.0, FLOATS + 1.4, 0.0).add(this.ahead().scale(1.2));
+         };
+     }
+ 
+@@ -373,8 +388,8 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
+ 
+     /** Wen sie jagt: den nächsten Spieler auf der Wiese. */
+     private @Nullable LivingEntity prey(ServerLevel level) {
+-        LivingEntity now = this.getTarget();
+-        if (now != null && this.tickCount % 20 != 0 && fair(now) && now.level() == level) {
++        LivingEntity now = this.quarry;
++        if (now != null && this.tickCount % 20 != 0 && fair(now) && !now.isRemoved() && now.level() == level) {
+             return now;
+         }
+         ServerPlayer best = null;
+@@ -383,10 +398,9 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
+                 best = player;
+             }
+         }
+-        if (best != null || now == null || !now.isAlive() || now instanceof Player) {
+-            this.setTarget(best);
+-        }
+-        return this.getTarget();
++        this.quarry = best;
++        this.setTarget(best);
++        return best;
+     }
+ 
+     static boolean fair(LivingEntity e) {
+@@ -522,16 +536,17 @@ public class IridiaEntity extends Monster implements BossLair.Bound {
+             return;
+         }
+         double ground = this.bound ? this.middle().y + GiantMeadow.ground(this.getX() - this.middle().x, this.getZ() - this.middle().z) : this.getY();
+-        if (this.deathTime > 50 && this.form() == IridiaForm.BUTTERFLY) {
+-            this.setPos(this.getX(), Math.max(ground, this.getY() - 0.07), this.getZ());
++        if (this.deathTime > 50 && this.deathTime < SHATTERS && this.form() == IridiaForm.BUTTERFLY) {
++            this.setPos(this.getX(), Math.max(ground - 0.6, this.getY() - 0.07), this.getZ());
+         }
+         if (this.deathTime % 4 == 0) {
+-            Vec3 at = this.position().add(0.0, 3.6, 0.0);
++            Vec3 at = this.position().add(0.0, FLOATS, 0.0);
+             level.sendParticles(this.petal(), at.x, at.y, at.z, 10, 3.0, 2.0, 3.0, 0.1);
+         }
+-        if (this.deathTime == DEATH_TICKS - 12) {
++        if (this.deathTime == SHATTERS) {
+             this.voice(Iridia.SHATTER.get(), 4.0f, 1.0f);
+             this.shake(level, 1.2f, 24, 60.0);
++            level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + FLOATS, this.getZ(), 70, 1.5, 1.5, 1.5, 0.35);
+         }
+         if (this.deathTime >= DEATH_TICKS && !this.isRemoved()) {
+             this.bossBar.removeAllPlayers();
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/IridiaGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/IridiaGameTests.java
 new file mode 100644
-index 00000000..6569902a
+index 00000000..8cfacab8
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/IridiaGameTests.java
-@@ -0,0 +1,368 @@
+@@ -0,0 +1,369 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import static io.github.sirschrolli.kingdomsatwar.gametest.ModGameTests.TEST_FUNCTIONS;
@@ -401,6 +987,7 @@ index 00000000..6569902a
 +    private static void caterpillar(GameTestHelper helper) {
 +        Ring r = new Ring(helper, IridiaForm.CATERPILLAR);
 +        helper.assertTrue(Hardness.isBoss(r.boss), "Sie gilt nicht als Boss");
++        Hardness.strengthen(r.boss);                                                              // (in Spieltests ist die Härte der Mod sonst aus)
 +        helper.assertTrue(Math.abs(r.boss.getMaxHealth() - 900.0f) < 1.0f, "Sie hat " + r.boss.getMaxHealth() + " statt 900 Leben");
 +        helper.assertTrue(r.boss.getParts().length == 12, "Ihr Leib hat keine Glieder");
 +        r.set(12.0, 20.5);
@@ -623,7 +1210,7 @@ index 00000000..6569902a
 +
 +    /** Sie rollt gegen etwas Hartes und liegt benommen auf dem Rücken. */
 +    private static void crash(GameTestHelper helper, ServerLevel level, IridiaEntity boss, ServerPlayer hero, BlockPos center, Runnable then) {
-+        GiantMeadowPlan.Thing thing = GiantMeadowPlan.THINGS.stream().filter(t -> t.kind().hard() && Math.hypot(t.x(), t.z()) < GiantMeadow.RADIUS - 6.0)
++        GiantMeadowPlan.Thing thing = GiantMeadowPlan.THINGS.stream().filter(t -> t.kind().hard() && t.height() > 2.0 && Math.hypot(t.x(), t.z()) < GiantMeadow.RADIUS - 6.0)
 +                .min(java.util.Comparator.comparingDouble(t -> Math.hypot(t.x(), t.z()))).orElseThrow();
 +        // von der Mitte aus gesehen dahinter steht er, davor sie
 +        double a = Math.atan2(thing.z(), thing.x());
@@ -663,10 +1250,10 @@ index f1aaf749..10d9fb99 100644
          OwnTroopGameTests.register(event);
          RogueGameTests.register(event);
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Iridia.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Iridia.java
-index e7b205fc..49b3fee1 100644
+index e7b205fc..2b446d2f 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Iridia.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/registry/Iridia.java
-@@ -21,9 +21,9 @@ public final class Iridia {
+@@ -21,15 +21,15 @@ public final class Iridia {
      // ---------------------------------------------------------------- Wesen
  
      public static final DeferredHolder<EntityType<?>, EntityType<IridiaEntity>> IRIDIA = ModEntities.ENTITIES.registerEntityType("iridia", IridiaEntity::new, MobCategory.MONSTER,
@@ -676,5 +1263,14 @@ index e7b205fc..49b3fee1 100644
 -            MobCategory.MONSTER, builder -> builder.sized(0.75f, 0.65f).eyeHeight(0.3f).notInPeaceful().clientTrackingRange(6).updateInterval(1));
 +            MobCategory.MONSTER, builder -> builder.sized(0.75f, 0.65f).eyeHeight(0.3f).notInPeaceful().noLootTable().clientTrackingRange(6).updateInterval(1));
      public static final DeferredHolder<EntityType<?>, EntityType<GlassBristleEntity>> BRISTLE = ModEntities.ENTITIES.registerEntityType("glass_bristle", GlassBristleEntity::new,
-             MobCategory.MISC, builder -> builder.sized(0.35f, 0.3f).noSave().noSummon().clientTrackingRange(6).updateInterval(1));
+-            MobCategory.MISC, builder -> builder.sized(0.35f, 0.3f).noSave().noSummon().clientTrackingRange(6).updateInterval(1));
++            MobCategory.MISC, builder -> builder.sized(0.35f, 0.3f).noLootTable().noSave().noSummon().clientTrackingRange(6).updateInterval(1));
      public static final DeferredHolder<EntityType<?>, EntityType<PetalWhirlEntity>> WHIRL = ModEntities.ENTITIES.registerEntityType("petal_whirl", PetalWhirlEntity::new,
+-            MobCategory.MISC, builder -> builder.sized(1.0f, 2.0f).noSave().noSummon().clientTrackingRange(8).updateInterval(1));
++            MobCategory.MISC, builder -> builder.sized(1.0f, 2.0f).noLootTable().noSave().noSummon().clientTrackingRange(8).updateInterval(1));
+     public static final DeferredHolder<EntityType<?>, EntityType<LiftSwarmEntity>> SWARM = ModEntities.ENTITIES.registerEntityType("lift_swarm", LiftSwarmEntity::new,
+-            MobCategory.MISC, builder -> builder.sized(1.0f, 1.0f).noSave().noSummon().clientTrackingRange(8).updateInterval(1));
++            MobCategory.MISC, builder -> builder.sized(1.0f, 1.0f).noLootTable().noSave().noSummon().clientTrackingRange(8).updateInterval(1));
+ 
+     // ---------------------------------------------------------------- Laute (tools/audio/iridia_klang.py)
+ 
