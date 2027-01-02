@@ -1,0 +1,333 @@
+package io.github.sirschrolli.kingdomsatwar.client.dev;
+
+import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
+import io.github.sirschrolli.kingdomsatwar.accessory.AccessorySlot;
+import io.github.sirschrolli.kingdomsatwar.accessory.WornAccessories;
+import io.github.sirschrolli.kingdomsatwar.block.TownBannerBlock;
+import io.github.sirschrolli.kingdomsatwar.client.dev.ShowcaseRunner.Step;
+import io.github.sirschrolli.kingdomsatwar.economy.Coins;
+import io.github.sirschrolli.kingdomsatwar.economy.Reputation;
+import io.github.sirschrolli.kingdomsatwar.economy.town.BuildingType;
+import io.github.sirschrolli.kingdomsatwar.economy.town.Profession;
+import io.github.sirschrolli.kingdomsatwar.economy.town.Town;
+
+import io.github.sirschrolli.kingdomsatwar.economy.town.TownManager;
+import io.github.sirschrolli.kingdomsatwar.economy.town.Towns;
+import io.github.sirschrolli.kingdomsatwar.entity.soldier.SoldierEntity;
+import io.github.sirschrolli.kingdomsatwar.hero.Crystals;
+import io.github.sirschrolli.kingdomsatwar.hero.HeroLevel;
+import io.github.sirschrolli.kingdomsatwar.quest.Quests;
+import io.github.sirschrolli.kingdomsatwar.registry.ModBlocks;
+import io.github.sirschrolli.kingdomsatwar.war.Diplomacy;
+import io.github.sirschrolli.kingdomsatwar.war.Realm;
+import io.github.sirschrolli.kingdomsatwar.war.RealmWar;
+import io.github.sirschrolli.kingdomsatwar.worldgen.realm.RealmCastlePiece;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+
+/**
+ * Nicht Teil der Mod. Umzugsprobe, erster Teil (läuft in der alten Fassung): eine Welt mit allem, was man dort haben kann – eine Siedlung mit jedem Gebäude und jedem Beruf,
+ * jeder Gegenstand in Fässern, jeder Block, jedes Wesen, ein erfahrener Held mit Schmuck, Krieg und eine eroberte Burg, dazu ein Besuch in jeder Dimension.
+ * Zum Schluss steht der Spieler im alten Urmeer. Den zweiten Teil macht {@code client/dev/MovedWorldShowcase} der neuen Fassung; verglichen wird mit vergleich.py.
+ */
+final class OldWorldShowcase {
+    private static final int Y = 150;
+    private static final String[] WORLDS = {"nether", "end", "schattenwelt", "leere", "abgrund", "feenreich", "urmeer"};
+    private static volatile boolean ready;
+    private static volatile ChunkPos seat;
+
+    private OldWorldShowcase() {}
+
+    static void build(Deque<Step> steps) {
+        steps.add(Step.command("gamemode creative"));
+        steps.add(Step.command("difficulty normal"));
+        steps.add(Step.command("tp @s 0.5 " + (Y + 4) + " 0.5"));
+        server(steps, "Boden", OldWorldShowcase::ground);
+        steps.add(Step.command("tp @s 0.5 " + (Y + 4) + " 0.5"));
+        steps.add(Step.waitTicks(60));
+        server(steps, "Siedlung", OldWorldShowcase::town);
+        steps.add(Step.command("kaw army knight 3"));
+        steps.add(Step.command("kaw army archer 3"));
+        server(steps, "Gegenstände", OldWorldShowcase::items);
+        server(steps, "Blöcke", OldWorldShowcase::blocks);
+        server(steps, "Wesen", OldWorldShowcase::entities);
+        server(steps, "Held", OldWorldShowcase::hero);
+        steps.add(Step.waitTicks(200));
+        steps.add(Step.command("gamemode spectator"));
+        steps.add(Step.command("tp @s 40 195 75 150 38"));
+        steps.add(Step.waitForChunks(600));
+        steps.add(Step.hud(false));
+        steps.add(Step.screenshot("alt_stadt"));
+        Realm[] realms = {Realm.EISENMARK, Realm.RABENSTEIN, Realm.DORNFELS};
+        for (int i = 0; i < realms.length; i++) {
+            Realm realm = realms[i];
+            int step = i;
+            server(steps, "Reich " + realm.id() + " suchen", level -> {
+                seat = RealmWar.seatChunk(level, realm);
+                if (seat != null) {
+                    player(level).teleportTo(seat.getMiddleBlockX() + 0.5, 190.0, seat.getMiddleBlockZ() + 0.5);
+                }
+                KingdomsAtWar.LOGGER.info("[Showcase] Umzug: {} sitzt bei {}", realm.id(), seat);
+            });
+            steps.add(Step.waitForChunks(900));
+            steps.add(Step.waitTicks(120));
+            server(steps, "Reich " + realm.id(), level -> {
+                RealmCastlePiece piece = RealmWar.castle(level, realm);
+                KingdomsAtWar.LOGGER.info("[Showcase] Umzug: Burg {}: {}", realm.id(), piece == null ? "nicht geladen" : piece.getBoundingBox());
+                if (step == 1) {
+                    Diplomacy.war(level, realm, player(level).getUUID());
+                } else if (step == 2 && piece != null) {
+                    RealmWar.conquer(level, player(level), piece);
+                }
+            });
+            steps.add(Step.waitTicks(40));
+        }
+        steps.add(Step.command("gamemode creative"));
+        for (String world : WORLDS) {
+            steps.add(Step.command("kaw dim " + world));
+            steps.add(Step.waitTicks(60));
+            steps.add(Step.waitForChunks(700));
+            steps.add(Step.waitTicks(60));
+            server(steps, "Dimension " + world, level -> {
+                ServerPlayer player = player(level);
+                BlockPos at = player.blockPosition().above(3);
+                barrel(player.level(), at, List.of(new ItemStack(Items.DIAMOND, 7), new ItemStack(Items.EMERALD, 5), new ItemStack(ModBlocks.TOWN_BANNER.get())));
+                KingdomsAtWar.LOGGER.info("[Showcase] Umzug: in {} bei {}", player.level().dimension().identifier(), at);
+            });
+            steps.add(Step.waitTicks(20));
+        }
+        steps.add(Step.waitTicks(100));
+        server(steps, "Speichern", level -> level.getServer().saveEverything(false, true, true));
+        steps.add(Step.waitTicks(40));
+    }
+
+    private static void server(Deque<Step> steps, String name, Consumer<ServerLevel> what) {
+        steps.add(Step.once(minecraft -> ready = false));
+        steps.add(Step.server(level -> {
+            try {
+                what.accept(level);
+                KingdomsAtWar.LOGGER.info("[Showcase] Umzug: {} fertig", name);
+            } catch (RuntimeException | LinkageError e) {
+                KingdomsAtWar.LOGGER.error("[Showcase] Umzug: {} gescheitert: {}", name, e.toString(), e);
+            }
+            ready = true;
+        }));
+        steps.add(Step.until(() -> ready, 6000));
+    }
+
+    private static ServerPlayer player(ServerLevel level) {
+        return level.getServer().getPlayerList().getPlayers().getFirst();
+    }
+
+    private static boolean ours(Identifier id) {
+        return id.getNamespace().equals(KingdomsAtWar.MODID);
+    }
+
+    private static void ground(ServerLevel level) {
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int[] spot : new int[][] {{0, 0, 78}, {230, 0, 64}, {-250, 0, 78}}) {
+            for (int cx = spot[0] - spot[2] >> 4; cx <= spot[0] + spot[2] >> 4; cx++) {
+                for (int cz = spot[1] - spot[2] >> 4; cz <= spot[1] + spot[2] >> 4; cz++) {
+                    level.setChunkForced(cx, cz, true);
+                }
+            }
+            for (int x = -spot[2]; x <= spot[2]; x++) {
+                for (int z = -spot[2]; z <= spot[2]; z++) {
+                    level.setBlock(at.set(spot[0] + x, Y - 3, spot[1] + z), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    level.setBlock(at.set(spot[0] + x, Y - 2, spot[1] + z), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    level.setBlock(at.set(spot[0] + x, Y - 1, spot[1] + z), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+    }
+
+    private static void town(ServerLevel level) {
+        ServerPlayer player = player(level);
+        BlockPos banner = new BlockPos(0, Y, 0);
+        BlockState lower = ModBlocks.TOWN_BANNER.get().defaultBlockState().setValue(TownBannerBlock.FACING, Direction.SOUTH);
+        level.setBlock(banner, lower, Block.UPDATE_ALL);
+        level.setBlock(banner.above(), lower.setValue(TownBannerBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+        KingdomsAtWar.LOGGER.info("[Showcase] Umzug: Banner {}", TownManager.placeBanner(player, level, banner));
+        Town town = Towns.of(level.getServer()).byOwner(player.getUUID());
+        TownManager.rename(player, town, "Umzugshausen");
+        int i = 0;
+        for (BuildingType type : BuildingType.standard()) {
+            if (i == 12) {
+                i++;                                                   // (in der Mitte steht das Banner)
+            }
+            BlockPos origin = new BlockPos(-64 + i % 5 * 28, Y, -62 + i / 5 * 28);
+            try {
+                TownManager.buildInstantly(level, town, type, origin, Rotation.NONE);
+            } catch (RuntimeException e) {
+                KingdomsAtWar.LOGGER.error("[Showcase] Umzug: {} ließ sich nicht bauen: {}", type, e.toString());
+            }
+            i++;
+        }
+        int people = 0;
+        for (Profession profession : Profession.values()) {
+            if (TownManager.spawnCitizen(level, town, profession) != null) {
+                people++;
+            }
+        }
+        TownManager.startProject(level, town, BuildingType.HOUSE, new BlockPos(8, Y, 16), Rotation.NONE);
+        KingdomsAtWar.LOGGER.info("[Showcase] Umzug: {} Gebäude, {} Leute", town.buildings().size(), people);
+    }
+
+    private static void barrel(ServerLevel level, BlockPos pos, List<ItemStack> stacks) {
+        level.setBlock(pos, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+        if (level.getBlockEntity(pos) instanceof Container c) {
+            for (int i = 0; i < stacks.size(); i++) {
+                c.setItem(i, stacks.get(i));
+            }
+        }
+    }
+
+    private static void items(ServerLevel level) {
+        CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true, level.registryAccess());
+        List<ItemStack> all = new ArrayList<>();
+        Set<Item> seen = new HashSet<>();
+        for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {
+            if (ours(BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab))) {
+                for (ItemStack stack : tab.getDisplayItems()) {
+                    all.add(stack.copy());
+                    seen.add(stack.getItem());
+                }
+            }
+        }
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (ours(BuiltInRegistries.ITEM.getKey(item)) && seen.add(item)) {
+                all.add(new ItemStack(item));
+            }
+        }
+        int n = 0;
+        for (int i = 0; i < all.size(); i += 27) {
+            barrel(level, new BlockPos(-76 + n % 150, Y, 68 + n / 150 * 2), all.subList(i, Math.min(i + 27, all.size())));
+            n++;
+        }
+        KingdomsAtWar.LOGGER.info("[Showcase] Umzug: {} Gegenstände in {} Fässern", all.size(), n);
+    }
+
+    private static void blocks(ServerLevel level) {
+        int n = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (!ours(BuiltInRegistries.BLOCK.getKey(block))) {
+                continue;
+            }
+            BlockPos pos = new BlockPos(230 - 62 + n % 41 * 3, Y, -62 + n / 41 * 3);
+            try {
+                level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            } catch (RuntimeException e) {
+                KingdomsAtWar.LOGGER.error("[Showcase] Umzug: Block {} ging nicht: {}", block, e.toString());
+            }
+            n++;
+        }
+        KingdomsAtWar.LOGGER.info("[Showcase] Umzug: {} Blöcke", n);
+    }
+
+    private static void entities(ServerLevel level) {
+        ServerPlayer player = player(level);
+        int n = 0;
+        int there = 0;
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            if (!ours(id)) {
+                continue;
+            }
+            double x = -250.0 - 72.0 + n % 17 * 9 + 0.5;
+            double z = -72.0 + n / 17 * 9 + 0.5;
+            n++;
+            try {
+                Entity entity = type.create(level, EntitySpawnReason.COMMAND);
+                if (entity == null) {
+                    continue;
+                }
+                entity.snapTo(x, Y, z, 0.0f, 0.0f);
+                if (entity instanceof Mob mob) {
+                    mob.setNoAi(true);
+                    mob.setPersistenceRequired();
+                }
+                if (entity instanceof TamableAnimal pet) {
+                    pet.tame(player);
+                }
+                if (entity instanceof SoldierEntity soldier) {
+                    soldier.setOwner(player);
+                }
+                entity.setCustomName(Component.literal("U " + id.getPath()));
+                if (level.addFreshEntity(entity)) {
+                    there++;
+                }
+            } catch (RuntimeException e) {
+                KingdomsAtWar.LOGGER.error("[Showcase] Umzug: Wesen {} ging nicht: {}", id, e.toString());
+            }
+        }
+        KingdomsAtWar.LOGGER.info("[Showcase] Umzug: {} von {} Wesen", there, n);
+    }
+
+    private static void hero(ServerLevel level) {
+        ServerPlayer player = player(level);
+        HeroLevel.setExperience(player, 240_000);
+        int spent = 0;
+        for (int round = 0; round < 6; round++) {
+            for (HeroLevel.Talent talent : HeroLevel.Talent.values()) {
+                if (HeroLevel.spend(player, talent)) {
+                    spent++;
+                }
+            }
+        }
+        for (Crystals.Kind kind : Crystals.Kind.values()) {
+            Crystals.absorb(player, kind);
+            Crystals.absorb(player, kind);
+        }
+        Reputation.add(player, 420);
+        for (Item item : BuiltInRegistries.ITEM) {
+            ItemStack stack = new ItemStack(item);
+            AccessorySlot slot = ours(BuiltInRegistries.ITEM.getKey(item)) ? AccessorySlot.of(stack) : null;
+            if (slot == null) {
+                continue;
+            }
+            boolean free = false;
+            for (int i = slot.first(); i < slot.first() + slot.count(); i++) {
+                free |= WornAccessories.of(player).get(i).isEmpty();
+            }
+            if (free) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                WornAccessories.equipFromHand(player, InteractionHand.MAIN_HAND);
+            }
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        Coins.give(player, 2468);
+        Quests.refresh(player);
+        boolean first = Quests.accept(player, 0);
+        boolean second = Quests.accept(player, 0);
+        KingdomsAtWar.LOGGER.info("[Showcase] Umzug: Held Stufe {} mit {} Talenten, Aufträge {} {}", HeroLevel.of(player), spent, first, second);
+    }
+}

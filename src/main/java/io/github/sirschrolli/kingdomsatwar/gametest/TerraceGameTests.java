@@ -205,7 +205,7 @@ public final class TerraceGameTests {
             helper.assertTrue(GardenPlan.benches().size() >= 8, "Zu wenige Bänke: " + GardenPlan.benches().size());
             for (int x : new int[] {-12, -11, 11, 12}) {
                 for (int z = -20; z <= -12; z++) {
-                    helper.assertTrue(plan.at(x, 0, z).isAir() && plan.at(x, 1, z).isAir() && plan.at(x, 2, z).isAir() == (z >= -12), "Der Gang in die Grotte ist bei " + x + "/" + z + " zu oder oben offen");
+                    helper.assertTrue(plan.at(x, 0, z).isAir() && plan.at(x, 1, z).isAir() && plan.at(x, 2, z).isAir() && !plan.at(x, 3, z).isAir(), "Der Gang in die Grotte ist bei " + x + "/" + z + " zu oder oben offen");
                 }
             }
             Garden garden = plot.garden();
