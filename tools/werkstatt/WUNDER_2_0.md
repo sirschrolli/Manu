@@ -40,7 +40,13 @@ Gebaut ist: Zweikampf (Leiter mit neun), Bestienhatz (fünf Runden), eigenes Tur
 **Lehren:** Eine Bewegung, die es für eine Waffe nicht gibt, lässt das Spiel abstürzen (`RulerTimes.get`) – Prüfung `arena_arts` sieht jetzt jede einzeln nach. Die Wegsuche hört einen Block vor dem Ziel auf. Wer springt, kommt beim Zuschauer zwei bis drei Ticks später an als auf dem Server. Leuchtende Ringe (`ECHO`, `SHOCKWAVE`) blenden auf hellem Sand.
 
 ## Hängende Gärten (Vorschau 36)
-Terrassen auf Bögen, Wasser von Stufe zu Stufe, Blumen und Ranken, Schmetterlinge. Entwurf folgt, wenn die Arena steht.
+**Der Bau:** ein Stufenberg aus hellem Stein mit blauen Bändern, vier Terrassen übereinander (je fünf hoch), vorn tief, hinten schmal, obenauf ein Pavillon mit der Quelle. Vorn eine breite Freitreppe, links und rechts davon je ein Wasserlauf, der von Stufe zu Stufe in Becken fällt. Bogengänge in den Wänden, Bäume in den Ecken, über jede Kante hängen Blütenranken. Innen eine Grotte hinter den Wasserfällen.
+
+**Die Blumensammlung:** zwanzig Beete, am Anfang leer. Die **Gärtnerin** (3D-Person, gießt, pflanzt, schneidet, riecht) nimmt seltene Blumen aus allen Welten an (auch die eigenen: Feuerlilie, Mondblume, Feenrose, Sternblüte, Leerenblüte …). Jede neue bekommt ihr Beet und blüht dort für alle sichtbar. Je mehr blüht, desto mehr Schmetterlinge, desto länger der **Blütenduft**, desto froher die Leute.
+
+**Lohn:** wer eine Weile im Garten bleibt, trägt den Blütenduft mit (heilt langsam); jeden Tag ein **Blumenstrauß** von der Gärtnerin, ein gutes Geschenk für Gesandte und Herrscher; Erfolge.
+
+**Neue Blöcke:** Blütenranken in vier Farben, die lang herabhängen (auch für die eigene Burg zu haben).
 
 ## Regeln, die hier gelten
 Mittelalterlich; keine Ansagen im Chat; niemand spricht mit Stimme (Jubel ohne Worte ist erlaubt, wie bei Ventor); keine Kreuze, auch nicht im Sand; jedes Wesen genau eine besondere Attacke; nie zu `c:bosses`; bestehende Welten bleiben heil.

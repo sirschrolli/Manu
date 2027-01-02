@@ -1,12 +1,12 @@
-# Stand 2.1.2027, 5:50 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 34 und der Trailer (geschickt)
+# Stand 2.1.2027, 8:15 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 35 und der Trailer (geschickt)
 
-**Woran gerade gearbeitet wird:** **Die Große Arena** (Java 2.0 Vorschau 35, seine Wahl „Kämpfe und Turniere vor Zuschauern“): Entwurf und Stand in `WUNDER_2_0.md`; Bau `tools/schoepfung/wunder_arena.py`, Zuschauer `tools/zuschauer.py`, Klänge `tools/audio/arena_klang.py`, Dinge `tools/kueche/arena.py`;
-Java: `architect/WonderPlans`, Paket `games`, `client/renderer/games`, `registry/ArenaGames`, Vorführung `client/dev/GamesShowcase` (Szene `arena_volk`).
-- **Danach:** Hängende Gärten (Vorschau 36, auch in `WUNDER_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
+**Woran gerade gearbeitet wird:** **Die Hängenden Gärten** (Java 2.0 Vorschau 36, seine Wahl „Terrassen voller Blumen und Wasser“): Entwurf in `WUNDER_2_0.md`; Bau `tools/schoepfung/wunder_gaerten.py`, Blütenranken `tools/ranken.py` und `block/garden/BlossomVineBlock`.
+Geplant: zwanzig Beete für seltene Blumen aus allen Welten, eine Gärtnerin in 3D, Schmetterlinge, Blütenduft, Blumenstrauß als Geschenk.
+- **Danach:** seine übrigen Karten aus den Fragerunden 1 bis 5 in `WAHL_2_0.md` durchsehen, was noch nicht gebaut ist; sonst auf sein Urteil warten.
 - **Platz:** Am 2.1. waren 12 GB in `.git` nur noch alte Prüfpakete, festgehalten vom Merkzettel (reflog) des Arbeitsordners `/home/claude/werk/ci-tools`. Wird es wieder eng: `git reflog expire --expire=now --expire-unreachable=now refs/remotes/origin/ci/dev-tools refs/remotes/origin/ci/probe-output`,
   dasselbe in `ci-tools` für `HEAD`, dann `git prune --expire=now` (vorher mit `git fsck --unreachable` nachsehen, dass es nur eigene Prüfläufe sind). Seine alten Vorschau-JARs bleiben liegen; löschen nur, wenn er ja sagt (am 2.1. gefragt, seither nicht mehr nötig).
 
-**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 34 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung, Schrolli, tiefes Urmeer, Hofball). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
+**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 35 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung, Schrolli, tiefes Urmeer, Hofball). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -14,6 +14,9 @@ Java: `architect/WonderPlans`, Paket `games`, `client/renderer/games`, `registry
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 35 – Die Große Arena** (2.1.2027, 8:12; Commit b046b3d2, Push-Lauf 53261951823 grün; `kingdomsatwar-2.0.0-vorschau35.jar`, 287 MB; dazu „Java 2.0 Vorschau 35 Grosse Arena.mp4“, 92 Sekunden). Erstes Wunder der Siedlung (Seite „Wunder“ mit Bauzeichnung), bis zu 400 Zuschauer, neun Kämpfer, Zweikampf, Bestienhatz, Turnier, Wetten; alles dazu in `WUNDER_2_0.md`.
+  Zum Ausprobieren `/kaw arena [kampf <name>|hatz|turnier|zuschauen|fertig|neu]`. Netzwerk-Fassung 55. Die erzeugten Dateien sind übernommen. **Offen: seine Note.**
+  **Lehren:** Die Vorführwiese (`HonourShowcase.land`) lädt ihren Abschnitt jetzt selbst, ehe sie die Höhe misst (sonst stand die Arena bei y = −64); Siedlungs-Prüfungen zählen alle Gebäude durch (`town_blueprints`, `audit_town_*`) – Wunder sind dort ausgenommen, Laternen brauchen auch in Wundern einen Halt; Namen mit Beinamen („Bartel der Bäcker“) stehen im Deutschen nie hinter „gegen“ oder „hast … besiegt“.
 - **Java 2.0 Vorschau 34 – Die Diebesgilde „Die Elstern“** (2.1.2027, 5:47; Commit 7573b23c, Läufe 53248170666 und 53248157976 grün; `kingdomsatwar-2.0.0-vorschau34.jar`, 286 MB; dazu „Java 2.0 Vorschau 34 Diebesgilde.mp4“, 72 Sekunden). Paket `magpie`; alles dazu in `DIEBESGILDE_2_0.md`.
   Zum Ausprobieren `/kaw diebe [nest|hier|fertig|neu]`. Netzwerk-Fassung 54. Die erzeugten Dateien sind übernommen. **Offen: seine Note.**
   **Lehren:** Eine neue Bossleiste braucht auch eine Kampfmusik (`BattleThemes`, Prüfung `battle_music`) und einen Satz der Erzählung (`story.kingdomsatwar.narration.boss_…`, Prüfung `story_texts`); Spieler aus `makeMockServerPlayerInLevel` sind immer im Kreativmodus
