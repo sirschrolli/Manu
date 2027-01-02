@@ -1,5 +1,5 @@
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
-index e8221183..6f92714a 100644
+index e8221183..d86dd855 100644
 --- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/dev/TerraceShowcase.java
 @@ -88,9 +88,9 @@ final class TerraceShowcase {
@@ -15,6 +15,222 @@ index e8221183..6f92714a 100644
      }
  
      /** Ein Strauß für den Gesandten, und die Blütenkrone im Gehen. */
+@@ -206,7 +206,6 @@ final class TerraceShowcase {
+     static void planting(Deque<Step> steps) {
+         int[] y = new int[1];
+         gardens(steps, y, 3_000);
+-        steps.add(Step.command("gamemode creative"));
+         steps.add(Step.server(level -> {
+             Garden garden = open(level, y);
+             GardenTestAccess.fill(garden, List.of(Bloom.LAVENDER, Bloom.BLUE_ORCHID, Bloom.FIREWEED));
+@@ -216,10 +215,10 @@ final class TerraceShowcase {
+         steps.add(Step.server(level -> {
+             Garden garden = open(level, y);
+             GardenPlan.Bed bed = bed(Bloom.GARDEN_ROSE);
+-            GardenTestAccess.stand(garden, GardenTestAccess.at(garden, bed.stand().x - 5.5, bed.stand().y, bed.stand().z + 1.0), -90.0f);
++            GardenTestAccess.stand(garden, GardenTestAccess.at(garden, 3.6, bed.stand().y, -18.5), -90.0f);   // (sie kommt über den Steg)
+             GardenTestAccess.give(garden, me(), Bloom.GARDEN_ROSE);
+         }));
+-        film(steps, y, "film_pflanzt", 470, t -> new Vec3[] {mix(14.2, 6.9, -20.6, 12.6, 6.5, -20.0, t), new Vec3(11.0, 5.8, -16.6)});
++        film(steps, y, "film_pflanzt", 480, t -> new Vec3[] {mix(14.2, 6.9, -20.6, 12.6, 6.5, -20.0, t), mix(9.0, 5.9, -17.4, 11.0, 5.8, -16.6, Math.min(1.0, t * 4.0))});
+         steps.add(Step.screenshot("gepflanzt"));
+         // dasselbe von oben auf der obersten Terrasse, mit einer seltenen
+         steps.add(Step.server(level -> {
+@@ -357,7 +356,7 @@ final class TerraceShowcase {
+                     c -> GardenSites.inside(town, c.position())).size();
+             KingdomsAtWar.LOGGER.info("[Showcase] {} Leute gehen in den Gärten spazieren", there);
+         }));
+-        film(steps, y, "film_stadt", 200, t -> new Vec3[] {mix(28.0, 14.0, 20.0, 15.0, 12.0, -14.0, t), mix(0.0, 5.0, -20.0, -1.0, 7.0, -44.0, t)});
++        film(steps, y, "film_stadt", 200, t -> new Vec3[] {mix(-9.0, 17.0, 33.0, 3.0, 13.5, -13.0, t), mix(0.0, 4.0, -12.0, -1.0, 8.0, -46.0, t)});
+         steps.add(Step.screenshot("stadt"));
+         film(steps, y, "film_spaziergang", 200, t -> new Vec3[] {mix(14.5, 7.4, -28.4, 5.0, 7.8, -27.4, t), mix(10.0, 5.8, -33.4, 12.0, 5.6, -33.0, t)});
+         steps.add(Step.screenshot("spaziergang"));
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/gardens/GardenClient.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/gardens/GardenClient.java
+index 83d63398..ccb38622 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/gardens/GardenClient.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/gardens/GardenClient.java
+@@ -1,13 +1,19 @@
+ package io.github.sirschrolli.kingdomsatwar.client.gardens;
+ 
+ import io.github.sirschrolli.kingdomsatwar.KingdomsAtWar;
++import io.github.sirschrolli.kingdomsatwar.client.sea.WhaleSpray;
++import io.github.sirschrolli.kingdomsatwar.gardens.ButterfliesEntity;
++import io.github.sirschrolli.kingdomsatwar.gardens.GardenPlan;
+ import io.github.sirschrolli.kingdomsatwar.network.HerbariumPayload;
++import net.minecraft.client.Minecraft;
++import net.minecraft.world.phys.Vec3;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
++import net.neoforged.neoforge.event.tick.EntityTickEvent;
+ 
+-/** Die Hängenden Gärten auf dem Bildschirm (seit 2.0): das Herbarium. */
++/** Die Hängenden Gärten auf dem Bildschirm (seit 2.0): das Herbarium und der Schaum unter den Wasserfällen. */
+ @EventBusSubscriber(modid = KingdomsAtWar.MODID, value = Dist.CLIENT)
+ public final class GardenClient {
+     private GardenClient() {}
+@@ -16,4 +22,20 @@ public final class GardenClient {
+     static void handlers(RegisterClientPayloadHandlersEvent event) {
+         event.register(HerbariumPayload.TYPE, (payload, context) -> HerbariumScreen.open(payload));
+     }
++
++    @SubscribeEvent
++    static void onEntityTick(EntityTickEvent.Post event) {
++        if (!(event.getEntity() instanceof ButterfliesEntity flock) || !flock.level().isClientSide()) {
++            return;
++        }
++        Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
++        Vec3 along = flock.off(new Vec3(0.0, 0.0, -1.0));
++        for (Vec3 fall : GardenPlan.falls()) {
++            Vec3 at = flock.position().add(flock.off(fall));
++            double far = eye.distanceToSqr(at);
++            if (far < 44.0 * 44.0 && (far < 20.0 * 20.0 || flock.getRandom().nextInt(3) == 0)) {
++                WhaleSpray.fall(flock.getRandom(), at.x, at.y, at.z, along.x, along.z, 1.0);
++            }
++        }
++    }
+ }
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/WhaleSpray.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/WhaleSpray.java
+index 6501e770..06d9e2ea 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/WhaleSpray.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/client/sea/WhaleSpray.java
+@@ -52,6 +52,29 @@ public final class WhaleSpray implements WhaleShow {
+         }
+     }
+ 
++    /**
++     * Wo ein Wasserfall aufschlägt (die Hängenden Gärten): Schaum, der auf dem Becken auseinanderläuft, feine Tropfen und ein Hauch von Nebel. {@code x/y/z}: mitten im Strahl auf dem Wasser,
++     * {@code ox/oz}: wohin das Wasser läuft. Einmal je Tick aufgerufen.
++     */
++    public static void fall(RandomSource random, double x, double y, double z, double ox, double oz, double wide) {
++        ParticleStatus status = Minecraft.getInstance().options.particles().get();
++        if (status == ParticleStatus.MINIMAL || status == ParticleStatus.DECREASED && random.nextBoolean()) {
++            return;
++        }
++        double side = (random.nextDouble() - 0.5) * 2.0 * wide;
++        double px = x - oz * side;
++        double pz = z + ox * side;
++        if (random.nextInt(3) == 0) {
++            foam(px + ox * 0.35, y, pz + oz * 0.35, ox * 0.018 + random.nextGaussian() * 0.004, oz * 0.018 + random.nextGaussian() * 0.004, 0.10, 0.34, 30.0, 0);
++        }
++        if (random.nextInt(2) == 0) {
++            spray(px + ox * 0.3, y + 0.05, pz + oz * 0.3, ox * 0.03 + random.nextGaussian() * 0.02, 0.07 + random.nextDouble() * 0.06, oz * 0.03 + random.nextGaussian() * 0.02, 0.05, 0.11, 14.0, 0, y);
++        }
++        if (random.nextInt(7) == 0) {
++            mist(px + ox * 0.3, y + 0.15, pz + oz * 0.3, ox * 0.012, 0.012, oz * 0.012, 0.12, 0.42, 34.0, 0);
++        }
++    }
++
+     /** Weniger, wenn der Spieler es so eingestellt hat oder der Wal weit weg ist. */
+     private static int count(WhaleEntity whale, double wish) {
+         ParticleStatus status = Minecraft.getInstance().options.particles().get();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/ButterfliesEntity.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/ButterfliesEntity.java
+index f8b306d6..50794ef8 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/ButterfliesEntity.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/ButterfliesEntity.java
+@@ -2,8 +2,7 @@ package io.github.sirschrolli.kingdomsatwar.gardens;
+ 
+ import io.github.sirschrolli.kingdomsatwar.architect.WonderSite;
+ import io.github.sirschrolli.kingdomsatwar.registry.HangingGardens;
+-import io.github.sirschrolli.kingdomsatwar.registry.ModParticles;
+-import java.util.List;
++
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.particles.ColorParticleOption;
+ import net.minecraft.core.particles.ParticleTypes;
+@@ -16,7 +15,7 @@ import net.minecraft.util.Mth;
+ import net.minecraft.world.damagesource.DamageSource;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.EntityType;
+-import net.minecraft.world.entity.player.Player;
++
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.Rotation;
+ import net.minecraft.world.level.storage.ValueInput;
+@@ -26,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
+ 
+ /**
+  * Was in den Hängenden Gärten fliegt (seit 2.0): bei Tag Falter, bei Nacht Glühwürmchen – je mehr Beete blühen, desto mehr. Ein einziges Wesen; gezeichnet wird der ganze Schwarm in
+- * {@code client/renderer/gardens/ButterfliesRenderer}. Auf dem Bildschirm wehen von hier auch die Blütenblätter und der Dunst der Wasserfälle herüber.
++ * {@code client/renderer/gardens/ButterfliesRenderer}. Auf dem Bildschirm wehen von hier auch die Blütenblätter herüber, und {@code client/gardens/GardenClient} lässt die Wasserfälle schäumen.
+  */
+ public class ButterfliesEntity extends Entity {
+     private static final EntityDataAccessor<Byte> DATA_TURN = SynchedEntityData.defineId(ButterfliesEntity.class, EntityDataSerializers.BYTE);
+@@ -110,16 +109,11 @@ public class ButterfliesEntity extends Entity {
+         }
+         this.lit = (this.lit + 1) % 21;
+         this.look(this.lit);
+-        Player player = this.level().getNearestPlayer(this, 72.0);
+-        if (player == null) {
+-            return;
+-        }
+-        this.petals(player);
+-        this.mist(player);
++        this.petals();
+     }
+ 
+     /** Aus den Beeten weht hin und wieder ein Blütenblatt herüber. */
+-    private void petals(Player player) {
++    private void petals() {
+         int mask = this.blooms();
+         if (mask == 0 || this.random.nextInt(3) != 0) {
+             return;
+@@ -131,26 +125,7 @@ public class ButterfliesEntity extends Entity {
+         GardenPlan.Bed bed = GardenPlan.beds().get(number);
+         Bloom bloom = Bloom.ALL.get(number);
+         Vec3 at = this.position().add(this.off(bed.middle().add((this.random.nextDouble() - 0.5) * bed.wide(), bloom.tall() ? 1.7 : 0.8, (this.random.nextDouble() - 0.5) * bed.deep())));
+-        if (player.distanceToSqr(at) < 34.0 * 34.0) {
+-            this.level().addParticle(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF000000 | bloom.color), at.x, at.y, at.z, 0.0, 0.0, 0.0);
+-        }
+-    }
+-
+-    /** Wo das Wasser aufschlägt, steht ein feiner Dunst. */
+-    private void mist(Player player) {
+-        List<Vec3> falls = GardenPlan.falls();
+-        for (int i = 0; i < falls.size(); i++) {
+-            Vec3 at = this.position().add(this.off(falls.get(i)));
+-            double far = player.distanceToSqr(at);
+-            if (far > 40.0 * 40.0 || this.random.nextInt(far < 18.0 * 18.0 ? 2 : 5) != 0) {
+-                continue;
+-            }
+-            Vec3 along = this.off(new Vec3((this.random.nextDouble() - 0.5) * 2.0, 0.0, -0.15 - this.random.nextDouble() * 0.6));
+-            this.level().addParticle(ParticleTypes.SPLASH, at.x + along.x, at.y + 0.1, at.z + along.z, along.x * 0.1, 0.1, along.z * 0.1);
+-            if (this.random.nextInt(4) == 0) {
+-                this.level().addParticle(ModParticles.SEA_MIST.get(), at.x + along.x, at.y + 0.15 + this.random.nextDouble() * 0.3, at.z + along.z, along.x * 0.02, 0.012, along.z * 0.02);
+-            }
+-        }
++        this.level().addParticle(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF000000 | bloom.color), at.x, at.y, at.z, 0.0, 0.0, 0.0);
+     }
+ 
+     public AABB stands() {
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenPlan.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenPlan.java
+index b6beb60f..b50d3fcf 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenPlan.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gardens/GardenPlan.java
+@@ -127,14 +127,15 @@ public final class GardenPlan {
+         return benches;
+     }
+ 
+-    /** Wo das Wasser aufschlägt: links und rechts der Treppe, je Terrasse eine Stelle (die Mitte zwischen den beiden Strahlen). */
++    private static final List<Vec3> FALLS = List.of(fall(-6.5, 0), fall(6.5, 0), fall(-6.5, 1), fall(6.5, 1), fall(-6.5, 2), fall(6.5, 2), fall(-6.5, 3), fall(6.5, 3));
++
++    private static Vec3 fall(double x, int step) {
++        return new Vec3(x, (step == 0 ? 1.0 : step * HIGH) - 0.11, STEPS[step][1] - 1.0);
++    }
++
++    /** Wo das Wasser aufschlägt: links und rechts der Treppe, je Terrasse eine Stelle (die Mitte zwischen den beiden Strahlen, auf dem Wasserspiegel des Beckens). */
+     public static List<Vec3> falls() {
+-        List<Vec3> out = new ArrayList<>();
+-        for (int i = 0; i < STEPS.length; i++) {
+-            out.add(new Vec3(-6.5, i == 0 ? 1.0 : i * HIGH, STEPS[i][1] - 1.0));
+-            out.add(new Vec3(6.5, i == 0 ? 1.0 : i * HIGH, STEPS[i][1] - 1.0));
+-        }
+-        return out;
++        return FALLS;
+     }
+ 
+     /** Ist diese Stelle der Zeichnung irgendwo in den Gärten, auf dem Platz davor oder gleich daneben? */
 diff --git a/src/main/resources/assets/kingdomsatwar/creator/wunder_gaerten.stage b/src/main/resources/assets/kingdomsatwar/creator/wunder_gaerten.stage
 index 324d37601056ca2697962bbe6f25daf5b646abf5..28cfadd1615e06cdf13e4d21688c17253f765e11 100644
 GIT binary patch
