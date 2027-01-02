@@ -854,12 +854,25 @@ index db429238..56977595 100644
          }
          if (this.deathTime >= DEATH_TICKS && !this.isRemoved()) {
              this.bossBar.removeAllPlayers();
+diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/AmbienceGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/AmbienceGameTests.java
+index 6601da1e..27fd9076 100644
+--- a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/AmbienceGameTests.java
++++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/AmbienceGameTests.java
+@@ -148,7 +148,7 @@ final class AmbienceGameTests {
+                         && io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.themeOf("raid.kingdomsatwar.x") == null,
+                 "Zuordnung der Leisten falsch");
+         List<String> pieces = io.github.sirschrolli.kingdomsatwar.world.music.BattleThemes.pieces();
+-        helper.assertTrue(pieces.size() == 13 && Set.copyOf(pieces).size() == 13, "Zwölf Stücke und ein Siegesklang erwartet: " + pieces);
++        helper.assertTrue(pieces.size() == 15 && Set.copyOf(pieces).size() == 15, "Vierzehn Stücke und ein Siegesklang erwartet: " + pieces);
+         for (String piece : pieces) {
+             helper.assertTrue(sounds.has(piece), "Stück fehlt in sounds.json: " + piece);
+             for (JsonElement element : sounds.getAsJsonObject(piece).getAsJsonArray("sounds")) {
 diff --git a/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/IridiaGameTests.java b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/IridiaGameTests.java
 new file mode 100644
-index 00000000..8cfacab8
+index 00000000..10046436
 --- /dev/null
 +++ b/src/main/java/io/github/sirschrolli/kingdomsatwar/gametest/IridiaGameTests.java
-@@ -0,0 +1,369 @@
+@@ -0,0 +1,371 @@
 +package io.github.sirschrolli.kingdomsatwar.gametest;
 +
 +import static io.github.sirschrolli.kingdomsatwar.gametest.ModGameTests.TEST_FUNCTIONS;
@@ -937,6 +950,7 @@ index 00000000..8cfacab8
 +            this.ground = TownGameTests.ground(helper);
 +            this.boss = Iridia.IRIDIA.get().create(this.level, EntitySpawnReason.EVENT);
 +            this.hero = MageGameTests.survivalPlayer(helper);
++            this.hero.connection.markClientLoaded();                                              // (sonst ist er unverwundbar wie ein Spieler, der gerade erst lädt)
 +            this.hero.getAttribute(Attributes.MAX_HEALTH).setBaseValue(600.0);
 +            this.set(12.0, 30.0);
 +            this.level.addFreshEntity(this.boss);
@@ -1141,6 +1155,7 @@ index 00000000..8cfacab8
 +        }
 +        ServerPlayer hero = MageGameTests.survivalPlayer(helper);
 +        ServerPlayer friend = MageGameTests.survivalPlayer(helper);
++        hero.connection.markClientLoaded();
 +        Vec3 home = helper.absoluteVec(new Vec3(20.5, TownGameTests.ground(helper), 20.5));
 +        hero.snapTo(home.x, home.y, home.z, 0.0f, 0.0f);
 +        friend.snapTo(home.x + 1.5, home.y, home.z, 0.0f, 0.0f);
