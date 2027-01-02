@@ -117,6 +117,11 @@ public final class ModAttachments {
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.Book::new)
                     .serialize(io.github.sirschrolli.kingdomsatwar.war.feud.Feuds.Book.CODEC.fieldOf("feuds")).build());
 
+    /** Welche Reiche untergegangen sind, was an ihre Stelle trat, und wie fest die anderen stehen (seit 2.0, an der Oberwelt). */
+    public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.fall.Successions.Book>> SUCCESSIONS = ATTACHMENTS.register("successions",
+            () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.fall.Successions.Book::new)
+                    .serialize(io.github.sirschrolli.kingdomsatwar.war.fall.Successions.Book.CODEC.fieldOf("successions")).build());
+
     /** Welche Burg gerade belagert wird und wie es dort steht (seit 2.0, Teil 10, an der Oberwelt). */
     public static final Supplier<AttachmentType<io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.Book>> LEAGUERS = ATTACHMENTS.register("leaguers",
             () -> AttachmentType.builder(io.github.sirschrolli.kingdomsatwar.war.leaguer.Leaguers.Book::new)

@@ -169,6 +169,9 @@ public class RealmEnvoyEntity extends PathfinderMob implements io.github.sirschr
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (this.tickCount % 40 == 5) {
+            io.github.sirschrolli.kingdomsatwar.war.fall.Successions.convert(level, this);     // (vielleicht dient er inzwischen einem anderen Reich)
+        }
         if (this.gesture() != NONE && this.tickCount >= this.free) {
             this.entityData.set(DATA_GESTURE, this.gestureCount() << 4);
         }

@@ -1117,6 +1117,9 @@ public class RealmWarriorEntity extends Monster implements io.github.sirschrolli
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (this.tickCount % 40 == 5 && !io.github.sirschrolli.kingdomsatwar.war.fall.Successions.convert(level, this)) {
+            return;                                                                            // (sein Reich gibt es nicht mehr)
+        }
         if (this.yielded > 0) {
             // er kniet (zum Spieler hin, dem er sich ergeben hat), bis er abzieht
             this.setTarget(null);

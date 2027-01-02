@@ -191,6 +191,29 @@ public final class Embargoes {
         }
     }
 
+    /** Wie viele gerade nicht mit diesem Reich handeln (jeder, der es sperrt, und jedes Reich, das mitmacht). */
+    public static int against(MinecraftServer server, Realm realm) {
+        int sum = 0;
+        for (Embargo embargo : EmbassyBook.of(server).embargoes) {
+            sum += embargo.realm.equals(realm.id()) ? 1 + embargo.friends.size() : 0;
+        }
+        return sum;
+    }
+
+    /** Das gesperrte Reich ist daran (oder an etwas anderem) zerbrochen. */
+    static void fell(MinecraftServer server, Realm old) {
+        for (Embargo embargo : List.copyOf(EmbassyBook.of(server).embargoes)) {
+            embargo.friends.remove(old.id());
+            if (embargo.realm.equals(old.id())) {
+                ServerPlayer host = server.getPlayerList().getPlayer(embargo.host);
+                if (host != null) {
+                    host.sendSystemMessage(Component.translatable("embargo.kingdomsatwar.broken", old.shortName()).withStyle(ChatFormatting.GOLD));
+                }
+                end(server, embargo);
+            }
+        }
+    }
+
     private static void end(MinecraftServer server, Embargo embargo) {
         EmbassyBook.of(server).embargoes.remove(embargo);
         EmbassyBook.save(server);

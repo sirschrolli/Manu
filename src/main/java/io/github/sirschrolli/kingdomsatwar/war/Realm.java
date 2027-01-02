@@ -176,9 +176,11 @@ public final class Realm implements StringRepresentable {
     /** Der Startwert der Eigenschaften (nur bei den kleineren Reichen). */
     private final long seed;
     private final RealmNames.@Nullable Names names;
+    /** Aus welchem Reich dieses hervorging (seit 2.0, {@link #successor}); {@code null}: Es war schon immer da. */
+    private final @Nullable Realm origin;
 
     private Realm(int index, String id, DyeColor field, DyeColor charge, DyeColor border, int color, @Nullable String emblem, List<Layer> layers,
-            Kind kind, Seat seat, Trait strength, Trait weakness, int cellX, int cellZ, long seed, RealmNames.@Nullable Names names) {
+            Kind kind, Seat seat, Trait strength, Trait weakness, int cellX, int cellZ, long seed, RealmNames.@Nullable Names names, @Nullable Realm origin) {
         this.index = index;
         this.id = id;
         this.field = field;
@@ -195,11 +197,12 @@ public final class Realm implements StringRepresentable {
         this.cellZ = cellZ;
         this.seed = seed;
         this.names = names;
+        this.origin = origin;
     }
 
     private static Realm great(int index, String id, DyeColor field, DyeColor charge, DyeColor border, int color, String emblem, Kind kind,
             Trait strength, Trait weakness) {
-        return new Realm(index, id, field, charge, border, color, emblem, List.of(), kind, Seat.STRONGHOLD, strength, weakness, 0, 0, 0L, null);
+        return new Realm(index, id, field, charge, border, color, emblem, List.of(), kind, Seat.STRONGHOLD, strength, weakness, 0, 0, 0L, null, null);
     }
 
     /** Ein kleineres Reich im Feld ({@code cellX}, {@code cellZ}) mit dem Startwert {@code seed} (aus dem Startwert der Welt). */
@@ -209,8 +212,32 @@ public final class Realm implements StringRepresentable {
         return LESSER.computeIfAbsent(id, key -> {
             RealmNames.Spec spec = RealmNames.generate(cellX, cellZ, check);
             return new Realm(-1, key, spec.field(), spec.charge(), spec.border(), spec.color(), null, spec.layers(), spec.kind(), spec.seat(),
-                    spec.strength(), spec.weakness(), cellX, cellZ, check, spec.names());
+                    spec.strength(), spec.weakness(), cellX, cellZ, check, spec.names(), null);
         });
+    }
+
+    /**
+     * Ein neues Reich, das auf den Trümmern eines kleineren entsteht (seit 2.0, {@link io.github.sirschrolli.kingdomsatwar.war.fall.Successions}): anderer Name, andere Farben, anderes Wappen, andere
+     * Stärken – aber dieselbe Burg. In seiner Kennung steht deshalb vorn, aus welchem Reich es hervorging.
+     */
+    public static Realm successor(Realm before, long seed) {
+        Realm root = before.origin();
+        long check = seed & 0xFFFFFFFFL;
+        return LESSER.computeIfAbsent(root.id + "_" + Long.toHexString(check), key -> {
+            RealmNames.Spec spec = RealmNames.successor(root, check);
+            return new Realm(-1, key, spec.field(), spec.charge(), spec.border(), spec.color(), null, spec.layers(), spec.kind(), root.seat,
+                    spec.strength(), spec.weakness(), root.cellX, root.cellZ, check, spec.names(), root);
+        });
+    }
+
+    /** Heißen beide gleich? */
+    public boolean namesake(Realm other) {
+        return this.names != null && other.names != null && this.names.place().equals(other.names.place());
+    }
+
+    /** Das Reich, das diese Burg einst baute (meistens es selbst): Nach ihm richten sich Bauplan und Bauweise. */
+    public Realm origin() {
+        return this.origin == null ? this : this.origin;
     }
 
     /** Die vier großen Reiche (mit Stammburg), in fester Reihenfolge. */
@@ -367,9 +394,10 @@ public final class Realm implements StringRepresentable {
         }
         if (id.startsWith("r_")) {
             String[] parts = id.split("_");
-            if (parts.length == 4) {
+            if (parts.length == 4 || parts.length == 5) {
                 try {
-                    return lesser(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Long.parseLong(parts[3], 16));
+                    Realm root = lesser(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Long.parseLong(parts[3], 16));
+                    return parts.length == 4 ? root : successor(root, Long.parseLong(parts[4], 16));
                 } catch (NumberFormatException ignored) {
                     // unten: Eisenmark
                 }

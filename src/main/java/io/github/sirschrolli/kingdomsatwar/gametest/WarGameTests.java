@@ -77,9 +77,14 @@ final class WarGameTests {
      */
     /** Eine Stammburg weit draußen bauen (Chunks laden, dann Chunk für Chunk errichten wie bei der Weltgenerierung). */
     static RealmCastlePiece buildCastle(GameTestHelper helper, Realm realm, Rotation rotation, int dx, int dz) {
+        return buildCastle(helper, realm, rotation, dx, dz, helper.getLevel().getSeaLevel() + 20);
+    }
+
+    /** ({@code y}: die oberste Schicht des Hofs. Die Prüfwelt ist flach bis y = 3; was tiefer liegt, hat noch Erde über dem Hof.) */
+    static RealmCastlePiece buildCastle(GameTestHelper helper, Realm realm, Rotation rotation, int dx, int dz, int y) {
         ServerLevel level = helper.getLevel();
         BlockPos base = helper.absolutePos(BlockPos.ZERO);
-        BlockPos center = new BlockPos(base.getX() + dx, level.getSeaLevel() + 20, base.getZ() + dz);
+        BlockPos center = new BlockPos(base.getX() + dx, y, base.getZ() + dz);
         RealmCastlePiece piece = new RealmCastlePiece(realm, center, rotation, 4242L);
         BoundingBox box = piece.getBoundingBox();
         for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {

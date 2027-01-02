@@ -675,6 +675,7 @@ public final class RealmRaids {
                 level.addFreshEntity(item);
             }
         }
+        io.github.sirschrolli.kingdomsatwar.war.fall.Hold.shake(level, raid.realm, 8, io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Cause.DEFEAT);
         message(level, raid, Component.translatable("raid.kingdomsatwar.victory", raid.realm.shortName(), silver).withStyle(ChatFormatting.GREEN));
         // seit 1.0 Beta 17 ein Strich für jeden, der in der Nähe des Banners stand (Fortschritt „Nicht mit mir“)
         for (ServerPlayer defender : level.players()) {

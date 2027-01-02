@@ -295,7 +295,8 @@ public final class RealmBorders {
             return town == null ? Component.translatable("border.kingdomsatwar.unknown")
                     : Component.translatable("border.kingdomsatwar.town", town.name(), town.ownerName()).withStyle(ChatFormatting.GOLD);
         }
-        return Realm.byId(side).displayName();
+        // (das Reich von damals gibt es vielleicht nicht mehr)
+        return io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(Realm.byId(side)).displayName();
     }
 
     private static @Nullable Town town(ServerLevel level, String side) {
@@ -342,7 +343,7 @@ public final class RealmBorders {
             if (side.isEmpty() || side.startsWith(BorderStoneBlockEntity.TOWN_PREFIX)) {
                 continue;
             }
-            Realm realm = Realm.byId(side);
+            Realm realm = io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(Realm.byId(side));
             if (!out.contains(realm) && !(state.isConquered(realm) && player.getUUID().equals(state.conqueror(realm)))) {
                 out.add(realm);
             }

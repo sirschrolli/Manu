@@ -96,6 +96,13 @@ public final class Captains {
         };
     }
 
+    /** Sein Reich gibt es nicht mehr (seit 2.0): Wer ihm diente, zieht in die Fremde. */
+    public static void leave(ServerLevel level, Realm realm) {
+        book(level).all.removeIf(c -> c.realm.equals(realm) && c.status != Captain.Status.FALLEN && c.status != Captain.Status.HIRED);
+        book(level).vacant.remove(realm.id());
+        save(level);
+    }
+
     /** Wer diesem Reich gerade dient (die Gefallenen und die Übergelaufenen nicht). */
     public static List<Captain> serving(ServerLevel level, Realm realm) {
         return book(level).all.stream().filter(c -> c.realm.equals(realm) && c.status != Captain.Status.FALLEN && c.status != Captain.Status.HIRED).toList();

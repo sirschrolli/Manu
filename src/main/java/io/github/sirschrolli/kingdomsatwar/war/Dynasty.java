@@ -245,6 +245,7 @@ public final class Dynasty {
         throne.fate = RealmState.Fate.DEAD;
         plan(throne, RealmState.Plan.HEIR, level.getGameTime(), HEIR, level.getRandom());
         state.save(level);
+        io.github.sirschrolli.kingdomsatwar.war.fall.Hold.shake(level, lord.realm(), 38, io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Cause.RULER);
     }
 
     // =====================================================================================
@@ -304,6 +305,7 @@ public final class Dynasty {
         throne.fate = RealmState.Fate.DEAD;
         plan(throne, RealmState.Plan.HEIR, level.getGameTime(), HEIR, level.getRandom());
         state.save(level);
+        io.github.sirschrolli.kingdomsatwar.war.fall.Hold.shake(level, realm, 38, io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Cause.RULER);
         player.sendSystemMessage(Component.translatable("dynasty.kingdomsatwar.handed_over", lord.rulerName(), Coins.format(amount)).withStyle(ChatFormatting.GREEN));
         lord.leave(level);
     }
@@ -449,6 +451,11 @@ public final class Dynasty {
         state.save(level);
     }
 
+    /** Der Herrscher dieses Reichs, wie er leibt und lebt (noch nicht in der Welt) – für seinen Einzug in die Burg ({@link io.github.sirschrolli.kingdomsatwar.war.fall.Takeover}). */
+    public static @Nullable RealmLordEntity ruler(ServerLevel level, Realm realm) {
+        return lord(level, realm);
+    }
+
     private static @Nullable RealmLordEntity lord(ServerLevel level, Realm realm) {
         if (!(ModEntities.REALM_WARRIORS.get(WarriorRole.LORD).get().create(level, EntitySpawnReason.EVENT) instanceof RealmLordEntity lord)) {
             return null;
@@ -468,7 +475,7 @@ public final class Dynasty {
         Realm realm = piece.realm();
         RealmState state = RealmState.of(level);
         RealmState.Throne throne = state.throne(realm);
-        if (!throne.vacant || state.isConquered(realm) || state.isLordFallen(realm) || RealmRaids.led(level, realm)) {
+        if (!throne.vacant || state.isConquered(realm) || state.isLordFallen(realm) || RealmRaids.led(level, realm) || io.github.sirschrolli.kingdomsatwar.war.fall.Takeover.awaits(level, realm)) {
             return null;
         }
         BlockPos seat = null;

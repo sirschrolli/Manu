@@ -769,6 +769,7 @@ public final class WarPlans {
 
     /** Geschlagen: Kriegskasse, Ruhm – und ihre Burgen stehen eine Weile fast leer. */
     static void win(ServerLevel level, War war, Town town) {
+        war.allies.forEach(realm -> io.github.sirschrolli.kingdomsatwar.war.fall.Hold.shake(level, realm, 18, io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Cause.DEFEAT));
         int silver = 10 + war.total / 6;
         List<ItemStack> loot = List.of(new ItemStack(Coin.SILVER.item(), Math.min(64, silver)), new ItemStack(Coin.GOLD.item(), Math.max(1, war.total / 70)),
                 new ItemStack(Items.IRON_INGOT, 24), new ItemStack(ModItems.STEEL_INGOT.get(), 8), new ItemStack(Items.EMERALD, 8), new ItemStack(ModItems.GEMSTONE.get(), 3),

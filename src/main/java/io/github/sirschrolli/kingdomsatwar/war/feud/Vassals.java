@@ -109,8 +109,8 @@ public final class Vassals {
         all.addAll(book.painted.keySet());
         for (Realm realm : all.stream().distinct().toList()) {
             Realm lord = book.lords.getOrDefault(realm, realm);
-            if (book.painted.getOrDefault(realm, realm).equals(lord)) {
-                continue;
+            if (book.painted.getOrDefault(realm, realm).equals(lord) || io.github.sirschrolli.kingdomsatwar.war.fall.Takeover.awaits(level, realm)) {
+                continue;                                                                      // (wo ein neuer Herrscher gleich Einzug hält, wechseln die Banner vor aller Augen)
             }
             RealmCastlePiece piece = RealmWar.castle(overworld, realm);
             if (piece == null || !loaded(overworld, piece.getBoundingBox())) {
@@ -134,7 +134,7 @@ public final class Vassals {
         refresh(level);
     }
 
-    private static boolean loaded(ServerLevel level, BoundingBox box) {
+    public static boolean loaded(ServerLevel level, BoundingBox box) {
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                 if (!level.hasChunk(x, z)) {
@@ -147,31 +147,49 @@ public final class Vassals {
 
     /** Tauscht alle Banner in diesem Kasten gegen die eines Reichs. */
     static int paint(ServerLevel level, BoundingBox box, Realm realm) {
-        var arms = realm.banner(level.registryAccess()).getOrDefault(DataComponents.BANNER_PATTERNS, net.minecraft.world.level.block.entity.BannerPatternLayers.EMPTY);
         int count = 0;
+        for (BlockPos pos : banners(level, box)) {
+            count += paint(level, pos, realm) ? 1 : 0;
+        }
+        return count;
+    }
+
+    /** Wo in diesem Kasten (er muss geladen sein) Banner hängen oder stehen. */
+    public static List<BlockPos> banners(ServerLevel level, BoundingBox box) {
+        List<BlockPos> out = new ArrayList<>();
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                 LevelChunk chunk = level.getChunk(x, z);
-                for (Map.Entry<BlockPos, BlockEntity> entry : List.copyOf(chunk.getBlockEntities().entrySet())) {
-                    BlockPos pos = entry.getKey();
-                    if (entry.getValue() instanceof BannerBlockEntity && box.isInside(pos) && level.getBlockState(pos).getBlock() instanceof AbstractBannerBlock) {
-                        BlockState old = level.getBlockState(pos);
-                        BlockState next = old.getBlock() instanceof WallBannerBlock
-                                ? realm.wallBanner().defaultBlockState().setValue(WallBannerBlock.FACING, old.getValue(WallBannerBlock.FACING))
-                                : old.hasProperty(BannerBlock.ROTATION) ? realm.standingBanner().defaultBlockState().setValue(BannerBlock.ROTATION, old.getValue(BannerBlock.ROTATION)) : null;
-                        if (next == null) {
-                            continue;
-                        }
-                        level.setBlock(pos, next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-                        if (level.getBlockEntity(pos) instanceof BannerBlockEntity banner) {
-                            dress(level, pos, banner, arms);
-                        }
-                        count++;
+                for (Map.Entry<BlockPos, BlockEntity> entry : chunk.getBlockEntities().entrySet()) {
+                    if (entry.getValue() instanceof BannerBlockEntity && box.isInside(entry.getKey()) && level.getBlockState(entry.getKey()).getBlock() instanceof AbstractBannerBlock) {
+                        out.add(entry.getKey().immutable());
                     }
                 }
             }
         }
-        return count;
+        return out;
+    }
+
+    /** Dieses eine Banner trägt jetzt Farben und Wappen dieses Reichs. {@code false}: Dort ist gar keins. */
+    public static boolean paint(ServerLevel level, BlockPos pos, Realm realm) {
+        BlockState old = level.getBlockState(pos);
+        BlockState next = old.getBlock() instanceof WallBannerBlock ? realm.wallBanner().defaultBlockState().setValue(WallBannerBlock.FACING, old.getValue(WallBannerBlock.FACING))
+                : old.getBlock() instanceof AbstractBannerBlock && old.hasProperty(BannerBlock.ROTATION)
+                        ? realm.standingBanner().defaultBlockState().setValue(BannerBlock.ROTATION, old.getValue(BannerBlock.ROTATION)) : null;
+        if (next == null) {
+            return false;
+        }
+        level.setBlock(pos, next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        if (level.getBlockEntity(pos) instanceof BannerBlockEntity banner) {
+            dress(level, pos, banner, realm.banner(level.registryAccess()).getOrDefault(DataComponents.BANNER_PATTERNS, net.minecraft.world.level.block.entity.BannerPatternLayers.EMPTY));
+        }
+        return true;
+    }
+
+    /** In dieser Burg hängen jetzt überall die eigenen Banner (jemand hat sie schon einzeln getauscht). */
+    public static void painted(ServerLevel level, Realm realm) {
+        Feuds.book(level).painted.remove(realm);
+        Feuds.save(level);
     }
 
     private static void dress(ServerLevel level, BlockPos pos, BannerBlockEntity banner, net.minecraft.world.level.block.entity.BannerPatternLayers arms) {

@@ -63,7 +63,7 @@ final class EmbassyLang {
         text.add("embargo.kingdomsatwar.won.2", "%s has given in. You are now allies.", "%s hat nachgegeben. Ihr seid jetzt Verbündete.");
 
         // ---- Schmuggler
-        text.add("smuggler.kingdomsatwar.name", "Hooded figure", "Vermummte Gestalt");
+        text.add("smuggler.kingdomsatwar.name", "Hooded man", "Vermummter");
         text.add("smuggler.kingdomsatwar.title", "Smugglers", "Schmuggler");
         text.add("smuggler.kingdomsatwar.role", "in the middle of the night", "mitten in der Nacht");
         text.add("smuggler.kingdomsatwar.ask", "Psst! Not so loud! We … we are just taking a walk. With a crate. To %s. Surely we can settle this?", "Pst! Nicht so laut! Wir … wir gehen nur spazieren. Mit einer Kiste. Nach %s. Da lässt sich doch bestimmt etwas machen?");
@@ -123,7 +123,7 @@ final class EmbassyLang {
                 "Zu Hause durfte ich den Rittern beim Üben zusehen. Wie gern hätte ich so etwas: %s.");
         text.add("ward.kingdomsatwar.wish.item.clever", "The evenings are long, and I want to write down everything I learn here. For that I need: %s.",
                 "Die Abende sind lang, und ich will alles aufschreiben, was ich hier lerne. Dafür brauche ich: %s.");
-        text.add("ward.kingdomsatwar.wish.item.merry", "Do you know what would make this day perfect? %s!", "Weißt du, was diesen Tag vollkommen machen würde? %s!");
+        text.add("ward.kingdomsatwar.wish.item.merry", "Do you know what would make this day perfect? I will only say: %s!", "Weißt du, was diesen Tag vollkommen machen würde? Ich sage nur: %s!");
         text.add("ward.kingdomsatwar.wish.sight", "Everyone tells me about it, but nobody takes me there. Will you show it to me? %s", "Alle erzählen mir davon, aber keiner nimmt mich mit. Zeigst du es mir? %s");
         text.add("ward.kingdomsatwar.wish.story.brave", "Tell me a story from your life! But a real one, with swords, please.", "Erzähl mir etwas aus deinem Leben! Aber etwas Richtiges, mit Schwertern, bitte.");
         text.add("ward.kingdomsatwar.wish.story.clever", "Tell me something about yourself. I always wonder how one begins with nothing and ends up with a town.",

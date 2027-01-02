@@ -202,7 +202,7 @@ public record CastleStyle(
             case ARID -> ARID_STYLES;
             default -> TEMPERATE_STYLES;
         };
-        long mix = (realm.seed() + 0x632BE59BD9B4E019L) * 0x9E3779B97F4A7C15L;
+        long mix = (realm.origin().seed() + 0x632BE59BD9B4E019L) * 0x9E3779B97F4A7C15L;
         return pool[(int) Math.floorMod(mix >>> 33, (long) pool.length)];
     }
 }

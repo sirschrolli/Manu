@@ -247,7 +247,8 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
             Component note = line.price() < 0 ? Component.translatable("gui.kingdomsatwar.envoy.receive", Coins.format(-line.price()))
                     .append(line.note().getString().isEmpty() ? Component.empty() : Component.literal(" · ").append(line.note())) : line.note();
             if (!note.getString().isEmpty()) {
-                Parchment.fitted(g, this.font, note, ix + 20, ry + 11, textW, line.enabled() ? ArmyWidgets.MUTED : ArmyWidgets.BAD);
+                // (ohne die Farben der Münzen: Silber ist auf Pergament nicht zu lesen)
+                Parchment.fitted(g, this.font, Component.literal(note.getString()), ix + 20, ry + 11, textW, line.enabled() ? ArmyWidgets.MUTED : ArmyWidgets.BAD);
             }
         }
         if (offers.size() > VISIBLE) {
@@ -284,7 +285,12 @@ public class EnvoyScreen extends Screen implements UiTheme.ParchmentStyle {
             return Component.translatable("gui.kingdomsatwar.envoy.situation.war", this.view.losses());
         }
         Component base = Component.translatable("gui.kingdomsatwar.envoy.situation." + standing);
-        return this.view.tributary() ? base.copy().append(" · ").append(Component.translatable("gui.kingdomsatwar.envoy.situation.tributary")) : base;
+        if (this.view.tributary()) {
+            base = base.copy().append(" · ").append(Component.translatable("gui.kingdomsatwar.envoy.situation.tributary"));
+        }
+        // (seit 2.0 kann ein Reich auch zerfallen: Ob es wankt, merkt man bei Hofe zuerst)
+        return this.view.hold() == 0 ? base : base.copy().append(Component.literal(" · ").withColor(ArmyWidgets.MUTED))
+                .append(Component.translatable("fall.kingdomsatwar.hold." + io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Mood.of(this.view.hold()).id()).withColor(ArmyWidgets.BAD));
     }
 
     private int standingColor() {

@@ -110,6 +110,15 @@ public final class Pledges {
     }
 
     /** Für Prüfungen: Die Zeit ist um. */
+    /** In den Wirren achtet niemand auf ihn: Er kommt gleich heim. */
+    static void fell(MinecraftServer server, Realm old) {
+        for (Pledge pledge : java.util.List.copyOf(EmbassyBook.of(server).pledges)) {
+            if (pledge.realm().equals(old.id())) {
+                hurry(server, pledge.host(), old);
+            }
+        }
+    }
+
     public static void hurry(MinecraftServer server, UUID host, Realm realm) {
         Pledge pledge = of(server, host, realm);
         if (pledge != null) {

@@ -49,7 +49,7 @@ public class MessengerEntity extends RealmEnvoyEntity {
         this.side = side;
         this.seeks = to.getUUID();
         this.setRealm(feud.realm(side));
-        this.setCustomName(Component.translatable("feud.kingdomsatwar.messenger", feud.realm(side).shortName()));
+        this.setCustomName(Component.translatable("feud.kingdomsatwar.messenger", feud.called(side)));
         this.setCustomNameVisible(true);
     }
 

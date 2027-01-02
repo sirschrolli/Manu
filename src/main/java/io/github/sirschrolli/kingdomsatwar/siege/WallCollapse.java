@@ -84,6 +84,15 @@ public final class WallCollapse {
     // Was an den Burgen zu Bruch ging
     // =====================================================================================
 
+    /** In dieser Burg herrscht jetzt ein anderes Reich (seit 2.0): Ihre Mauern sind noch genauso kaputt. */
+    public static void succeed(ServerLevel level, Realm old, Realm now) {
+        Damage damage = scars(level).castles.remove(old.id());
+        if (damage != null) {
+            scars(level).castles.put(now.id(), damage);
+            save(level);
+        }
+    }
+
     /** Der Schaden an einer Burg: was wo einmal stand, und wann sie zuletzt getroffen wurde. */
     static final class Damage {
         private static final Codec<Damage> CODEC = RecordCodecBuilder.create(i -> i.group(

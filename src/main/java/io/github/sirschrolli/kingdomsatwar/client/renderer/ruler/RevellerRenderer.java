@@ -308,7 +308,7 @@ public class RevellerRenderer extends CivilRenderer<RevellerEntity> {
         stack.translate(at.x, at.y, at.z);
         stack.rotate(Axis.ZP.rotationDegrees(180.0f + state.swing * 7.0f));                     // (im Modell zeigt y nach unten)
         stack.rotate(Axis.XP.rotationDegrees(state.swing * 9.0f));
-        stack.translate(0.0f, -RING * LAMP, 0.0f);
+        stack.translate(0.0f, -RING * LAMP - 0.055f, 0.0f);                                     // (sonst verschwände der Ring ganz in der Faust)
         stack.pushPose();
         stack.scale(LAMP, LAMP, LAMP);
         state.lamp.submit(stack, collector, LightCoordsUtil.pack(14, 0), OverlayTexture.NO_OVERLAY, state.outlineColor);

@@ -86,8 +86,9 @@ public class RealmCastlePiece extends StructurePiece implements net.neoforged.ne
         tag.putInt("Climate", this.climate.ordinal());
     }
 
+    /** Das Reich, das heute in dieser Burg herrscht (gebaut hat sie vielleicht ein anderes, das es nicht mehr gibt). */
     public Realm realm() {
-        return this.realm;
+        return io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(this.realm);
     }
 
     /** Der Bauplan dieser Burg (Banner, Thron, Schatztruhe, Posten). */
@@ -159,7 +160,7 @@ public class RealmCastlePiece extends StructurePiece implements net.neoforged.ne
         }
         VillageBuilder builder = new VillageBuilder(level, chunkBB, this.center, this.rotation, this.seed);
         // die kleineren Reiche haben kargere Truhen (es gibt viele davon), Reiche mit kargen Vorräten wenig zu essen
-        this.plan.build(builder, this.realm, this.style(), this.climate,
+        this.plan.build(builder, this.realm(), this.style(), this.climate,
                 this.realm.great() ? ModLootTables.REALM_TREASURY : ModLootTables.REALM_LESSER_TREASURY,
                 this.realm.great() ? ModLootTables.REALM_ARMORY : ModLootTables.REALM_LESSER_ARMORY,
                 this.realm.has(Realm.Trait.HUNGRY) ? ModLootTables.REALM_MEAGRE_STORES : ModLootTables.REALM_STORES);
@@ -174,18 +175,19 @@ public class RealmCastlePiece extends StructurePiece implements net.neoforged.ne
     /** Die Besatzung: auf jeden Posten in diesem Chunk ein Krieger des Reichs. */
     private void spawnGarrison(WorldGenLevel level, BoundingBox chunkBB) {
         RandomSource random = RandomSource.create(this.seed ^ chunkBB.minX() * 341873128712L ^ chunkBB.minZ() * 132897987541L);
-        for (RealmCastle.Post post : this.plan.garrison(this.realm)) {
+        Realm realm = this.realm();
+        for (RealmCastle.Post post : this.plan.garrison(realm)) {
             BlockPos pos = this.world(new BlockPos(post.x(), post.y(), post.z()));
             if (!chunkBB.isInside(pos)) {
                 continue;
             }
             // seit 2.0 stehen auf den Posten auch die Lieblingstruppen des Reichs
-            WarriorRole role = io.github.sirschrolli.kingdomsatwar.war.Muster.post(this.realm, post.role(), random);
+            WarriorRole role = io.github.sirschrolli.kingdomsatwar.war.Muster.post(realm, post.role(), random);
             RealmWarriorEntity warrior = ModEntities.REALM_WARRIORS.get(role).get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
             if (warrior == null) {
                 continue;
             }
-            warrior.setRealm(this.realm);
+            warrior.setRealm(realm);
             // Herrscher und Ritter schauen zum Eingang des Saals (in Burgkoordinaten nach Süden), die anderen irgendwohin
             float yaw = role == WarriorRole.LORD || role == WarriorRole.KNIGHT || role == WarriorRole.GUARD ? this.southYaw() : random.nextFloat() * 360.0f;
             warrior.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0f);

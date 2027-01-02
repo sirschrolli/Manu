@@ -591,6 +591,24 @@ public final class RealmState {
         return this.entry(realm).pacts.get(player);
     }
 
+    /**
+     * Seit 2.0: Das Reich {@code old} ist untergegangen, {@code now} tritt an seine Stelle. Was zur Burg gehört, erbt es (wo sie steht, wer im Kerker sitzt, wann Nachschub kam); Kriege, Verträge und
+     * der alte Herrscher sind Geschichte. Auf dem Thron sitzt noch niemand: Der neue Herrscher hält erst Einzug.
+     */
+    public void succeed(Realm old, Realm now) {
+        Entry before = this.entries.remove(old);
+        Entry next = this.entry(now);
+        if (before != null) {
+            next.castle = before.castle;
+            next.rotation = before.rotation;
+            next.prisoners.putAll(before.prisoners);
+            next.lastReinforcement = before.lastReinforcement;
+            next.envoyGone = before.envoyGone;
+            next.fallen = before.fallen;
+        }
+        next.throne.vacant = true;
+    }
+
     /** Die Soldaten des Spielers, die das Reich gefangen hält (veränderbar; die ältesten zuerst). */
     public List<CompoundTag> prisoners(Realm realm, UUID player) {
         return this.entry(realm).prisoners.computeIfAbsent(player, id -> new ArrayList<>());

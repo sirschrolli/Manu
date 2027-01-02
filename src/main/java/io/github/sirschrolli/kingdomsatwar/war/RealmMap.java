@@ -65,6 +65,12 @@ public final class RealmMap {
 
     /** Der Sitz eines kleineren Reichs: Mitte des Bauplatzes (die Höhe kennt erst die Burg). */
     public record Site(Realm realm, int x, int z) {
+        /** Derselbe Sitz mit dem Reich, das heute dort herrscht (seit 2.0 können Reiche untergehen, {@link io.github.sirschrolli.kingdomsatwar.war.fall.Successions}). */
+        Site today() {
+            Realm now = io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(this.realm);
+            return now == this.realm ? this : new Site(now, this.x, this.z);
+        }
+
         public ChunkPos chunk() {
             return new ChunkPos(this.x >> 4, this.z >> 4);
         }
@@ -166,7 +172,8 @@ public final class RealmMap {
     }
 
     public static @Nullable Site site(ServerLevel level, int cellX, int cellZ) {
-        return site(level.getServer().overworld().getChunkSource().getGeneratorState(), cellX, cellZ);
+        Site site = site(level.getServer().overworld().getChunkSource().getGeneratorState(), cellX, cellZ);
+        return site == null ? null : site.today();
     }
 
     /** Der Sitz eines kleineren Reichs (oder {@code null}, wenn es dort nicht sitzt – etwa bei einer fremden Kennung). */

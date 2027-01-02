@@ -202,7 +202,7 @@ public final class Feuds {
         RealmState state = RealmState.of(level);
         if (feud.stage != Feud.Stage.BATTLE && (state.isConquered(feud.a) || state.isConquered(feud.b))) {
             // einer der beiden hat keinen Herrscher mehr: Damit ist auch der Krieg vorbei
-            tell(level, feud, Component.translatable("feud.kingdomsatwar.void", feud.a.shortName(), feud.b.shortName()).withStyle(ChatFormatting.GRAY));
+            tell(level, feud, Component.translatable("feud.kingdomsatwar.void", feud.called(1), feud.called(-1)).withStyle(ChatFormatting.GRAY));
             close(level, book, feud);
             return;
         }
@@ -299,7 +299,7 @@ public final class Feuds {
         book.feuds.add(feud);
         save(level);
         if (io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
-            tell(level, feud, Component.translatable("feud.kingdomsatwar.outbreak", feud.a.displayName(), feud.b.displayName()).withStyle(ChatFormatting.GOLD));
+            tell(level, feud, Component.translatable("feud.kingdomsatwar.outbreak", feud.called(1), feud.called(-1)).withStyle(ChatFormatting.GOLD));
             tell(level, feud, feud.reason().copy().withStyle(ChatFormatting.YELLOW));
         }
         for (ServerPlayer player : audience(level, feud)) {
@@ -307,6 +307,56 @@ public final class Feuds {
         }
         KingdomsAtWar.LOGGER.info("Krieg der Reiche: {} gegen {}, Schlachtfeld bei {}", feud.a.id(), feud.b.id(), feud.field == null ? "?" : feud.field.toShortString());
         return feud;
+    }
+
+    /** Ein Anwärter greift nach dem Thron (seit 2.0): Vor der Burg von {@code old} stellt er sich mit seinen Leuten zur Schlacht. {@code null}: Dort ist kein Platz dafür. */
+    public static @Nullable Feud civil(ServerLevel level, Realm pretender, Realm old, int cause) {
+        Feud feud = new Feud(UUID.randomUUID(), pretender, old, Feud.CIVIL + cause, clock(level));
+        return before(level, feud) ? open(level, feud) : null;
+    }
+
+    /** Ein Feld in Sichtweite der Burg von b; b hat sie im Rücken. */
+    private static boolean before(ServerLevel level, Feud feud) {
+        ServerLevel overworld = level.getServer().overworld();
+        ChunkPos seat = RealmWar.seatChunk(overworld, feud.b);
+        if (seat == null) {
+            return false;
+        }
+        RandomSource random = level.getRandom();
+        double reach = io.github.sirschrolli.kingdomsatwar.worldgen.realm.CastlePlan.of(feud.b).reach();
+        for (int tries = 0; tries < 48; tries++) {
+            double a = random.nextDouble() * Math.PI * 2.0;
+            double far = reach + 78.0 + random.nextInt(50) + tries;
+            double x = seat.getMiddleBlockX() + Math.cos(a) * far;
+            double z = seat.getMiddleBlockZ() + Math.sin(a) * far;
+            if (!dry(overworld, x, z) || Towns.of(level.getServer()).all().stream().anyMatch(town -> town.hasBanner() && town.dimension() == Level.OVERWORLD
+                    && town.banner().distToCenterSqr(x, town.banner().getY(), z) < 170.0 * 170.0)) {
+                continue;
+            }
+            feud.field = BlockPos.containing(x, 70.0, z);
+            feud.toward = (float) Math.toDegrees(Math.atan2(seat.getMiddleBlockZ() - z, seat.getMiddleBlockX() - x));
+            feud.settled = false;
+            return true;
+        }
+        return false;
+    }
+
+    /** Ein Reich ist untergegangen (seit 2.0): Seine Lehen sind frei, seine Gefallen vergessen; wem es Land schenkte, der behält es. In seiner Burg hängen noch die alten Banner. */
+    public static void succeed(ServerLevel level, Realm old, Realm now) {
+        Book book = book(level);
+        book.lords.remove(old);
+        book.lords.values().removeIf(lord -> lord.equals(old));
+        Realm hung = book.painted.remove(old);
+        book.painted.put(now, hung == null ? old : hung);
+        book.favours.keySet().removeIf(key -> key.endsWith("/" + old.id()));
+        for (String key : List.copyOf(book.lands.keySet())) {
+            if (key.endsWith("/" + old.id())) {
+                book.lands.merge(key.substring(0, key.length() - old.id().length()) + now.id(), book.lands.remove(key), Integer::sum);
+            }
+        }
+        book.rest.remove(old);
+        book.rest.put(now, clock(level) + 8 * DAY);
+        save(level);
     }
 
     /** Sucht ein Schlachtfeld auf dem Weg zwischen den Burgen ({@code share}: wie weit von a nach b); kein Wasser, kein Gebirge, nicht vor einer Burg oder Siedlung. */
@@ -368,7 +418,7 @@ public final class Feuds {
     private static void march(ServerLevel level, Feud feud, long now) {
         feud.stage = Feud.Stage.MARCH;
         feud.since = now;
-        if (feud.round > 0) {
+        if (feud.round > 0 && !feud.civil()) {
             // wer gewonnen hat, rückt vor
             place(level, feud, 0.5 + 0.16 * Mth.clamp(feud.winsA - feud.winsB, -1, 1));
         }
@@ -379,7 +429,7 @@ public final class Feuds {
         save(level);
         boolean today = Math.floorDiv(feud.due, DAY) == Math.floorDiv(now, DAY);
         for (ServerPlayer player : concerned(level, feud)) {
-            player.sendSystemMessage(Component.translatable(today ? "feud.kingdomsatwar.march.today" : "feud.kingdomsatwar.march.tomorrow", feud.a.shortName(), feud.b.shortName(),
+            player.sendSystemMessage(Component.translatable(today ? "feud.kingdomsatwar.march.today" : "feud.kingdomsatwar.march.tomorrow", feud.called(1), feud.called(-1),
                     where(feud, player)).withStyle(ChatFormatting.GOLD));
         }
     }
@@ -414,7 +464,7 @@ public final class Feuds {
             feud.alone = 0;
             save(level);
             for (ServerPlayer player : near) {
-                io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("feud.kingdomsatwar.drawn", feud.a.shortName(), feud.b.shortName()).withStyle(ChatFormatting.YELLOW));
+                io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("feud.kingdomsatwar.drawn", feud.called(1), feud.called(-1)).withStyle(ChatFormatting.YELLOW));
             }
         } else if (level.getGameTime() % 200 < 20) {
             feud.settled = false;                                                             // (hier ging es nicht: noch einmal suchen)
@@ -519,12 +569,20 @@ public final class Feuds {
         }
         long now = clock(level);
         Battlefields.after(level, feud, seen, winner);
+        if (feud.civil()) {
+            // es ging um den Thron: Diese eine Schlacht entscheidet alles
+            settleAccounts(level, feud, winner);
+            io.github.sirschrolli.kingdomsatwar.war.fall.Strifes.decided(level, feud, winner, concerned(level, feud));
+            close(level, book(level), feud);
+            return;
+        }
         Component text = Component.translatable("feud.kingdomsatwar.won." + (seen ? "seen" : "far"), feud.realm(winner).displayName(), feud.realm(-winner).shortName(),
                 feud.fallenA + feud.fallenB, Math.max(feud.winsA, feud.winsB) + " : " + Math.min(feud.winsA, feud.winsB)).withStyle(ChatFormatting.GOLD);
         tell(level, feud, text);
         io.github.sirschrolli.kingdomsatwar.war.ruin.Ruins.plunder(level, feud.realm(-winner), feud.realm(winner));
+        io.github.sirschrolli.kingdomsatwar.war.fall.Hold.shake(level, feud.realm(-winner), 12, io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Cause.DEFEAT);
         settleAccounts(level, feud, winner);
-        if (Math.max(feud.winsA, feud.winsB) >= Feud.WINS) {
+        if (Math.max(feud.winsA, feud.winsB) >= feud.needed()) {
             conclude(level, feud, feud.winsA > feud.winsB ? 1 : -1);
             return;
         }
@@ -555,7 +613,7 @@ public final class Feuds {
             if (won && fought) {
                 int pay = owed + Math.min(90, deeds * 5);
                 Coins.give(player, pay);
-                player.sendSystemMessage(Component.translatable(owed > 0 ? "feud.kingdomsatwar.paid" : "feud.kingdomsatwar.thanks", realm.shortName(), Coins.format(pay))
+                player.sendSystemMessage(Component.translatable(owed > 0 ? "feud.kingdomsatwar.paid" : "feud.kingdomsatwar.thanks", feud.called(winner), Coins.format(pay))
                         .withStyle(ChatFormatting.GREEN));
             } else if (won && owed > 0) {
                 player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.absent", realm.shortName()).withStyle(ChatFormatting.RED));
@@ -569,6 +627,7 @@ public final class Feuds {
         Book book = book(level);
         Realm victor = feud.realm(winner);
         Realm loser = feud.realm(-winner);
+        io.github.sirschrolli.kingdomsatwar.war.fall.Hold.shake(level, loser, 16, io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Cause.DEFEAT);
         boolean falls = Vassals.take(level, loser, victor);
         tell(level, feud, Component.translatable(falls ? "feud.kingdomsatwar.end.castle" : "feud.kingdomsatwar.end.tribute", victor.displayName(), loser.displayName())
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -660,7 +719,7 @@ public final class Feuds {
             messenger.send(feud, side, player);
             level.addFreshEntity(messenger);
             level.sendParticles(ParticleTypes.POOF, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, 8, 0.3, 0.5, 0.3, 0.01);
-            io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("feud.kingdomsatwar.messenger.comes", feud.realm(side).shortName()).withStyle(ChatFormatting.YELLOW));
+            io.github.sirschrolli.kingdomsatwar.world.Tidings.chat(player, Component.translatable("feud.kingdomsatwar.messenger.comes", feud.called(side)).withStyle(ChatFormatting.YELLOW));
             level.playSound(null, at, ModSounds.TROOP_HORN_ADVANCE.get(), SoundSource.NEUTRAL, 0.6f, 1.25f);
             return messenger;
         }
@@ -686,7 +745,8 @@ public final class Feuds {
         boolean haggled = (bits & Feud.bit(side) << 2) != 0;
         int paid = feud.paid.getOrDefault(player.getUUID(), 0);
         BlockPos field = feud.field == null ? player.blockPosition() : feud.field;
-        ModNetwork.send(player, new OpenFeudPayload(messenger.getId(), feud.realm(side).id(), feud.realm(-side).id(), feud.cause, price(feud, side, haggled), haggled,
+        // (streitet man um einen Thron, kommt der Bote des Herrschers mit einem doppelt so großen Grund: So weiß das Fenster, wer da spricht)
+        ModNetwork.send(player, new OpenFeudPayload(messenger.getId(), feud.realm(side).id(), feud.realm(-side).id(), feud.cause + (feud.civil() && side < 0 ? Feud.CIVIL : 0), price(feud, side, haggled), haggled,
                 RealmState.of(level).atWar(feud.realm(side), player.getUUID()), (paid & Feud.bit(-side)) != 0, Diplomacy.size(feud.realm(side)), Diplomacy.size(feud.realm(-side)),
                 (int) Math.round(Math.hypot(field.getX() - player.getX(), field.getZ() - player.getZ()))));
     }
@@ -733,7 +793,7 @@ public final class Feuds {
                 feud.promised.put(id, pay - pay / 2);
                 feud.sides.put(id, side);
                 int paid = feud.paid.merge(id, Feud.bit(side), (x, y) -> x | y);
-                player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.accepted", realm.shortName(), Coins.format(pay / 2), Coins.format(pay - pay / 2)).withStyle(ChatFormatting.GREEN));
+                player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.accepted", feud.called(side), Coins.format(pay / 2), Coins.format(pay - pay / 2)).withStyle(ChatFormatting.GREEN));
                 if (paid == 3) {
                     player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.both").withStyle(ChatFormatting.DARK_RED));
                     Achievements.grant(player, "kingdoms/two_purses");
@@ -750,12 +810,12 @@ public final class Feuds {
                 if (level.getRandom().nextFloat() < yields) {
                     open(level, player, messenger);
                 } else {
-                    player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.haggled", realm.shortName()).withStyle(ChatFormatting.RED));
+                    player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.haggled", feud.called(side)).withStyle(ChatFormatting.RED));
                     messenger.answered();
                 }
             }
             case REFUSE -> {
-                player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.refused", realm.shortName()).withStyle(ChatFormatting.GRAY));
+                player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.refused", feud.called(side)).withStyle(ChatFormatting.GRAY));
                 messenger.answered();
             }
             default -> {
@@ -892,6 +952,42 @@ public final class Feuds {
         book(level).feuds.add(feud);
         save(level);
         return feud;
+    }
+
+    /** Dasselbe, aber um den Thron: {@code a} ist der Anwärter. */
+    public static Feud forceCivil(ServerLevel level, Realm a, Realm b, BlockPos field, float toward, int cause) {
+        Feud feud = new Feud(UUID.randomUUID(), a, b, Feud.CIVIL + cause, clock(level));
+        feud.field = field.immutable();
+        feud.toward = toward;
+        feud.settled = true;
+        feud.round = 1;
+        feud.stage = Feud.Stage.MARCH;
+        feud.due = clock(level) + 400L;
+        book(level).feuds.add(feud);
+        save(level);
+        return feud;
+    }
+
+    /** Die Schlacht ist gleich heute, sobald jemand hinkommt (für Befehle, Tests und Vorführungen). */
+    public static void hasten(ServerLevel level, Feud feud, long in) {
+        feud.stage = Feud.Stage.MARCH;
+        feud.round = Math.max(1, feud.round);
+        feud.since = clock(level);
+        feud.due = clock(level) + in;
+        save(level);
+    }
+
+    /** Wer auf welcher Seite steht und dass er wirklich gekämpft hat (Tests). */
+    public static void devSide(ServerLevel level, Feud feud, UUID player, int side) {
+        feud.sides.put(player, side);
+        feud.deeds.put(player, 5);
+        save(level);
+    }
+
+    /** Diese Schlacht ist geschlagen, so ging sie aus (Tests und Befehle). */
+    public static void devFinish(ServerLevel level, Feud feud, int winner) {
+        FieldBattle.disband(level, feud);
+        finish(level, feud, winner, false);
     }
 
     /** Alles vergessen (Tests). */

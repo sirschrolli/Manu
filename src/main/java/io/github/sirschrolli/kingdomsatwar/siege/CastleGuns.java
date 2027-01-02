@@ -200,6 +200,10 @@ public final class CastleGuns {
 
     static void tick(ServerLevel level, SiegeWeaponEntity gun) {
         Realm realm = Realm.byId(gun.garrison());
+        if (realm != null && io.github.sirschrolli.kingdomsatwar.war.fall.Successions.gone(realm)) {
+            realm = io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(realm);       // (in der Burg herrscht jetzt ein anderes Reich)
+            gun.setGarrison(realm.id());
+        }
         RealmState state = RealmState.of(level);
         if (realm == null) {
             gun.setGarrison(null);

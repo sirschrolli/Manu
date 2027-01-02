@@ -109,7 +109,8 @@ public class FeudOfferScreen extends Screen implements UiTheme.ParchmentStyle {
             }
             Component text = switch (this.way) {
                 case 0 -> screen.view.both() ? Component.translatable("gui.kingdomsatwar.feud.accept.both", screen.foe.shortName())
-                        : Component.translatable(screen.view.war() ? "gui.kingdomsatwar.feud.accept.peace" : "gui.kingdomsatwar.feud.accept.desc", screen.realm.shortName());
+                        : Component.translatable(screen.view.war() ? "gui.kingdomsatwar.feud.accept.peace" : screen.view.cause() >= io.github.sirschrolli.kingdomsatwar.war.feud.Feud.CIVIL
+                                ? "fall.kingdomsatwar.accept" : "gui.kingdomsatwar.feud.accept.desc", screen.realm.shortName());
                 case 1 -> Component.translatable(screen.view.haggled() ? "gui.kingdomsatwar.feud.haggle.done" : "gui.kingdomsatwar.feud.haggle.desc");
                 default -> Component.translatable("gui.kingdomsatwar.feud.refuse.desc");
             };
@@ -173,7 +174,7 @@ public class FeudOfferScreen extends Screen implements UiTheme.ParchmentStyle {
             this.strength(g, x0 + PORTRAIT_X, y0 + PORTRAIT_Y + 104, banner, this.view.strength());
             this.strength(g, x0 + PORTRAIT_X, y0 + PORTRAIT_Y + 124, CaptainsScreen.banner(this.foe), this.view.foeStrength());
             int y = y0 + 34;
-            for (FormattedCharSequence line : this.font.split(Component.translatable("feud.kingdomsatwar.plea." + Math.floorMod(this.view.cause(), 8), this.foe.shortName()), CARD_W)) {
+            for (FormattedCharSequence line : this.font.split(this.plea(), CARD_W)) {
                 g.text(this.font, line, x0 + CARD_X, y, ArmyWidgets.LABEL, false);
                 y += 10;
                 if (y > y0 + 34 + 30) {
@@ -185,6 +186,18 @@ public class FeudOfferScreen extends Screen implements UiTheme.ParchmentStyle {
         } finally {
             UiMotion.end(g);
         }
+    }
+
+    /** Womit er kommt. Geht es um einen Thron, spricht der Bote des Anwärters anders als der des Herrschers (und der Anwärter stammt nicht aus der Burg, um die es geht). */
+    private Component plea() {
+        int cause = this.view.cause();
+        if (cause < io.github.sirschrolli.kingdomsatwar.war.feud.Feud.CIVIL) {
+            return Component.translatable("feud.kingdomsatwar.plea." + Math.floorMod(cause, 8), this.foe.shortName());
+        }
+        // (wer den Thron schon hat, dessen Bote kommt mit einem doppelt so großen Grund, siehe Feuds)
+        boolean rebel = cause < 2 * io.github.sirschrolli.kingdomsatwar.war.feud.Feud.CIVIL;
+        return Component.translatable("fall.kingdomsatwar.plea." + (rebel ? "rebel" : "ruler"), this.foe.shortName(),
+                io.github.sirschrolli.kingdomsatwar.war.fall.Hold.reason(cause % io.github.sirschrolli.kingdomsatwar.war.feud.Feud.CIVIL));
     }
 
     private void strength(GuiGraphicsExtractor g, int x, int y, ItemStack banner, int count) {

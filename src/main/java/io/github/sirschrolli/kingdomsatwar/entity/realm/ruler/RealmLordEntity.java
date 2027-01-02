@@ -366,6 +366,11 @@ public class RealmLordEntity extends RealmWarriorEntity {
         this.entityData.set(DATA_MOVE, this.sequence << 8 | table.number(clip) + 1);
     }
 
+    /** Er reckt die Waffe in die Höhe (wenn er siegreich in seine Burg einzieht, {@link io.github.sirschrolli.kingdomsatwar.war.fall.Takeover}). */
+    public void exults() {
+        this.gesture("siegt");
+    }
+
     /** Spielt eine Bewegung, aus der heraus er jederzeit zuschlagen kann; {@code clip} ohne die 2 der zweiten Phase. */
     private void gesture(String clip) {
         String name = this.isBroken() && this.look().moves().has(clip + "2") ? clip + "2" : clip;

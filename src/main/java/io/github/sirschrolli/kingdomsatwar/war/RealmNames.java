@@ -111,6 +111,13 @@ public final class RealmNames {
         return new Spec(kind, seat, strength, weakness, field, charge, border, color(field), layers, names);
     }
 
+    /** Was ein neues Reich ausmacht, das an die Stelle dieses tritt: alles neu, nur der Rang passt zur Burg. */
+    static Spec successor(Realm root, long check) {
+        Spec spec = generate(root.cellX(), root.cellZ(), check);
+        return new Spec(kind(root.seat(), new Random(check * 31L + 7L)), root.seat(), spec.strength(), spec.weakness(), spec.field(), spec.charge(), spec.border(), spec.color(), spec.layers(),
+                spec.names());
+    }
+
     private static final java.util.Map<String, Names> HEIRS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Der {@code reign}-te Erbe eines Reichs (seit 2.0): ein anderer Vorname und ein anderer Beiname als sein Vorgänger. */

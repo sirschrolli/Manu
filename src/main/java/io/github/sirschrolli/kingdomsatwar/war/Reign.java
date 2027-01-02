@@ -778,6 +778,7 @@ public final class Reign {
                             RealmState.Pact pact = state.pact(realm, ruler);
                             pact.setRumourUntil(Math.max(pact.rumourUntil(), now + SPY_EFFECT));
                         }
+                        io.github.sirschrolli.kingdomsatwar.war.fall.Hold.shake(overworld, realm, 16, io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Cause.RUMOURS);
                         lines.add(Component.translatable("reign.kingdomsatwar.spy.rumours", realm.displayName()).withStyle(ChatFormatting.GOLD));
                     }
                 }

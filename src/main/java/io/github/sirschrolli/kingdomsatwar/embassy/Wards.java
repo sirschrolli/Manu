@@ -573,6 +573,31 @@ public final class Wards {
         return mood >= 75 ? 30 : mood >= 45 ? 16 : mood >= 20 ? 0 : -14;
     }
 
+    /** Sein Reich gibt es nicht mehr: Er bleibt für immer und wird ein Bürger wie jeder andere. */
+    static void orphaned(MinecraftServer server, Realm old, Realm now) {
+        for (Ward ward : List.copyOf(EmbassyBook.of(server).wards)) {
+            if (!ward.realm.equals(old.id())) {
+                continue;
+            }
+            Town town = Towns.of(server).byOwner(ward.host);
+            ServerLevel level = town == null ? null : server.getLevel(town.dimension());
+            ServerPlayer host = server.getPlayerList().getPlayer(ward.host);
+            Stay stay = LIVE.remove(ward.id);
+            remove(server, ward);
+            if (town == null || level == null || !town.hasBanner() || !level.isLoaded(town.banner())) {
+                continue;
+            }
+            Vec3 at = stay == null || stay.who.isRemoved() ? door(level, town) : stay.who.position();
+            if (stay != null) {
+                stay.who.discard();
+            }
+            io.github.sirschrolli.kingdomsatwar.economy.town.TownManager.spawnCitizen(level, town, io.github.sirschrolli.kingdomsatwar.economy.town.Profession.MERCHANT, at, ward.name, ward.female);
+            if (host != null) {
+                host.sendSystemMessage(Component.translatable("ward.kingdomsatwar.orphan", ward.name, old.shortName(), now.shortName()).withStyle(ChatFormatting.GOLD));
+            }
+        }
+    }
+
     private static void farewell(ServerLevel level, Town town, Ward ward, ServerPlayer host, @Nullable Stay stay) {
         MinecraftServer server = level.getServer();
         Realm realm = Realm.byId(ward.realm);

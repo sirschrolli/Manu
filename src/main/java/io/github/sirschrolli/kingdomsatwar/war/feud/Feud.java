@@ -35,6 +35,8 @@ public final class Feud {
     public static final int WINS = 2;
     /** So viele Gründe gibt es, sich zu streiten. */
     public static final int CAUSES = 8;
+    /** Ab hier ist es kein Krieg zwischen Nachbarn, sondern ein Streit um den Thron ({@link io.github.sirschrolli.kingdomsatwar.war.fall.Strifes}): a will an die Stelle von b treten. */
+    public static final int CIVIL = 100;
 
     final UUID id;
     final Realm a;
@@ -123,6 +125,25 @@ public final class Feud {
         return this.cause;
     }
 
+    /** Streiten hier der Herrscher (b) und ein Anwärter (a, sein Reich gibt es noch nicht) um denselben Thron? */
+    public boolean civil() {
+        return this.cause >= CIVIL;
+    }
+
+    /** So viele Schlachten muss einer gewinnen: Um den Thron geht es nur einmal. */
+    int needed() {
+        return this.civil() ? 1 : WINS;
+    }
+
+    /** Wer auf einer Seite steht (1 für a, −1 für b), und in wie vielen Schlachten er wirklich mitgekämpft hat. */
+    public Map<UUID, Integer> sides() {
+        return Map.copyOf(this.sides);
+    }
+
+    public int helped(UUID player) {
+        return this.helped.getOrDefault(player, 0);
+    }
+
     /** Auf wessen Seite er steht: 1 für a, −1 für b, 0 für niemanden. */
     public int side(UUID player) {
         return this.sides.getOrDefault(player, 0);
@@ -152,7 +173,12 @@ public final class Feud {
 
     /** „Es begann mit einem versetzten Grenzstein.“ */
     public Component reason() {
-        return Component.translatable("feud.kingdomsatwar.cause." + Math.floorMod(this.cause, CAUSES));
+        return this.civil() ? io.github.sirschrolli.kingdomsatwar.war.fall.Hold.reason(this.cause - CIVIL) : Component.translatable("feud.kingdomsatwar.cause." + Math.floorMod(this.cause, CAUSES));
+    }
+
+    /** Wie man diese Seite nennt (ein Anwärter hat noch kein Reich, aber man nennt ihn schon nach dem Haus, aus dem er stammt). */
+    public Component called(int side) {
+        return this.realm(side).shortName();
     }
 
     // =====================================================================================

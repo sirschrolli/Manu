@@ -21,10 +21,11 @@ import org.jspecify.annotations.Nullable;
  * Server an Spiel: das Fenster des Gesandten {@code entity} öffnen oder auffrischen (seit 3.0.2) – das Reich, wie man zu ihm steht
  * ({@link Diplomacy.Standing}), ob es tributpflichtig ist, wie viel seiner Besatzung es verloren hat (in Prozent), wie viele eigene
  * Soldaten es gefangen hält, und die Angebote; dazu die Antwort auf das letzte Angebot ({@code feedback}, leer: keine). {@code goodwill}:
- * wie gern es den Spieler hat (seit 2.0, {@link io.github.sirschrolli.kingdomsatwar.war.Goodwill}).
+ * wie gern es den Spieler hat (seit 2.0, {@link io.github.sirschrolli.kingdomsatwar.war.Goodwill}); {@code hold}: wie fest es steht
+ * ({@link io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Mood}).
  */
 public record OpenEnvoyPayload(int entity, String realm, String standing, boolean tributary, int losses, int captives, List<Line> offers,
-        Component feedback, boolean good, int goodwill) implements CustomPacketPayload {
+        Component feedback, boolean good, int goodwill, int hold) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<OpenEnvoyPayload> TYPE = new CustomPacketPayload.Type<>(KingdomsAtWar.id("open_envoy"));
 
     /** Ein Angebot: was, Preis in Bronze (negativ: man bekommt), ob es geht, und eine Zeile dazu (oder warum es nicht geht). */
@@ -49,8 +50,9 @@ public record OpenEnvoyPayload(int entity, String realm, String standing, boolea
         ComponentSerialization.STREAM_CODEC.encode(buffer, p.feedback);
         buffer.writeBoolean(p.good);
         buffer.writeByte(p.goodwill);
+        buffer.writeByte(p.hold);
     }, buffer -> new OpenEnvoyPayload(buffer.readVarInt(), buffer.readUtf(), buffer.readUtf(), buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(), LINES.decode(buffer),
-            ComponentSerialization.STREAM_CODEC.decode(buffer), buffer.readBoolean(), buffer.readByte()));
+            ComponentSerialization.STREAM_CODEC.decode(buffer), buffer.readBoolean(), buffer.readByte(), buffer.readByte()));
 
     /** Das Fenster für diesen Spieler beim Gesandten {@code envoy}, mit der Antwort {@code feedback} (oder ohne). */
     public static OpenEnvoyPayload of(ServerLevel level, ServerPlayer player, RealmEnvoyEntity envoy, @Nullable Component feedback, boolean good) {
@@ -64,7 +66,7 @@ public record OpenEnvoyPayload(int entity, String realm, String standing, boolea
         return new OpenEnvoyPayload(envoy.getId(), state.head(realm).key(), Diplomacy.standing(level, realm, player.getUUID()).id(),
                 pact != null && pact.tributary(), (int) Math.round(Diplomacy.losses(level, realm) * 100.0),
                 state.prisoners(realm, player.getUUID()).size(), lines, feedback == null ? Component.empty() : feedback, good,
-                io.github.sirschrolli.kingdomsatwar.war.Goodwill.of(level, realm, player.getUUID()));
+                io.github.sirschrolli.kingdomsatwar.war.Goodwill.of(level, realm, player.getUUID()), io.github.sirschrolli.kingdomsatwar.war.fall.Hold.mood(level, realm).ordinal());
     }
 
     @Override

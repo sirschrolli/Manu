@@ -130,7 +130,7 @@ public final class FieldBattle {
         }
         if (feud.side(player) != -hit) {
             feud.sides.put(player, -hit);
-            lord.sendSystemMessage(Component.translatable("feud.kingdomsatwar.sided", feud.realm(-hit).displayName()).withStyle(ChatFormatting.GOLD));
+            lord.sendSystemMessage(Component.translatable("feud.kingdomsatwar.sided", feud.called(-hit)).withStyle(ChatFormatting.GOLD));
             Feuds.save(level);
         }
         if ((feud.paid.getOrDefault(player, 0) & Feud.bit(hit)) != 0) {
@@ -296,7 +296,7 @@ public final class FieldBattle {
             if (io.github.sirschrolli.kingdomsatwar.world.Tidings.told()) {
                 player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 16));
                 player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("feud.kingdomsatwar.battle.title").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)));
-                player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("feud.kingdomsatwar.battle.subtitle", feud.a.shortName(), feud.b.shortName()).withStyle(ChatFormatting.GOLD)));
+                player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("feud.kingdomsatwar.battle.subtitle", feud.called(1), feud.called(-1)).withStyle(ChatFormatting.GOLD)));
             }
             if (feud.side(player.getUUID()) == 0) {
                 player.sendSystemMessage(Component.translatable("feud.kingdomsatwar.battle.hint").withStyle(ChatFormatting.GRAY));
@@ -482,7 +482,7 @@ public final class FieldBattle {
     /** Eine Leiste für beide: Wie viele noch stehen, und wem das Feld gehört. */
     private static void bar(ServerLevel level, Feud feud, int here, int there) {
         ServerBossEvent bar = BARS.computeIfAbsent(feud.id, id -> new ServerBossEvent(id, Component.empty(), feud.a.barColor(), BossEvent.BossBarOverlay.NOTCHED_20));
-        bar.setName(Component.translatable("feud.kingdomsatwar.bar", feud.a.shortName(), here, there, feud.b.shortName()));
+        bar.setName(Component.translatable("feud.kingdomsatwar.bar", feud.called(1), here, there, feud.called(-1)));
         bar.setProgress(Mth.clamp(here / (float) Math.max(1, here + there), 0.0f, 1.0f));
         List<ServerPlayer> near = audience(level, feud, 110.0);
         for (ServerPlayer player : List.copyOf(bar.getPlayers())) {

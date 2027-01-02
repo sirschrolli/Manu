@@ -141,9 +141,20 @@ public final class TravelerNews {
         String distance = VillageRumors.distance(from, seat.pos());
         String key;
         Object[] args;
+        io.github.sirschrolli.kingdomsatwar.war.fall.Successions.Past past = io.github.sirschrolli.kingdomsatwar.war.fall.Successions.last(overworld, realm);
+        io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Mood hold = io.github.sirschrolli.kingdomsatwar.war.fall.Hold.mood(overworld, realm);
         if (state.isConquered(realm)) {
             key = "conquered";
             args = new Object[] {name, direction, distance};
+        } else if (past != null && io.github.sirschrolli.kingdomsatwar.war.PlayerRealms.day(overworld.getServer()) - past.day() < 14L) {
+            key = "fallen";                                                                    // (so etwas erzählt man sich wochenlang)
+            args = new Object[] {past.old().shortName(), state.ruler(realm), realm.shortName(), direction, distance};
+        } else if (hold == io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Mood.TORN) {
+            key = "torn";
+            args = new Object[] {realm.shortName(), direction, distance};
+        } else if (hold == io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Mood.BRITTLE || hold == io.github.sirschrolli.kingdomsatwar.war.fall.Hold.Mood.RESTLESS && random.nextBoolean()) {
+            key = "restless";
+            args = new Object[] {realm.shortName(), direction, distance, io.github.sirschrolli.kingdomsatwar.war.fall.Hold.reason(io.github.sirschrolli.kingdomsatwar.war.fall.Hold.trouble(overworld, realm).ordinal())};
         } else if (state.atWar(realm, player)) {
             key = "war";
             args = new Object[] {name, direction, distance};

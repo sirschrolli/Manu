@@ -520,6 +520,10 @@ final class ModAdvancements extends AdvancementSubProvider {
                 .text("In the Thick of It", "Mittendrin", "Fight in a battle between two realms", "Kämpfe in einer Feldschlacht zweier Reiche mit");
         node("kingdoms/kingmaker", "kingdoms/field_battle", vanilla(Items.GOLDEN_HELMET)).goal().when("war", p -> granted())
                 .text("Kingmaker", "Königsmacher", "Help a realm to win its war", "Hilf einem Reich, seinen Krieg zu gewinnen");
+        node("kingdoms/usurper", "kingdoms/field_battle", vanilla(Items.LECTERN)).goal().when("fallen", p -> granted())
+                .text("A New Realm", "Ein neues Reich", "Help a claimant to the throne and see an old realm fall", "Hilf einem Anwärter auf den Thron und sieh ein altes Reich untergehen");
+        node("kingdoms/loyal", "kingdoms/field_battle", vanilla(Items.SHIELD)).goal().when("held", p -> granted())
+                .text("Loyal to the Last", "Treu bis zuletzt", "Help a ruler to keep a contested throne", "Hilf einem Herrscher, seinen Thron zu behalten");
         node("kingdoms/two_purses", "kingdoms/field_battle", vanilla(Items.GOLD_INGOT)).when("both", p -> granted())
                 .text("Two Purses", "Zwei Geldbeutel", "Take the gold of both sides in a war", "Nimm in einem Krieg das Gold beider Seiten");
         // seit 2.0, Teil 10: aushungern und ausgehungert werden

@@ -72,7 +72,7 @@ public class RealmTowerPiece extends StructurePiece {
     }
 
     public Realm realm() {
-        return this.realm;
+        return io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(this.realm);
     }
 
     public BlockPos center() {
@@ -92,7 +92,7 @@ public class RealmTowerPiece extends StructurePiece {
     public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
         VillageBuilder builder = new VillageBuilder(level, chunkBB, this.center, this.rotation, this.seed);
-        new RealmWatchtower(builder, this.realm, CastleStyle.of(this.realm, this.climate), this.design, this.seed).build();
+        new RealmWatchtower(builder, this.realm(), CastleStyle.of(this.realm, this.climate), this.design, this.seed).build();
         builder.finish();
         BlockPos local = RealmWatchtower.post(this.design, this.seed);
         BlockPos post = builder.world(local.getX(), local.getY(), local.getZ());
@@ -104,7 +104,7 @@ public class RealmTowerPiece extends StructurePiece {
         if (watchman == null) {
             return;
         }
-        watchman.setRealm(this.realm);
+        watchman.setRealm(this.realm());
         // er schaut über die Grenze (in eigenen Koordinaten nach Norden)
         float yaw = switch (this.rotation) {
             case NONE -> 180.0f;

@@ -46,6 +46,7 @@ public final class SessionState {
             "war.ruin.Ruins: RAIDS", "war.ruin.Ruins: PARTIES",
             "court.Court: SESSIONS", "court.Heralds: CRIES", "court.Plots: WHISPERS", "court.Plots: STRIKES", "economy.town.Coronation: TOLD", "festival.fair.Fairs: FAIRS",
             "war.feud.RealmChart: JOBS",
+            "war.fall.Successions: NOW", "war.fall.Takeover: RUNNING",
             // Tore, Kampfdimensionen, Fallen
             "abyss.AbyssGate: OPENINGS",
             "voidrealm.VoidGate: OPENINGS",

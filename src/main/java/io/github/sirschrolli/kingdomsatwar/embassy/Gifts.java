@@ -167,6 +167,7 @@ public final class Gifts {
         EmbassyBook.of(level.getServer()).gifts.put(EmbassyBook.key(player.getUUID(), realm), PlayerRealms.day(level.getServer()));
         EmbassyBook.save(level.getServer());
         Goodwill.add(level, realm, player.getUUID(), by);
+        io.github.sirschrolli.kingdomsatwar.war.fall.Hold.mend(level, realm, by / 3);                 // (was man ihm schenkt, hilft einem wankenden Reich wieder auf die Beine)
         envoy.bow();
         level.playSound(null, envoy.body().blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.0f, 1.3f);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, envoy.body().getX(), envoy.body().getY() + 1.6, envoy.body().getZ(), 9, 0.45, 0.4, 0.45, 0.0);

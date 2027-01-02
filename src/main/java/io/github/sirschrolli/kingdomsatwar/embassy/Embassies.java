@@ -567,6 +567,24 @@ public final class Embassies {
         RUNNING.clear();
     }
 
+    /** Dieses Reich ist untergegangen: Seine Gesandten ziehen ab, Sperren gegen es sind hinfällig, ein Pfand kommt frei – und sein Mündel hat kein Zuhause mehr. */
+    public static void fell(ServerLevel level, Realm old, Realm now) {
+        MinecraftServer server = level.getServer();
+        for (Map.Entry<UUID, Visit> entry : List.copyOf(RUNNING.entrySet())) {
+            if (entry.getValue().realm.equals(old)) {
+                vanish(entry.getValue());
+                RUNNING.remove(entry.getKey());
+            }
+        }
+        Embargoes.fell(server, old);
+        Pledges.fell(server, old);
+        Wards.orphaned(server, old, now);
+        EmbassyBook book = EmbassyBook.of(server);
+        book.gifts.keySet().removeIf(key -> key.contains("/" + old.id()));
+        book.visits.keySet().removeIf(key -> key.contains("/" + old.id()));
+        EmbassyBook.save(server);
+    }
+
     /** Vergisst, wer wann da war. */
     public static void reset(MinecraftServer server) {
         stop();

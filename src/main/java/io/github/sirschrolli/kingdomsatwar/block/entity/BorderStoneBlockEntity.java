@@ -74,11 +74,17 @@ public class BorderStoneBlockEntity extends BlockEntity {
         return TOWN_PREFIX + town;
     }
 
+    /** Ist ein Reich untergegangen, trägt der Stein (beim nächsten Laden) das Wappen dessen, das heute dort herrscht. */
+    private static String today(String side) {
+        return side.isEmpty() || side.startsWith(TOWN_PREFIX) ? side
+                : io.github.sirschrolli.kingdomsatwar.war.fall.Successions.now(io.github.sirschrolli.kingdomsatwar.war.Realm.byId(side)).id();
+    }
+
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.front = input.getStringOr("Front", "");
-        this.back = input.getStringOr("Back", "");
+        this.front = today(input.getStringOr("Front", ""));
+        this.back = today(input.getStringOr("Back", ""));
         this.town = input.read("Town", UUIDUtil.CODEC).orElse(null);
     }
 

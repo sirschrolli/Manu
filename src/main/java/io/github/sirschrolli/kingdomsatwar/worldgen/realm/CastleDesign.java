@@ -106,9 +106,10 @@ public final class CastleDesign implements CastlePlan {
     private final int reach;
     private final int height;
 
-    /** Der Entwurf zur Burg dieses Reichs (immer derselbe). */
+    /** Der Entwurf zur Burg dieses Reichs (immer derselbe – auch wenn inzwischen ein anderes dort herrscht). */
     public static CastleDesign of(Realm realm) {
-        return CACHE.computeIfAbsent(realm.id(), id -> new CastleDesign(realm));
+        Realm built = realm.origin();
+        return CACHE.computeIfAbsent(built.id(), id -> new CastleDesign(built));
     }
 
     private CastleDesign(Realm realm) {

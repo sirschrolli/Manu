@@ -141,6 +141,7 @@ public class EnvoyRenderer extends MobRenderer<RealmEnvoyEntity, TroopRenderStat
     /** In seinem eigenen Fenster (sein Bild im Rahmen) steht kein Namensschild über ihm. */
     @Override
     protected boolean shouldShowName(RealmEnvoyEntity envoy, double distanceSquared) {
-        return !(Minecraft.getInstance().gui.screen() instanceof EnvoyScreen) && super.shouldShowName(envoy, distanceSquared);
+        return !(Minecraft.getInstance().gui.screen() instanceof EnvoyScreen) && !(Minecraft.getInstance().gui.screen() instanceof io.github.sirschrolli.kingdomsatwar.client.army.FeudOfferScreen)
+                && super.shouldShowName(envoy, distanceSquared);
     }
 }

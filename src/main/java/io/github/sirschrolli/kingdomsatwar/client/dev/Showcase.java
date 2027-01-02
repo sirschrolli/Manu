@@ -180,6 +180,9 @@ final class Showcase {
                 case "kroenungszug" -> CrownShowcase.parade(steps);
                 case "ball_einzug" -> BallShowcase.entry(steps);
                 case "gesandte_zug" -> EmbassyShowcase.visit(steps);
+                case "thron_schlacht" -> FallShowcase.battle(steps);        // seit 2.0: Reiche zerfallen
+                case "thron_einzug" -> FallShowcase.takeover(steps);
+                case "thron_fenster" -> FallShowcase.windows(steps);
                 case "gesandte_geschenk" -> EmbassyShowcase.gift(steps);
                 case "gesandte_schmuggler" -> EmbassyShowcase.smugglers(steps);
                 case "gesandte_muendel" -> EmbassyShowcase.ward(steps);

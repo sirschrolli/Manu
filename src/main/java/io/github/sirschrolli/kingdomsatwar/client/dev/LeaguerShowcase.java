@@ -59,6 +59,10 @@ final class LeaguerShowcase {
     private LeaguerShowcase() {}
 
     static void land(Deque<Step> steps, int[] y, Realm realm, RealmCastlePiece[] piece, int time) {
+        land(steps, y, realm, piece, time, true);
+    }
+
+    static void land(Deque<Step> steps, int[] y, Realm realm, RealmCastlePiece[] piece, int time, boolean tents) {
         boolean[] ready = {false};
         steps.add(Step.hud(false));
         steps.add(Step.once(minecraft -> {
@@ -86,7 +90,7 @@ final class LeaguerShowcase {
                     }
                     level.setBlock(foot.above(h), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
                     int plant = random.nextInt(100);
-                    boolean camp = Math.abs(x) < 24 && Math.abs(z - CAMP) < 14;
+                    boolean camp = tents && Math.abs(x) < 24 && Math.abs(z - CAMP) < 14;
                     if (plant < 16 && !camp) {
                         level.setBlock(foot.above(h + 1), Blocks.SHORT_GRASS.defaultBlockState(), Block.UPDATE_CLIENTS);
                     } else if (plant < 18 && !camp) {
@@ -114,7 +118,9 @@ final class LeaguerShowcase {
                 }
             }
             KingdomsAtWar.LOGGER.info("[Showcase] Burg {}: {} bis {}", realm.id(), box.minX() - OX + "/" + (box.minZ() - OZ), box.maxX() - OX + "/" + (box.maxZ() - OZ));
-            camp(level, y[0]);
+            if (tents) {
+                camp(level, y[0]);
+            }
             ready[0] = true;
         }));
         steps.add(Step.until(() -> ready[0], 6000));

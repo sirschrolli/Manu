@@ -159,7 +159,7 @@ public class TalkScreen extends Screen implements UiTheme.ParchmentStyle {
             if (who != null) {
                 InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 4, y + 4, x + 64, y + 92, 35, 0.05f, mouseX, mouseY, who);
             }
-            this.centred(g, this.view.name().copy().withStyle(ChatFormatting.BOLD), x + 34, y + 99, 72);
+            this.centred(g, Component.literal(this.view.name().getString()).withStyle(ChatFormatting.BOLD), x + 34, y + 99, 72);
             this.said(g);
         } finally {
             UiMotion.end(g);
