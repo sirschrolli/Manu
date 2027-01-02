@@ -1,9 +1,11 @@
-# Stand 2.1.2027, 1:40 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 32 und der Trailer (geschickt)
+# Stand 2.1.2027, 2:45 – Bedrock-Addon 1.0.16, Java 1.1.6, Java 2.0 Vorschau 33 und der Trailer (geschickt)
 
-**Woran gerade gearbeitet wird:** **Reiche zerfallen** (Java 2.0 Vorschau 33, seine Wahl „Alte Reiche gehen unter, neue entstehen“): Entwurf und Stand in `DIPLOMATIE_2_0.md`; Paket `war/fall`, Prüfungen `fall_*`, Vorführung `thron_schlacht`, `thron_einzug`, `thron_fenster` (Läufe `re1` …).
-- **Danach:** Diebesgilde, Große Arena, Hängende Gärten (`KOENIGREICH_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
+**Woran gerade gearbeitet wird:** **Die Diebesgilde „Die Elstern“** (Java 2.0 Vorschau 34, seine Wahl „Bestehlen oder heimlich für dich arbeiten“): Entwurf und Stand in `DIEBESGILDE_2_0.md`; Paket `magpie`, Kleider `truppen_diebe.py` (im Modell der Räuber), Bewegungen
+`truppen_diebe_moves.py` (Kampfart „dieb“), Baum und Halle `tools/schoepfung/nest.py` (`python3 -B -m tools.schoepfung.nest AUS.jpg` zeigt es ohne Spiel).
+- **Danach:** Große Arena, Hängende Gärten (`KOENIGREICH_2_0.md`; seine Karten aus den Fragerunden 1 bis 5 stehen in `WAHL_2_0.md`).
+- **Gefragt am 2.1., 2:42:** ob die alten Vorschau-JARs 1 bis 32 in `/home/claude/werk/ausgabe` weg dürfen (Platz: nur noch rund 340 MB frei, eine JAR zu holen braucht 550). Erst löschen, wenn er ja sagt.
 
-**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 32 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung, Schrolli, tiefes Urmeer, Hofball). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
+**Noch kein Urteil von ihm** zum Trailer und zu Vorschau 16 bis 33 (Bewegungen, Explosionen, Hauptleute, Schlacht, Aushungern, Soldaten und Räuber in 3D, Wale, Leute in 3D, Burgen verwalten, Orden und Triumphzug, Flüchtlinge und Wiederaufbau, Hof, Adel, Dorffest, Jahrmarkt, Krönung, Schrolli, tiefes Urmeer, Hofball). Sobald eines kommt: sofort darauf eingehen, auch wenn gerade etwas anderes läuft.
 
 **BEDROCK RUHT, BIS ER ES AUSDRÜCKLICH SAGT** (30.12., 1:06: „Die Bedrock machen wir jetzt nicht!“ und „Die Bedrock erst wieder machen wenn ich es sage“). Nichts daran bauen, prüfen oder ausliefern, auch nicht nach einem neuen Java-Teil. Diese Vorgabe geht jedem „Bedrock folgt“ weiter unten vor.
 
@@ -11,6 +13,9 @@
 Animationen für 2.0 verloren. **Lehre:** Jeder fertige Teil kommt sofort in den Hauptzweig und wird hochgeladen; Werkzeuge und dieses Blatt liegen auch im Repo unter `tools/werkstatt/`. Neu anfangen: `tools/werkstatt/*` nach /home/claude/werk/tools holen.
 
 ## Was geschickt ist
+- **Java 2.0 Vorschau 33 – Reiche zerfallen** (2.1.2027, 2:42; Commit 77a724ba, Push-Lauf 53228726149 grün; `kingdomsatwar-2.0.0-vorschau33.jar`, 284 MB; dazu „Java 2.0 Vorschau 33 Reiche zerfallen.mp4“, 51 Sekunden). Paket `war/fall`: innerer Halt (`Hold`), Thronstreit (`Strifes`), Erbfolge
+  (`Successions`; ein neues Reich hat die Kennung des alten plus einen fünften Teil), Einzug mit Bannerwelle (`Takeover`). Zum Ausprobieren `/kaw thronstreit [sturz|halt <0–100>]` bei einer kleineren Burg. Netzwerk-Fassung 53. Die erzeugten Dateien sind übernommen. **Offen: seine Note.**
+  **Lehren:** Die Prüfwelt ist flach bis y = 3, `WarGameTests.buildCastle` baut ohne Höhenangabe darunter, mit Erde über dem Hof – wer freien Himmel braucht, gibt die Höhe an; wer sich an einer Stelle hält, bekommt dort seinen Posten (`setPost`), sonst läuft er zum alten zurück.
 - **Java 2.0 Vorschau 32 – Diplomatie** (2.1.2027, 1:37; Commit c84502d7, Push-Lauf 53221374623 grün; `kingdomsatwar-2.0.0-vorschau32.jar`, 284 MB; dazu „Java 2.0 Vorschau 32 Diplomatie.mp4“, 66 Sekunden). Paket `embassy`: Gesandtschaften mit
   Prunktruhe, Geschenke beim Gesandten, Mündel, Pfand für den Frieden, Handelssperren und Schmuggler mit Laterne; alles dazu in `DIPLOMATIE_2_0.md`. Zum Ausprobieren `/kaw gesandte <reich>|muendel <reich>|sperre <reich>|schmuggler <reich>|aus`. Netzwerk-Fassung 52. Die erzeugten
   Dateien sind übernommen. **Offen: seine Note.**
