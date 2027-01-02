@@ -1,11 +1,11 @@
 """Java 2.0 Vorschau 34: der Film zur Diebesgilde „Die Elstern“ – der Beutezug, die Feder, das Nest, der Zweikampf, der Bund.
 
-    python3 film34.py ZIEL.mp4 [zug=di21 duell=di22 nest=di26 bund=di27 nah=di28]
+    python3 film34.py ZIEL.mp4 [zug=di21 duell=di22 nest=di28 bund=di27]
 """
 import sys
 sys.path.insert(0, '/home/claude/manu/tools/werkstatt/filme'); sys.dont_write_bytecode = True
 from filmbau import baue
-Q = dict(zug='di21', duell='di22', nest='di26', bund='di27', nah='di28')
+Q = dict(zug='di21', duell='di22', nest='di28', bund='di27')
 for a in sys.argv[2:]:
     k, v = a.split('=')
     Q[k] = v
@@ -106,12 +106,12 @@ S = [(f('zug', 'film_schleicht'), 6, 96, 'Diebe in der Nacht', 'Sie haben es auf
      (f('bund', 'film_feder'), 0, 66, 'Ihre Feder kennt den Weg', 'Lass sie fliegen, und sie führt dich zu ihrem Nest', feder),
      (f('nest', 'film_baum'), 0, 84, 'Das Nest der Elstern', '', voegel((10, 38, 62))),
      (f('nest', 'film_horst'), 26, 100, '', '', horst),
-     (f('nah', 'film_vogel'), 10, 60, '', '', voegel((8, 30), .8)),
+     (f('nest', 'film_vogel'), 22, 84, '', '', voegel((8, 30), .8)),
      (f('nest', 'film_tor'), 24, 86, 'Bloß nichts anstoßen!', 'Nur wer sich duckt, kommt unter den Glöckchen durch', tor),
      (f('nest', 'film_halle'), 62, 168, 'Unter den Wurzeln', 'Die Halle der Diebe', halle),
      (f('nest', 'film_wuerfel'), 20, 66, '', '', wuerfel),
      (f('nest', 'film_messer'), 20, 62, '', '', messer),
-     (f('nah', 'film_schlaeft'), 20, 64, '', '', None),
+     (f('nest', 'film_schlaeft'), 20, 64, '', '', None),
      (f('nest', 'film_hehler'), 20, 64, '', '', wuerfel),
      (f('nest', 'film_schatz'), 20, 80, '', '', schatz),
      (f('nest', 'film_thron'), 10, 120, 'Die Elster', 'Heuer sie an – oder fordere sie zum Zweikampf', thron),
