@@ -87,7 +87,7 @@ def bloecke(chunk):
         bs = s.get('block_states')
         if not bs:
             continue
-        palette = [p if isinstance(p, str) else p.get('Name', '?') for p in bs['palette']]
+        palette = [p if isinstance(p, str) else p.get('Name', p.get('', '?')) for p in bs['palette']]
         if not any(p.startswith(MOD) for p in palette):
             continue
         sy = s['Y'] * 16
@@ -116,7 +116,7 @@ def alle_bloecke_bei(chunk, orte):
         if s['Y'] not in je_sektion or not s.get('block_states'):
             continue
         bs = s['block_states']
-        palette = [p if isinstance(p, str) else p.get('Name', '?') for p in bs['palette']]
+        palette = [p if isinstance(p, str) else p.get('Name', p.get('', '?')) for p in bs['palette']]
         daten = bs.get('data')
         bits = max(4, (len(palette) - 1).bit_length())
         je = 64 // bits

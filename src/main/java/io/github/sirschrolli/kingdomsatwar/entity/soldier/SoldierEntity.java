@@ -2240,7 +2240,8 @@ public class SoldierEntity extends PathfinderMob implements Fencer, OwnableEntit
 
         @Override
         public boolean canContinueToUse() {
-            return this.owner != null && this.owner.isAlive() && SoldierEntity.this.getMode() == MODE_FOLLOW
+            // einem Zuschauer, der davonfliegt, läuft keiner mehr nach (sonst drängen sich alle an der nächsten Kante, bis einer fällt)
+            return this.owner != null && this.owner.isAlive() && !this.owner.isSpectator() && SoldierEntity.this.getMode() == MODE_FOLLOW
                     && SoldierEntity.this.distanceToSqr(this.owner) > 3.0 * 3.0;
         }
 
